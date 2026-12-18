@@ -1,0 +1,157 @@
+---
+title: "TidyTuesday: IKEA Furniture Prices Around the World"
+author: "Joseph Saputra"
+date: "2026-12-17"
+---
+
+## Background & Research Question
+
+International companies often sell the same products in multiple countries. However, the prices customers pay can vary depending on the market.
+
+I explored IKEA furniture prices to understand how the price of an identical product differs across countries.
+
+**Research Question:** How much does the price of the same IKEA GLOSTAD sofa vary across international markets?
+
+## Data Loading & Cleaning
+
+I selected the GLOSTAD two-seat sofa using its unique IKEA article number, 50489012, to ensure that the same product is being compared across countries.
+
+```{r}
+#| message: false
+
+library(tidyverse)
+
+ikea <- read_csv(
+  "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-10-27/ikea_seating.csv",
+  col_types = cols(
+    item_no = col_character()
+  )
+)
+
+# Select the same sofa across all markets
+sofa_prices <- ikea |>
+  filter(
+    item_no == "50489012",
+    !is.na(price_usd),
+    !is.na(country),
+    price_usd > 0
+  ) |>
+  group_by(country) |>
+  summarise(
+    price_usd = median(price_usd)
+  ) |>
+  ungroup() |>
+  arrange(price_usd)
+
+# Find the median price across all markets
+median_price <- median(sofa_prices$price_usd)
+
+# Select the five cheapest markets
+cheapest <- sofa_prices |>
+  slice_head(n = 5)
+
+# Select the five most expensive markets
+expensive <- sofa_prices |>
+  slice_tail(n = 5)
+
+# Combine the selected markets
+price_comparison <- bind_rows(cheapest, expensive) |>
+  mutate(
+    market = recode(
+      country,
+      sg = "Singapore",
+      jp = "Japan",
+      th = "Thailand",
+      my = "Malaysia",
+      ph = "Philippines",
+      eg = "Egypt",
+      ma = "Morocco",
+      jo = "Jordan",
+      sa = "Saudi Arabia",
+      il = "Israel"
+    )
+  )
+
+# Identify the lowest and highest prices
+standouts <- price_comparison |>
+  filter(
+    price_usd == min(price_usd) |
+      price_usd == max(price_usd)
+  )
+```
+
+## Visualization
+
+I use a horizontal dot plot to compare the five cheapest and five most expensive markets. The dashed line represents the median price across all 50 markets.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6
+#| fig-alt: "Horizontal dot plot comparing ten markets for the same IKEA GLOSTAD sofa. Singapore is cheapest at 69.65 US dollars, while Israel is most expensive at 260.70 dollars. The median across all 50 markets is 143.78 dollars."
+
+ggplot(
+  price_comparison,
+  aes(
+    x = price_usd,
+    y = fct_reorder(market, price_usd)
+  )
+) +
+  geom_vline(
+    xintercept = median_price,
+    linetype = "dashed",
+    color = "grey55",
+    linewidth = 0.7
+  ) +
+  geom_point(
+    color = "#0072B2",
+    size = 3.5
+  ) +
+  geom_point(
+    data = standouts,
+    shape = 23,
+    fill = "#D55E00",
+    color = "black",
+    size = 4
+  ) +
+  geom_text(
+    aes(
+      label = scales::dollar(
+        price_usd,
+        accuracy = 0.01
+      )
+    ),
+    hjust = -0.3,
+    size = 3.8
+  ) +
+  scale_x_continuous(
+    labels = scales::label_dollar(),
+    expand = expansion(mult = c(0.08, 0.25))
+  ) +
+  labs(
+    title = "The same IKEA sofa costs 3.7 times as much in Israel as in Singapore",
+    subtitle = "Five cheapest and five most expensive markets for the GLOSTAD sofa.\nThe dashed line shows the median price across all 50 markets ($143.78).",
+    x = "Price of the same sofa (USD)",
+    y = NULL,
+    caption = "Product article number: 50489012. Prices and exchange rates as of 28 September 2026.\nSource: IKEA product listings / TidyTuesday, 27 October 2026\nBy Joseph Saputra"
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      size = 13
+    ),
+    plot.caption = element_text(
+      color = "grey45",
+      hjust = 0
+    ),
+    plot.caption.position = "plot"
+  )
+```
+
+## Conclusion
+
+The same GLOSTAD sofa costs $69.65 in Singapore and $260.70 in Israel, making the highest price approximately 3.7 times the lowest price.
+
+Although exchange rates, operating costs, taxes, and local market conditions may contribute to these differences, the dataset does not establish the reason for the price variation.
+
+The comparison also does not account for local wages or purchasing power.

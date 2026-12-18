@@ -1,0 +1,590 @@
+---
+title: "15 Web Scraping"
+---
+
+## 🧩 Learning Goals
+
+By the end of this lesson, you should be able to:
+
+- Use CSS Selectors and the Selector Gadget tool to locate data of interest within a webpage.
+- Use the `html_elements()`, `html_text()`, and `html_attr()` functions within the `rvest` package to scrape data from webpages using CSS selectors.
+
+```{r setup_15}
+#| message: false
+
+library(tidyverse)
+library(rvest)
+```
+
+## When to Use
+
+We have talked about how to acquire data from APIs. Whenever an API is available for your project, you should default to getting data from the API.
+
+Sometimes an API will not be available, and **web scraping** is another means of getting data.
+
+Web scraping describes the use of code to extract information displayed on a webpage. In R, the `rvest` package offers tools for scraping.
+
+## Ethics
+
+`robots.txt` is a file that some websites include to clarify which parts of the website automated programs should or should not access.
+
+Before scraping, it is important to review this file and the website's terms of use.
+
+We will look through the information in the ZenRows tutorial [How to Read robots.txt for Web Scraping](https://www.zenrows.com/blog/robots-txt-web-scraping) and apply this to the [NIH robots.txt file](https://www.nih.gov/robots.txt).
+
+Important instructions to look for include:
+
+| Instruction | Meaning |
+|---|---|
+| `User-agent` | Which automated programs the rules apply to |
+| `Disallow` | Which paths should not be accessed |
+| `Allow` | Which paths may be accessed under the rules |
+| `Crawl-delay` | How long to wait between requests, if specified |
+
+The absence of a crawl delay does not mean that sending unlimited requests is appropriate.
+
+### Further Considerations
+
+When scraping websites, we should:
+
+- Respect the website's terms of use.
+- Avoid collecting private or sensitive information.
+- Limit the number of requests.
+- Give credit to the original data source.
+- Save collected data to avoid unnecessarily repeating requests.
+
+## HTML Structure
+
+HTML (Hypertext Markup Language) is the formatting language used to create webpages.
+
+Let's look at the core parts of HTML from the [rvest vignette](https://cran.r-project.org/web/packages/rvest/vignettes/rvest.html).
+
+Key HTML concepts:
+
+- **Elements** consist of a start tag and an end tag.
+- Optional **attributes**, such as `id='first'`, within the start tag.
+- **Contents** of an element.
+
+Key CSS concepts:
+
+- To identify parts of the HTML code, we can use the tag type and class or ID attributes.
+- Each element can have a class attribute and/or an ID attribute.
+- We can also identify parts of the code based on whether they are children or descendants of other elements.
+
+## Find CSS Selectors
+
+In order to gather information from a webpage, we must learn the language used to identify patterns of specific information.
+
+For example, on the [NIH News Releases page](https://www.nih.gov/news-events/news-releases), we can see that data is displayed using a consistent structure.
+
+We identify data on a webpage using a pattern matching language called [CSS Selectors](https://css-tricks.com/how-css-selectors-work/).
+
+| CSS Selector | Selects |
+|---|---|
+| `"a"` | Hyperlinks |
+| `"p"` | Paragraph elements |
+| `"h1"` | Main headings |
+| `".description"` | Elements with the class `description` |
+| `"#mainTitle"` | The element with the ID `mainTitle` |
+
+For example:
+
+```html
+<p class="title">Title of resource 1</p>
+<p class="description">Description of resource 1</p>
+
+<p class="title">Title of resource 2</p>
+<p class="description">Description of resource 2</p>
+```
+
+::: {.callout-warning title="Websites Change Often"}
+
+If you are going to scrape a lot of data, it is worthwhile to save and date a copy of the website.
+
+Otherwise, you may return later and discover that your code no longer works because the HTML structure or CSS selectors have changed.
+
+:::
+
+### Selector Gadget
+
+Although we can learn how to use CSS selectors by hand, we will use a shortcut by installing the [Selector Gadget](https://selectorgadget.com/) tool.
+
+- A version is available through the [Chrome Web Store](https://chromewebstore.google.com/detail/selectorgadget/mhjhnkcfbdhnjickkkdbjoemdmbfginb).
+- There is also a version that can be saved as a bookmark in the browser.
+- More information is available in the [rvest Selector Gadget guide](https://rvest.tidyverse.org/articles/selectorgadget.html).
+
+Let's watch the Selector Gadget tutorial video before proceeding.
+
+## NIH News Releases
+
+Head over to the [NIH News Releases page](https://www.nih.gov/news-events/news-releases).
+
+Click the Selector Gadget extension icon or bookmark button.
+
+As you mouse over the webpage, different parts will be highlighted.
+
+Click on the title of the first news release.
+
+Scroll through the page to verify that only the information you intend is selected.
+
+The CSS selector provided in the original lesson for article titles is:
+
+`.thumbnail-teaser__heading`
+
+The original exercise expects 10 matches per page. However, the number of results and the selectors may change over time.
+
+## ✏️ Find Selectors
+
+We want to retrieve the following information:
+
+- Article title.
+- Publication date.
+- Article abstract.
+
+| Information | Selector or extraction approach |
+|---|---|
+| Article title | `.thumbnail-teaser__heading` |
+| Publication date | Date element or date extracted from the paragraph |
+| Article abstract | `p` within the corresponding article container |
+
+Possible selectors for publication dates include `time` and `.thumbnail-teaser__date`. These should be checked against the current HTML before scraping.
+
+For the abstract, we locate the paragraph associated with each article instead of selecting every paragraph on the entire webpage.
+
+This helps avoid collecting unrelated website information.
+
+## Retrieve Data with `rvest`
+
+Now that we have identified the information we need, let's fetch the data using the `rvest` package.
+
+```{r read_html}
+#| eval: false
+
+nih <- read_html(
+  "https://www.nih.gov/news-events/news-releases"
+)
+```
+
+Once the webpage is loaded, we can retrieve data using CSS selectors.
+
+The following code retrieves the article titles:
+
+```{r html_elements_text}
+#| eval: false
+
+article_titles <- nih |>
+  html_elements(".thumbnail-teaser__heading") |>
+  html_text2()
+
+head(article_titles)
+
+# Check the number of matching titles
+length(article_titles)
+```
+
+### Inspect the Publication Dates and Abstracts
+
+```{r}
+#| eval: false
+
+title_nodes <- nih |>
+  html_elements(".thumbnail-teaser__heading")
+
+# Find the nearest parent container with a paragraph
+article_containers <- title_nodes |>
+  html_element(
+    xpath = "ancestor::*[.//p][1]"
+  )
+
+# Retrieve paragraphs within article containers
+article_paragraphs <- article_containers |>
+  html_element("p") |>
+  html_text2()
+
+head(article_paragraphs)
+```
+
+### Extract Publication Dates
+
+The publication date follows a pattern such as "October 24, 2025".
+
+We can use a regular expression to identify this pattern.
+
+```{r}
+date_pattern <- "[A-Za-z]+\\s+\\d{1,2},\\s+\\d{4}"
+```
+
+```{r}
+#| eval: false
+
+article_dates <- str_extract(
+  article_paragraphs,
+  date_pattern
+)
+
+head(article_dates)
+```
+
+### Remove Dates From Abstracts
+
+```{r}
+#| eval: false
+
+article_abstracts <- article_paragraphs |>
+  str_squish() |>
+  str_remove(
+    str_c("^", date_pattern, "\\s*[-–—]?\\s*")
+  ) |>
+  str_trim()
+
+head(article_abstracts)
+```
+
+## ✏️ Plan Scraping
+
+Our goal is to get article titles, publication dates, and abstract text for news releases across several pages of results.
+
+Before doing any coding, plan your approach.
+
+### Functions
+
+1. `parse_nih_news()` extracts article titles, publication dates, and abstracts from an HTML document.
+2. `scrape_nih_page()` takes a page number, constructs the URL, reads the webpage, and applies `parse_nih_news()`.
+
+### Arguments
+
+- `html_page`: The HTML document to extract data from.
+- `page_num`: The page number of the NIH news release results.
+
+### Approach
+
+1. Construct the URL for a page.
+2. Read the HTML using `read_html()`.
+3. Identify the titles and corresponding article containers.
+4. Extract the publication dates.
+5. Remove the dates from the abstract text.
+6. Combine the information into a tibble.
+7. Repeat the process across the first five pages using `map()`.
+8. Combine the results into one data frame.
+
+::: {.callout-tip title="Stop to Reflect"}
+
+Breaking the problem into smaller steps makes it easier to understand and troubleshoot.
+
+One important challenge is making sure that the titles, dates, and abstracts correspond to the same articles. Extracting information from individual article containers helps keep the data organized correctly.
+
+:::
+
+## ✏️ Scrape Pages
+
+Carry out the plan to get the article title, publication date, and abstract text for the first five pages of news releases in a single data frame.
+
+We will use a function and iteration with `purrr`.
+
+### Step 1: Create an HTML Parsing Function
+
+```{r}
+parse_nih_news <- function(html_page) {
+
+  # Find article titles
+  title_nodes <- html_page |>
+    html_elements(".thumbnail-teaser__heading")
+
+  titles <- title_nodes |>
+    html_text2()
+
+  # Find each article's corresponding container
+  containers <- title_nodes |>
+    html_element(
+      xpath = "ancestor::*[.//p][1]"
+    )
+
+  # Extract article paragraphs
+  paragraphs <- containers |>
+    html_element("p") |>
+    html_text2() |>
+    str_squish()
+
+  # Extract publication dates from paragraphs
+  dates <- str_extract(
+    paragraphs,
+    date_pattern
+  )
+
+  # Try extracting a separate date element when needed
+  separate_dates <- containers |>
+    html_element(
+      "time, .thumbnail-teaser__date, .date-display-single"
+    ) |>
+    html_text2()
+
+  dates <- coalesce(
+    dates,
+    str_extract(separate_dates, date_pattern)
+  )
+
+  # Remove publication dates from the abstract
+  abstracts <- paragraphs |>
+    str_remove(
+      str_c("^", date_pattern, "\\s*[-–—]?\\s*")
+    ) |>
+    str_trim()
+
+  # Check whether extraction succeeded
+  if (length(titles) == 0) {
+    stop("No article titles found. Check the CSS selectors.")
+  }
+
+  if (any(is.na(dates)) || any(is.na(abstracts))) {
+    stop("Some dates or abstracts are missing. Check the article structure.")
+  }
+
+  # Combine extracted information
+  tibble(
+    title = titles,
+    date = dates,
+    abstract = abstracts
+  )
+}
+```
+
+### Step 2: Test the Parsing Function
+
+Before sending multiple requests, we can test our function using a small HTML example.
+
+This example is fictional and is only used to demonstrate how the extraction works.
+
+```{r}
+sample_html <- read_html('
+<div class="thumbnail-teaser">
+  <h3 class="thumbnail-teaser__heading">
+    New Research on Exercise
+  </h3>
+  <p>
+    October 24, 2025 — Researchers explore exercise habits.
+  </p>
+</div>
+
+<div class="thumbnail-teaser">
+  <h3 class="thumbnail-teaser__heading">
+    Understanding Sleep Patterns
+  </h3>
+  <p>
+    October 25, 2025 — A study explores daily sleep patterns.
+  </p>
+</div>
+')
+
+sample_news <- parse_nih_news(sample_html)
+
+sample_news
+```
+
+### Step 3: Create a Function to Scrape One Page
+
+```{r}
+scrape_nih_page <- function(page_num) {
+
+  # Construct page URL
+  url <- str_c(
+    "https://www.nih.gov/news-events/news-releases?page=",
+    page_num
+  )
+
+  # Pause between requests
+  Sys.sleep(2)
+
+  # Read the webpage
+  html_page <- read_html(url)
+
+  # Extract and organize article information
+  news_data <- parse_nih_news(html_page)
+
+  news_data |>
+    mutate(page = page_num + 1)
+}
+```
+
+### Step 4: Scrape the First Five Pages
+
+The first page is represented by `page=0`.
+
+Therefore, we iterate over page numbers 0 through 4.
+
+Before running this code, verify the current website rules and confirm the selectors using the first page.
+
+```{r}
+#| eval: false
+
+# Test the function on the first page
+first_page <- scrape_nih_page(0)
+
+first_page
+
+# Check number of articles retrieved
+nrow(first_page)
+```
+
+```{r}
+#| eval: false
+
+# Reuse the first page and scrape the remaining four
+nih_news <- bind_rows(
+  first_page,
+  map(1:4, scrape_nih_page) |>
+    list_rbind()
+)
+
+head(nih_news)
+```
+
+### Step 5: Check the Scraped Data
+
+```{r}
+#| eval: false
+
+# Check the size of the dataset
+dim(nih_news)
+
+# Count articles from each page
+nih_news |>
+  count(page)
+
+# Check missing values
+nih_news |>
+  summarise(
+    missing_titles = sum(is.na(title)),
+    missing_dates = sum(is.na(date)),
+    missing_abstracts = sum(is.na(abstract))
+  )
+
+# Check for duplicate titles
+nih_news |>
+  count(title) |>
+  filter(n > 1)
+```
+
+### Step 6: Convert Dates and Save the Data
+
+```{r}
+#| eval: false
+
+nih_news <- nih_news |>
+  mutate(
+    date = lubridate::mdy(date)
+  )
+
+# Check the converted date column
+summary(nih_news$date)
+
+# Save the dataset for future use
+write_csv(
+  nih_news,
+  "nih_news_releases.csv"
+)
+```
+
+Saving the data locally allows us to use the results without sending another request to the website every time we render the portfolio.
+
+### Display the Saved Results
+
+```{r}
+#| message: false
+
+if (file.exists("nih_news_releases.csv")) {
+
+  saved_news <- read_csv(
+    "nih_news_releases.csv",
+    show_col_types = FALSE
+  )
+
+  print(head(saved_news))
+
+} else {
+
+  cat("Live scraped results have not been saved yet.")
+
+}
+```
+
+## Alternative Approach: Using a `for` Loop
+
+Instead of using `map()`, we can use a `for` loop to achieve the same result.
+
+This is an alternative approach, so we do not need to run both approaches against the website.
+
+```{r}
+#| eval: false
+
+page_results <- vector("list", length = 5)
+
+for (i in 1:5) {
+  page_results[[i]] <- scrape_nih_page(i - 1)
+}
+
+nih_news_loop <- bind_rows(page_results)
+
+head(nih_news_loop)
+```
+
+::: {.callout-note title="Comparing map() and for Loops"}
+
+Both approaches repeat the same operation across multiple pages.
+
+The `map()` approach is more concise because it does not require us to manually create a storage container or specify where each result should be saved.
+
+:::
+
+## NIH STEM Teaching Resources
+
+Let's look at a more complex example with the [NIH STEM Teaching Resources webpage](https://science.education.nih.gov/).
+
+Using Selector Gadget to select resource titles can be tricky if we can only get one resource title at a time.
+
+In Chrome, we can:
+
+1. Right-click part of the webpage.
+2. Click "Inspect".
+3. Examine the HTML in the Developer Tools.
+4. Identify the relevant HTML tag and CSS class.
+
+The underlying HTML used to create a webpage is also called the page source code.
+
+In the original lesson, the resource titles are identified as `h4` headings with the class `resource-title`.
+
+We can infer that `.resource-title` would be the CSS selector for these resource titles if the website structure has not changed.
+
+```{r}
+#| eval: false
+
+# Review the website's current scraping policies first
+stem_page <- read_html(
+  "https://science.education.nih.gov/"
+)
+
+resource_titles <- stem_page |>
+  html_elements(".resource-title") |>
+  html_text2()
+
+head(resource_titles)
+```
+
+## 💡 Key Takeaways
+
+| Concept | Purpose |
+|---|---|
+| CSS selectors | Identify specific webpage elements |
+| `read_html()` | Read the HTML structure of a webpage |
+| `html_elements()` | Retrieve matching HTML elements |
+| `html_element()` | Retrieve the first matching element within each input node |
+| `html_text2()` | Extract readable text from HTML elements |
+| `html_attr()` | Extract HTML attributes |
+| `str_remove()` | Remove unwanted patterns from text |
+| `map()` | Repeat scraping across multiple pages |
+| `list_rbind()` | Combine multiple data frames |
+
+Web scraping allows us to collect information from webpages when an API is not available. Combining scraping with functions, iteration, and data cleaning makes the process more efficient and reproducible.
+
+## Done!
+
+- Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website.

@@ -2,8 +2,6 @@
 title: "10 Base R"
 ---
 
-
-
 ## 🧩 Learning Goals
 
 By the end of this lesson, you should be able to:
@@ -14,13 +12,11 @@ By the end of this lesson, you should be able to:
 - Use the `str()` function to examine the structure of an unfamiliar object and extract components from the object
 - Apply printing strategies to streamline the debugging and development process
 
-
 ```{r doc_setup_10}
 #| message: false
 
 library(tidyverse)
 ```
-
 
 ## Common R Object Structures
 
@@ -29,21 +25,21 @@ library(tidyverse)
 A vector is a **collection of elements** of the **same type** (e.g., numeric, integer, character, logical).
 
 ```{r}
-num_vec <- vector("numeric", length = 2) #empty vector: Zeros
+num_vec <- vector("numeric", length = 2)
 num_vec
 class(num_vec)
 length(num_vec)
 ```
 
 ```{r}
-log_vec <- vector("logical", length = 3) #empty vector: FALSE
+log_vec <- vector("logical", length = 3)
 log_vec
 class(log_vec)
 length(log_vec)
 ```
 
 ```{r}
-chr_vec <- vector("character", length = 4) #empty vector: empty strings
+chr_vec <- vector("character", length = 4)
 chr_vec
 class(chr_vec)
 length(chr_vec)
@@ -52,12 +48,11 @@ length(chr_vec)
 *Fun Fact: A vector can have names for each of its elements.*
 
 ```{r}
-named_vec <- c('name1' = 1, 'name2' = 2) # Named numeric vector
+named_vec <- c('name1' = 1, 'name2' = 2)
 named_vec
 class(named_vec)
 length(named_vec)
 ```
-
 
 ### List
 
@@ -67,14 +62,16 @@ A list is a collection of elements (e.g., vectors, matrices, data frames, other 
 - A list can have names for its elements.
 
 ```{r}
-ex_list <- list(a = 1:3, b = c("a", "b", "c"), c = matrix(1:6, nrow = 2))
+ex_list <- list(
+  a = 1:3,
+  b = c("a", "b", "c"),
+  c = matrix(1:6, nrow = 2)
+)
+
 ex_list
-
 class(ex_list)
-length(ex_list) # number of elements in a list
-
+length(ex_list)
 ```
-
 
 ## Other Common R Object Structures
 
@@ -85,15 +82,13 @@ An array is a **vector** with a dimension attribute.
 - Like a vector, an array can only have one type of data (e.g., numeric, character).
 
 ```{r}
-ary <- array(NA, dim = c(2,3,4))
+ary <- array(NA, dim = c(2, 3, 4))
+
 ary
-
 class(ary)
-length(ary) # The number of elements in a array is the product of its dimensions
-dim(ary) # Get the dimensions of the array
-
+length(ary)
+dim(ary)
 ```
-
 
 ### Matrix
 
@@ -103,14 +98,12 @@ A matrix is an **array** with only 2 dimensions (rows, columns).
 
 ```{r}
 m <- matrix(NA, nrow = 2, ncol = 3)
+
 m
-
 class(m)
-length(m) # The number of elements in a matrix is the product of its dimensions
-dim(m) # Get the dimensions of the matrix
-
+length(m)
+dim(m)
 ```
-
 
 ### Data Frame/Tibble
 
@@ -122,15 +115,25 @@ A data frame is a named **list** with **elements** of equal length.
 - [Tibbles do less and complain more than base data.frames](https://tibble.tidyverse.org/reference/tbl_df-class.html)
 
 ```{r}
-mod_df <- tibble(x = 1:10, y = 1:10 + rnorm(10))
+mod_df <- tibble(
+  x = 1:10,
+  y = 1:10 + rnorm(10)
+)
 
-df <- tibble(a = 1:3, b = c("constant", "x", "x squared"), d = list(lm(y ~ 1, data = mod_df), lm(y ~ x, data = mod_df), lm(y ~ x + I(x^2), data = mod_df)))
+df <- tibble(
+  a = 1:3,
+  b = c("constant", "x", "x squared"),
+  d = list(
+    lm(y ~ 1, data = mod_df),
+    lm(y ~ x, data = mod_df),
+    lm(y ~ x + I(x^2), data = mod_df)
+  )
+)
+
 df
 
-length(df) # number of "elements" in a data frame is the number of "columns"
-
+length(df)
 ```
-
 
 ## Subset with `[`
 
@@ -140,7 +143,6 @@ We can subset common R structures and **maintain the class structure** with `[ ]
 
 There are four main types of things that you can subset with, i.e., that can be the `i` in `x[i]`.
 
-
 ### Positive Integers
 
 Subsetting with a vector of positive integers keeps the elements at those positions:
@@ -148,17 +150,22 @@ Subsetting with a vector of positive integers keeps the elements at those positi
 ```{r}
 # Vectors
 x <- c("one", "two", "three", "four", "five")
+
 x[c(3, 2, 5)]
 x[2:4]
-class(x[2:4]) # result is a character vector
+class(x[2:4])
 ```
 
 ```{r}
 # Lists
-y <- list(a = 1:3, b = c("a", "b", "c"), c = matrix(1:6, nrow = 2))
-y[c(1, 2)]
+y <- list(
+  a = 1:3,
+  b = c("a", "b", "c"),
+  c = matrix(1:6, nrow = 2)
+)
 
-class(y[c(1)]) # result is a list
+y[c(1, 2)]
+class(y[c(1)])
 ```
 
 By repeating a position, you can actually make a longer output than input, making the term "subsetting" a bit of a misnomer.
@@ -171,7 +178,6 @@ x[c(1, 1, 2)]
 y[c(1, 1, 2)]
 ```
 
-
 ### Negative Integers
 
 Negative values drop the elements at the specified positions:
@@ -182,16 +188,13 @@ x[c(-1, -3, -5)]
 
 # List
 y[c(-1)]
-
 ```
-
 
 ### Logical Vector
 
 Subsetting with a logical vector only keeps values corresponding to `TRUE`. This is generally used with comparison functions and operators.
 
 ```{r}
-# Vector
 x <- c(10, 3, NA, 5, 8, 1, NA)
 
 # All non-missing values of x
@@ -204,7 +207,7 @@ x[x > 5]
 x[x > 5 & !is.na(x)]
 ```
 
-Unlike `filter()`, `NA` indices will be included in the output as `NA`s unless you explicitly remove them (`filter()` removes instances of missing values by default.
+Unlike `filter()`, `NA` indices will be included in the output as `NA`s unless you explicitly remove them (`filter()` removes instances of missing values by default).
 
 ```{r}
 # Compare with filter
@@ -214,10 +217,11 @@ filter(tibble(x = x), x > 5)
 ```{r}
 # List
 y[c(TRUE, FALSE, TRUE)]
-y[y |> map_lgl(~ is.numeric(.x))] # example of a map function!
+
+y[y |> map_lgl(~ is.numeric(.x))]
+
 y[y |> map_lgl(~ is.character(.x))]
 ```
-
 
 ### Character Vector
 
@@ -226,85 +230,108 @@ If you have a named vector or list, you can subset it with a character vector:
 ```{r}
 # Named Vector
 x <- c(abc = 1, def = 2, xyz = 5)
-x[c("xyz", "def")]
-x[c("xyz","xyz","xyz", "def")]
 
-#Named List
-y[c('a','a','c')]
+x[c("xyz", "def")]
+x[c("xyz", "xyz", "xyz", "def")]
+
+# Named List
+y[c("a", "a", "c")]
 ```
 
 As with subsetting with positive integers, you can use a character vector to duplicate individual entries.
-
 
 ### Replace
 
 **Be very wary of vector recycling when doing this!** The number of things that you're inserting should either be 1 or the size of the `x[i]` subset.
 
 ```{r}
-x <- c(first = "one", second = "two", third = "three", fourth = "four")
+x <- c(
+  first = "one",
+  second = "two",
+  third = "three",
+  fourth = "four"
+)
+
 x
 ```
 
 ```{r}
-x[c(1, 3)] <- "new" # Replacement length is 1
+x[c(1, 3)] <- "new"
 x
 ```
 
 ```{r}
-x <- c(first = "one", second = "two", third = "three", fourth = "four")
-x[c(1, 3)] <- c("new1", "new2") # Replacement length is 2, and length of subset is 2
+x <- c(
+  first = "one",
+  second = "two",
+  third = "three",
+  fourth = "four"
+)
+
+x[c(1, 3)] <- c("new1", "new2")
 x
 ```
 
 ```{r}
-x <- c(first = "one", second = "two", third = "three", fourth = "four")
-x[c(1, 3, 4)] <- c("new1", "new2") # BAD! Replacement length is 2, and length of subset is 3
+x <- c(
+  first = "one",
+  second = "two",
+  third = "three",
+  fourth = "four"
+)
+
+# BAD: Replacement length does not match the subset
+x[c(1, 3, 4)] <- c("new1", "new2")
 x
 ```
 
 ```{r}
-x <- c(first = "one", second = "two", third = "three", fourth = "four")
-x[c(1, 3)] <- c("new1", "new2", "new3") # BAD! Replacement length is 3, and length of subset is 2
+x <- c(
+  first = "one",
+  second = "two",
+  third = "three",
+  fourth = "four"
+)
+
+# BAD: Replacement length does not match the subset
+x[c(1, 3)] <- c("new1", "new2", "new3")
 x
 ```
-
 
 ### Matrices & Data Frames
 
-All of the above subsetting options can be used for subsetting matrices and data frames (named list of elements of equal length).
+All of the above subsetting options can be used for subsetting matrices and data frames.
 
 ```{r}
 m <- matrix(1:12, nrow = 3, ncol = 4)
+
 m
 
-m[1:5] # Matrix = vector (down the columns) with dimensions
+m[1:5]
 ```
 
 You can use a comma to subset by rows and columns separately.
 
 ```{r}
-m[1,] # Get 1st row
-m[,1] # Get 1st column
+m[1, ]
+m[, 1]
 ```
 
 ```{r}
-m[1,3] # Get 1st row and 3rd column
+m[1, 3]
 
-m[c(1,3),] # Get 1st and 3rd rows
-m[,c(1,3)] # Get 1st and 3rd columns
-m[c(1,3),c(1,3)] # Get 1st and 3rd rows and 1st and 3rd columns
+m[c(1, 3), ]
+m[, c(1, 3)]
+m[c(1, 3), c(1, 3)]
 
-m[-1,] # Get all rows except 1st
-m[c(TRUE, FALSE, FALSE),] # Get the 1st row via a logical
+m[-1, ]
+m[c(TRUE, FALSE, FALSE), ]
 
-
-# Add row and column names to the matrix
 colnames(m) <- str_c("col", 1:4)
 rownames(m) <- str_c("row", 1:3)
-m["row1",]
 
+m["row1", ]
 ```
-
 
 ## Select a Single Element with `$` and `[[`
 
@@ -312,46 +339,72 @@ We can use `$` and `[[` to extract a single column of a data frame or an element
 
 ```{r}
 mtcars
+
 mtcars$mpg
+
 mtcars[["mpg"]]
+
 mtcars |> pull(mpg)
 ```
 
-For each of the tasks below, write a function that take a vector as input returns the desired output.
-
+For each of the tasks below, write a function that takes a vector as input and returns the desired output.
 
 ## ✏️ Get Even Positions
 
 Return the elements at even-numbered positions. (Hint: use the `seq()` function.)
 
 ```{r}
+get_even_positions <- function(x) {
 
+  if (length(x) < 2) {
+    return(x[integer(0)])
+  }
+
+  positions <- seq(2, length(x), by = 2)
+
+  return(x[positions])
+}
+
+get_even_positions(c(10, 20, 30, 40, 50, 60))
 ```
 
+The function keeps elements at positions 2, 4, 6, and so on, regardless of their actual values.
 
 ## ✏️ Drop Last Element
 
 Return every element except the last value.
 
 ```{r}
+drop_last <- function(x) {
 
+  return(x[-length(x)])
+}
+
+drop_last(c(10, 20, 30, 40, 50))
 ```
 
+Negative indexing removes the element at the specified position. `length(x)` gives us the position of the last element.
 
 ## ✏️ Keep Even Values
 
 Return only even values (and no missing values).
 
 ```{r}
+keep_even_values <- function(x) {
 
+  return(x[!is.na(x) & x %% 2 == 0])
+}
+
+keep_even_values(c(1, 2, 3, 4, NA, 5, 6))
 ```
 
+Unlike the first exercise, this function checks whether the values themselves are even. It also removes missing values.
 
 ## Explore Structure with `str()`
 
 The `str()` function shows you the structure of an object and is useful for exploring model objects and objects created from packages that are new to you.
 
-In the output of `str()` dollar signs indicate named components of a list that can be extracted via `$` or `[[`.
+In the output of `str()`, dollar signs indicate named components of a list that can be extracted via `$` or `[[`.
 
 We see that both `mod` and `mod_summ` are lists, so we can also interactively view these objects with `View(mod)` and `View(mod_summ)` in the Console.
 
@@ -363,10 +416,11 @@ str(mod)
 str(mod_summ)
 ```
 
-
 ## ✏️ Extract CI
 
-Write a function that fits a linear model on the dataset using the given outcome and predictor variables and return a data frame (`tibble`) with the coefficient estimate and CI for the predictor of interest. It should take the following inputs:
+Write a function that fits a linear model on the dataset using the given outcome and predictor variables and returns a data frame (`tibble`) with the coefficient estimate and CI for the predictor of interest.
+
+It should take the following inputs:
 
 - `data`: A dataset
 - `yvar`: Outcome variable to be used in a linear model (a length-1 character vector)
@@ -375,8 +429,6 @@ Write a function that fits a linear model on the dataset using the given outcome
 
 Test your function on the `mtcars` dataset.
 
-Development tip: As you develop, it will help to create objects for the arguments so that you can see what output looks like interactively:
-
 ```{r}
 data <- mtcars
 yvar <- "mpg"
@@ -384,99 +436,107 @@ preds <- c("hp", "wt")
 pred_of_interest <- "hp"
 ```
 
-When you're done developing your function, remove these objects to declutter your environment by entering `rm(data, yvar, preds, pred_of_interest)` in the Console.
-
 ```{r}
-#| eval: false
+fit_mod_and_extract <- function(data, yvar, preds, pred_of_interest) {
 
-fit_mod_and_extract <- function(___) {
-    # Use str_c to create a string (formula_str) that looks like "yvar ~ pred1 + pred2"
-    # Look at the documentation for a helpful argument
-    mod_formula_str <-
-    mod_form <- as.formula(mod_formula_str)
+  # Create the model formula
+  mod_formula_str <- str_c(
+    yvar,
+    " ~ ",
+    str_c(preds, collapse = " + ")
+  )
 
-    # Fit a linear model using the constructed formula and given data
-    mod <- lm(mod_form, data = data)
+  mod_form <- as.formula(mod_formula_str)
 
-    # Obtain 95% confidence interval
-    ci <- confint(mod, level = 0.95)
+  # Fit a linear model
+  mod <- lm(mod_form, data = data)
 
-    # Return the coefficient estimate and CI for the predictor of interest
-    tibble(
-        which_pred = pred_of_interest,
-        estimate = ___,
-        ci_lower = ___,
-        ci_upper = ___
-    )
+  # Calculate the 95% confidence intervals
+  ci <- confint(mod, level = 0.95)
+
+  # Extract the results for the predictor of interest
+  tibble(
+    which_pred = pred_of_interest,
+    estimate = mod$coefficients[pred_of_interest],
+    ci_lower = ci[pred_of_interest, "2.5 %"],
+    ci_upper = ci[pred_of_interest, "97.5 %"]
+  )
 }
 ```
 
 ```{r}
-
+fit_mod_and_extract(
+  data = mtcars,
+  yvar = "mpg",
+  preds = c("hp", "wt"),
+  pred_of_interest = "hp"
+)
 ```
 
+This function allows us to fit different linear models without rewriting the entire code. The formula is created from the input variables, and the function extracts the coefficient estimate and its confidence interval.
 
 ## Debugging Strategies
 
 When writing functions and working with functions that you wrote, you may encounter errors that are hard to figure out. Here are some strategies to help you debug the issues you encounter.
 
-
 ### `print()` & `cat()`
 
-Use `print()` and `cat()` to print out intermediate results and messages within a function, eg, `print(x)`, `cat("The value of x is", x, "\n")`
+Use `print()` and `cat()` to print out intermediate results and messages within a function, e.g., `print(x)`, `cat("The value of x is", x, "\n")`.
 
 ```{r}
-My_own_sum <- function(x){
+My_own_sum <- function(x) {
   print(x)
   return(sum(x))
 }
-My_own_sum(c(1,2,3))
 
-My_own_sum <- function(x){
+My_own_sum(c(1, 2, 3))
+
+My_own_sum <- function(x) {
   cat("The value of x is", x, "\n")
   cat("The class of x is", class(x), "\n")
+
   return(sum(x))
 }
 
-My_own_sum(c(1,2,3))
+My_own_sum(c(1, 2, 3))
 ```
-
 
 ### `browser()`
 
-Use `browser()` to pause the function at a certain point and interactively explore the environment. Press "Next" or type `n` to run the next line of code. Type the name of an object in the Console to see its value at this point in the function. You can type `Q` to quit the browser.
+Use `browser()` to pause the function at a certain point and interactively explore the environment.
+
+Press "Next" or type `n` to run the next line of code. Type the name of an object in the Console to see its value at this point in the function. You can type `Q` to quit the browser.
 
 ```{r}
 #| eval: false
 
 fit_mod_and_extract <- function(data, yvar, preds, pred_of_interest) {
-    # Use str_c to create a string (formula_str) that looks like "yvar ~ pred1 + pred2"
-    # Look at the documentation for a helpful argument
-    mod_formula_str <- str_c(yvar, "~", str_c(preds, collapse = "+"))
-    mod_form <- as.formula(mod_formula_str)
 
-    # Add browser() to where in the function you'd like to pause and interact in the function environment using the Console
-    browser()
+  mod_formula_str <- str_c(yvar, "~", str_c(preds, collapse = "+"))
 
-    # Fit a linear model using the constructed formula and given data
-    mod <- lm(mod_form, data = data)
+  mod_form <- as.formula(mod_formula_str)
 
-    # Obtain 95% confidence interval
-    ci <- confint(mod, level = 0.95)
+  browser()
 
-    # Return the coefficient estimate and CI for the predictor of interest
-    tibble(
-        which_pred = pred_of_interest,
-        estimate = mod$coefficients[pred_of_interest],
-        ci_lower = ci[pred_of_interest, "2.5 %"],
-        ci_upper = ci[pred_of_interest, "97.5 %"]
-    )
+  mod <- lm(mod_form, data = data)
+
+  ci <- confint(mod, level = 0.95)
+
+  tibble(
+    which_pred = pred_of_interest,
+    estimate = mod$coefficients[pred_of_interest],
+    ci_lower = ci[pred_of_interest, "2.5 %"],
+    ci_upper = ci[pred_of_interest, "97.5 %"]
+  )
 }
 
-
-fit_mod_and_extract(data = mtcars, yvar = "mpg", preds = c("hp", "wt"), pred_of_interest = "hp")
+fit_mod_and_extract(
+  data = mtcars,
+  yvar = "mpg",
+  preds = c("hp", "wt"),
+  pred_of_interest = "hp"
+)
 ```
-
 
 ### `try()`
 
@@ -485,43 +545,48 @@ Use `try()` to catch errors and print out a message when an error occurs.
 ```{r}
 #| error: true
 
-My_own_sum <- function(x){
+My_own_sum <- function(x) {
   return(sum(x))
 }
 
-results <- My_own_sum(c("a","b","c"))
+results <- My_own_sum(c("a", "b", "c"))
 class(results)
 
-results <- try(My_own_sum(c("a","b","c")), silent = TRUE)
-class(results)
+results <- try(
+  My_own_sum(c("a", "b", "c")),
+  silent = TRUE
+)
 
+class(results)
 ```
-
 
 ### `stop()`
 
-Include `if else` statements within a function to ensure that you are passing the right type of input to a function. You can create you own custom error message with `stop()`.
+Include `if else` statements within a function to ensure that you are passing the right type of input to a function. You can create your own custom error message with `stop()`.
 
 ```{r}
 #| error: true
 
-My_own_sum <- function(x){
-  if(!is.numeric(x)){
+My_own_sum <- function(x) {
+
+  if (!is.numeric(x)) {
     stop("Input must be numeric")
   }
+
   return(sum(x))
 }
 
-results <- My_own_sum(c("a","b","c"))
+results <- My_own_sum(c("a", "b", "c"))
 class(results)
 
-results <- try(My_own_sum(c("a","b","c")), silent = TRUE)
-class(results)
+results <- try(
+  My_own_sum(c("a", "b", "c")),
+  silent = TRUE
+)
 
+class(results)
 ```
-
 
 ## Done!
 
-- Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website
-
+- Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website.

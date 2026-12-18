@@ -1,0 +1,129 @@
+---
+title: "TidyTuesday: College Majors, AI Exposure, and Salaries"
+author: "Joseph Saputra"
+date: "2026-12-17"
+---
+
+## Background & Research Question
+
+As a Computer Science student preparing to graduate, I am interested in how artificial intelligence relates to the future of work and career opportunities.
+
+This dataset combines information about college majors, graduate earnings, and occupational AI exposure.
+
+**Research Question:** Do college majors with higher AI exposure tend to have higher or lower starting salaries?
+
+## Data Loading & Cleaning
+
+I removed observations with missing salary or AI exposure values and selected Computer Science as a major of personal interest.
+
+```{r}
+#| message: false
+
+library(tidyverse)
+
+majors <- read_csv(
+  "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-10-20/ai_salary_majors.csv"
+)
+
+# Keep majors with usable information
+majors_clean <- majors |>
+  filter(
+    !is.na(ai_exposure),
+    !is.na(median_starting_salary)
+  )
+
+# Highlight my major
+computer_science <- majors_clean |>
+  filter(field_of_study == "Computer Science")
+
+# Measure the linear relationship
+correlation <- cor(
+  majors_clean$ai_exposure,
+  majors_clean$median_starting_salary
+)
+```
+
+## Visualization
+
+I use a scatterplot to examine the relationship between AI exposure and median earnings one year after graduation. A regression line shows the overall direction, while Computer Science is highlighted for comparison.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6
+#| fig-alt: "Scatterplot of 285 college majors showing almost no linear relationship between AI exposure and median starting salary. Computer Science is highlighted at an exposure score of 1.17 and a median starting salary of approximately 70,900 dollars."
+
+ggplot(
+  majors_clean,
+  aes(
+    x = ai_exposure,
+    y = median_starting_salary
+  )
+) +
+  geom_point(
+    color = "#0072B2",
+    alpha = 0.4,
+    size = 2
+  ) +
+  geom_smooth(
+    method = "lm",
+    formula = y ~ x,
+    color = "#D55E00",
+    se = FALSE,
+    linewidth = 1
+  ) +
+  geom_point(
+    data = computer_science,
+    shape = 23,
+    fill = "#CC79A7",
+    color = "black",
+    size = 4
+  ) +
+  geom_label(
+    data = computer_science,
+    aes(label = field_of_study),
+    nudge_x = 0.1,
+    nudge_y = 3000,
+    hjust = 0,
+    size = 3.7,
+    fill = "white"
+  ) +
+  scale_x_continuous(
+    expand = expansion(mult = c(0.04, 0.15))
+  ) +
+  scale_y_continuous(
+    labels = scales::label_dollar(
+      scale = 1 / 1000,
+      suffix = "k"
+    ),
+    expand = expansion(mult = c(0.05, 0.1))
+  ) +
+  labs(
+    title = "AI exposure has almost no linear link to starting pay",
+    subtitle = paste0(
+      nrow(majors_clean),
+      " college majors; Pearson correlation = ",
+      round(correlation, 3),
+      ". Computer Science is highlighted."
+    ),
+    x = "AI occupational exposure score",
+    y = "Median earnings one year after graduation (USD)",
+    caption = "Each point represents one college major. Higher scores indicate greater AI exposure, not job-loss probability.\nSource: U.S. Department of Education, Felten et al. (2021), and NCES/BLS / TidyTuesday, 20 October 2026\nBy Joseph Saputra"
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold"),
+    plot.caption = element_text(
+      color = "grey45",
+      hjust = 0
+    ),
+    plot.caption.position = "plot"
+  )
+```
+
+## Conclusion
+
+There is almost no linear relationship between AI exposure and starting salary, with a correlation of approximately 0.005.
+
+Computer Science has an AI exposure score of approximately 1.17 and median starting earnings of $70,906. This demonstrates that higher AI exposure does not necessarily mean lower earnings.
+
+AI exposure should not be interpreted as a prediction of whether a career will disappear.

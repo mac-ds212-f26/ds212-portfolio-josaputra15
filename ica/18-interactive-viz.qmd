@@ -1,0 +1,729 @@
+---
+title: "18 Interactive Viz"
+---
+
+## 🧩 Learning Goals
+
+By the end of this lesson, you should be able to:
+
+- Evaluate when it would be useful to use an interactive visualization or an animation and when it might not be necessary.
+- Construct interactive visualizations and animations with `plotly`.
+- Build a Shiny app that enables users to adjust visualization choices and explore linked visualizations.
+
+```{r setup_18}
+#| message: false
+
+library(tidyverse)
+```
+
+## Background
+
+The goal of interactivity should be to allow users to **explore data more quickly and/or more deeply than is possible with static data representations**.
+
+### Pros
+
+- Users can click, hover, zoom, and pan to get more detailed information.
+- Users can quickly and deeply explore data through linked visualizations.
+- Allows guided exploration of results without needing to share the original dataset.
+
+### Cons
+
+- Takes longer to design.
+- Analysts might spend longer exploring an interactive visualization than a series of static visualizations.
+- Poor design could result in information overload.
+
+### Features
+
+Common features of interactive visualizations include:
+
+- Changing data representation, such as allowing users to visualize temperature patterns over months or years.
+- Focusing and getting details through hovering, zooming, and panning.
+- Data transformation, such as switching between regular and logarithmic scales.
+- Data selection and filtering.
+- Finding corresponding information in multiple linked views.
+
+## Motivating Example
+
+Kyle Walker's [neighborhood diversity interactive application](https://walkerke.shinyapps.io/neighborhood_diversity/) allows exploration of neighborhood diversity across time and space.
+
+It showcases major packages and features of interactive visualization.
+
+We will recreate the core parts of this app from scratch.
+
+### App Exploration
+
+To avoid overloading the author's Shiny server, only one person from each table group should open the app and navigate around.
+
+As a group:
+
+1. Catalog the app's layout and interactivity features.
+2. Make note of where user inputs are located and how different parts of the app respond to user input.
+3. Evaluate whether interactivity helps users gain insights more quickly than static visualizations.
+
+Reference screenshots:
+
+- [Neighborhood Diversity — Tab 1](https://hash-mac.github.io/ds212site-f26/images/nd_shiny_app_tab1.png)
+- [Neighborhood Diversity — Tab 2](https://hash-mac.github.io/ds212site-f26/images/nd_shiny_app_tab2.png)
+- [Neighborhood Diversity — Tab 3](https://hash-mac.github.io/ds212site-f26/images/nd_shiny_app_tab3.png)
+
+### Design Considerations
+
+Interactivity is particularly useful for this type of application because users may want to explore different cities, geographic areas, and patterns of diversity without creating a separate visualization for every possible comparison.
+
+One potential improvement would be to allow users to compare multiple cities side by side.
+
+## Shiny
+
+Shiny facilitates building interactive web applications using R code without needing extensive knowledge of web coding technologies such as HTML, CSS, and JavaScript.
+
+### Setup
+
+The neighborhood diversity app was made with the Shiny toolkit available in the `shiny` R package.
+
+Download and leave open the [Shiny cheatsheet](https://rstudio.github.io/cheatsheets/shiny.pdf).
+
+RStudio will create a template app when you go to:
+
+**File > New File > Shiny Web App**
+
+Enter the following values:
+
+- Application name: `neighborhood_diversity`.
+- Application type: Single file (`app.R`).
+
+This creates a folder in your current directory called `neighborhood_diversity` with a single R code file called `app.R`.
+
+Click the Run App button to view the app.
+
+The `app.R` has three components:
+
+| Component | Purpose |
+|---|---|
+| `ui` | Defines the layout and appearance of the application |
+| `server` | Determines how the application responds to input |
+| `shinyApp()` | Combines the UI and server to launch the application |
+
+### Get Acquainted
+
+**Setup part 1:** Load the required packages at the top of `app.R`.
+
+```{r}
+#| eval: false
+
+library(shiny)
+library(tidyverse)
+library(sf)
+library(plotly)
+```
+
+**Setup part 2:** Download the two datasets:
+
+- [diverse_data_by_dist.rds](https://mac-stat.github.io/data/diverse_data_by_dist.rds)
+- [diverse_data_by_year.csv](https://mac-stat.github.io/data/diverse_data_by_year.csv)
+
+Use the following folder structure:
+
+```text
+neighborhood_diversity/
+    app.R
+    data/
+        diverse_data_by_dist.rds
+        diverse_data_by_year.csv
+```
+
+**Setup part 3:** Read the data below the library calls.
+
+```{r reading}
+#| eval: false
+
+data_by_dist <- read_rds(
+  "data/diverse_data_by_dist.rds"
+)
+
+data_by_year <- read_csv(
+  "data/diverse_data_by_year.csv",
+  show_col_types = FALSE
+)
+
+metro_names <- data_by_dist |>
+  pull(metro_name) |>
+  unique() |>
+  sort()
+```
+
+### Data Codebook
+
+The `data_by_dist` dataset is an `sf` object with census tracts as observations.
+
+| Variable | Description |
+|---|---|
+| `metro_id` | Numeric ID for the metropolitan area |
+| `metro_name` | Name of the metropolitan area |
+| `geometry` | Spatial geometry of the census tract |
+| `tract_id` | Census tract ID |
+| `distmiles` | Distance from the tract to city hall in miles |
+| `entropy` | Measure of diversity within the census tract |
+| `aian` | American Indian population |
+| `asian` | Asian population |
+| `black` | Black population |
+| `hispanic` | Hispanic population |
+| `two_or_more` | Population identifying with two or more races |
+| `white` | White population |
+
+The `data_by_year` dataset has a subset of the above variables as well as a `year` variable.
+
+### `*Input()` Functions
+
+The `*Input()` functions collect inputs from the user.
+
+All input functions go in the `ui` part of the app.
+
+For example, in a `sidebarLayout()`, these input functions should typically go in the `sidebarPanel()`.
+
+The first two arguments are:
+
+- `inputId`: The name used to reference the input in the server.
+- `label`: The text displayed to the user.
+
+## ✏️ Add Inputs
+
+Add the following two user inputs to your app:
+
+- A dropdown to select the city name.
+- A slider to choose the span parameter for the scatterplot smooth.
+
+Lower span values result in a more flexible smoothing line, while higher span values generally result in a smoother line.
+
+### City Dropdown
+
+```{r}
+#| eval: false
+
+selectInput(
+  inputId = "city",
+  label = "Select a city:",
+  choices = metro_names
+)
+```
+
+### Smoothing Slider
+
+```{r}
+#| eval: false
+
+sliderInput(
+  inputId = "span",
+  label = "Smoothing span:",
+  min = 0.1,
+  max = 1,
+  value = 0.5,
+  step = 0.1
+)
+```
+
+The dropdown allows users to select a city.
+
+The slider controls how smoothly the trend line follows the data points. The minimum is set above zero to avoid an invalid LOESS span.
+
+::: {.callout-tip title="Parentheses Pandemonium"}
+
+Carefully formatting your code is crucial when working with Shiny.
+
+Place each argument on its own line and align closing parentheses with the beginning of the function.
+
+This makes it easier to identify errors when multiple functions are nested inside each other.
+
+:::
+
+## `*Output()` Functions
+
+The `*Output()` functions in the UI work with `render*()` functions in the server to add R output, such as plots and tables, to the application.
+
+Output functions generally go inside the `mainPanel()`.
+
+The `outputId` is used to connect each output to the server.
+
+## ✏️ Add Outputs
+
+Add three outputs that will eventually display:
+
+1. A scatterplot of diversity score versus distance to city hall.
+2. A map of diversity scores across census tracts in the selected city.
+3. A bar chart of population totals by the recorded race and ethnicity categories.
+
+```{r}
+#| eval: false
+
+mainPanel(
+  plotOutput("scatter_plot"),
+  plotOutput("diversity_map"),
+  plotOutput("race_barplot")
+)
+```
+
+These output functions create placeholders for the visualizations.
+
+The server determines what will appear inside each placeholder.
+
+## `render*()` Functions
+
+The `render*()` functions use R code to communicate with user inputs and create the desired outputs.
+
+These functions go inside the `server` function of the app.
+
+| UI Function | Server Function |
+|---|---|
+| `plotOutput()` | `renderPlot()` |
+| `tableOutput()` | `renderTable()` |
+| `textOutput()` | `renderText()` |
+| `plotlyOutput()` | `renderPlotly()` |
+
+For example, a server can use values from the input object to update a visualization.
+
+## ✏️ Render Plot
+
+Add a `renderPlot()` function to create the scatterplot of diversity score versus distance to city hall.
+
+```{r}
+#| eval: false
+
+server <- function(input, output) {
+
+  output$scatter_plot <- renderPlot({
+
+    data_by_dist |>
+      filter(metro_name == input$city) |>
+      ggplot(aes(
+        x = distmiles,
+        y = entropy
+      )) +
+      geom_point(
+        color = "#0072B2",
+        alpha = 0.4
+      ) +
+      geom_smooth(
+        method = "loess",
+        span = input$span,
+        se = FALSE,
+        color = "#D55E00"
+      ) +
+      labs(
+        title = paste("Neighborhood Diversity in", input$city),
+        x = "Distance to city hall (miles)",
+        y = "Diversity score"
+      ) +
+      theme_minimal()
+
+  })
+
+}
+```
+
+### How the Server Responds
+
+- `input$city` determines which city's data is displayed.
+- `input$span` determines the smoothing span.
+- `renderPlot()` updates the plot when the inputs it depends on change.
+
+As part of [Homework 9](https://hash-mac.github.io/ds212site-f26/homeworks/homework9.html), we can further develop this Shiny app.
+
+## `plotly` Package
+
+The `plotly` package provides tools for creating interactive web graphics and is a nice complement to Shiny.
+
+### Get Started
+
+```{r load_plotly}
+#| message: false
+
+library(plotly)
+```
+
+A wonderful feature of `plotly` is that an interactive graphic can be constructed by taking a regular `ggplot` graph and putting it inside the `ggplotly()` function.
+
+### Interactive Line Chart
+
+```{r plotly_static_example}
+data(babynames, package = "babynames")
+
+bnames <- babynames |>
+  filter(
+    name %in% c("Brianna", "Briana", "Breanna")
+  )
+
+p <- ggplot(
+  bnames,
+  aes(
+    x = year,
+    y = prop,
+    color = sex,
+    linetype = name
+  )
+) +
+  geom_line() +
+  theme_classic() +
+  labs(
+    title = "Popularity of Three Similar Baby Names",
+    x = "Year",
+    y = "Proportion of names",
+    color = "Sex",
+    linetype = "Name"
+  )
+
+ggplotly(p)
+```
+
+Users can hover over the lines, zoom into specific years, and interact with the legend.
+
+This makes it easier to explore individual values that may be difficult to read from a static plot.
+
+### Interactive Animation
+
+The `plotly` package can also create animations by incorporating `frame` and `ids` aesthetics.
+
+- `frame = year`: Makes each frame of the animation correspond to a different year.
+- `ids = country`: Helps identify the same country across different frames.
+
+```{r plotly_animation_example}
+data(gapminder, package = "gapminder")
+
+p <- ggplot(
+  gapminder,
+  aes(
+    x = gdpPercap,
+    y = lifeExp,
+    color = continent,
+    size = pop
+  )
+) +
+  geom_point(
+    aes(
+      frame = year,
+      ids = country
+    ),
+    alpha = 0.7
+  ) +
+  scale_x_log10() +
+  labs(
+    title = "Economic Development and Life Expectancy",
+    x = "GDP per capita",
+    y = "Life expectancy (years)",
+    color = "Continent",
+    size = "Population"
+  ) +
+  theme_classic()
+
+ggplotly(p)
+```
+
+This animation allows users to explore how countries' life expectancy and GDP per capita changed over time.
+
+## ✏️ Use `plotly`
+
+In a web application, having plots as Plotly objects enables useful features such as hovering, zooming, and panning.
+
+To make a Shiny visualization interactive using Plotly:
+
+1. Change `plotOutput()` to `plotlyOutput()` in the UI.
+2. Change `renderPlot()` to `renderPlotly()` in the server.
+3. Wrap the `ggplot` object in `ggplotly()`.
+
+### Updated Outputs
+
+```{r}
+#| eval: false
+
+mainPanel(
+  plotlyOutput("scatter_plot"),
+  plotOutput("diversity_map"),
+  plotlyOutput("race_barplot")
+)
+```
+
+The scatterplot and bar chart are now interactive Plotly visualizations, while the geographic map remains a regular `ggplot2` visualization.
+
+## Complete Neighborhood Diversity App
+
+The following combines the exercises into one Shiny application.
+
+It includes:
+
+- A city selection dropdown.
+- A smoothing span slider.
+- An interactive scatterplot.
+- A map of census tract diversity scores.
+- An interactive population bar chart.
+
+To run the application, place the code below into the separate `neighborhood_diversity/app.R` file.
+
+```{r}
+#| eval: false
+
+library(shiny)
+library(tidyverse)
+library(sf)
+library(plotly)
+
+# Read data
+data_by_dist <- read_rds(
+  "data/diverse_data_by_dist.rds"
+)
+
+data_by_year <- read_csv(
+  "data/diverse_data_by_year.csv",
+  show_col_types = FALSE
+)
+
+# Get city names
+metro_names <- data_by_dist |>
+  pull(metro_name) |>
+  unique() |>
+  sort()
+
+# User Interface
+ui <- fluidPage(
+
+  titlePanel("Exploring Neighborhood Diversity"),
+
+  sidebarLayout(
+
+    sidebarPanel(
+
+      selectInput(
+        inputId = "city",
+        label = "Select a city:",
+        choices = metro_names
+      ),
+
+      sliderInput(
+        inputId = "span",
+        label = "Smoothing span:",
+        min = 0.1,
+        max = 1,
+        value = 0.5,
+        step = 0.1
+      ),
+
+      helpText(
+        "Choose a city to explore its diversity patterns."
+      )
+
+    ),
+
+    mainPanel(
+
+      plotlyOutput("scatter_plot"),
+
+      plotOutput("diversity_map"),
+
+      plotlyOutput("race_barplot")
+
+    )
+
+  )
+
+)
+
+# Server
+server <- function(input, output) {
+
+  # Filter data based on the selected city
+  city_data <- reactive({
+
+    req(input$city)
+
+    data_by_dist |>
+      filter(metro_name == input$city)
+
+  })
+
+  # Scatterplot
+  output$scatter_plot <- renderPlotly({
+
+    p <- city_data() |>
+      ggplot(
+        aes(
+          x = distmiles,
+          y = entropy
+        )
+      ) +
+      geom_point(
+        color = "#0072B2",
+        alpha = 0.4
+      ) +
+      geom_smooth(
+        method = "loess",
+        span = input$span,
+        se = FALSE,
+        color = "#D55E00"
+      ) +
+      labs(
+        title = paste("Diversity and Distance in", input$city),
+        x = "Distance to city hall (miles)",
+        y = "Diversity score"
+      ) +
+      theme_minimal()
+
+    ggplotly(p)
+
+  })
+
+  # Geographic Map
+  output$diversity_map <- renderPlot({
+
+    city_data() |>
+      ggplot() +
+      geom_sf(
+        aes(fill = entropy),
+        color = NA
+      ) +
+      scale_fill_viridis_c() +
+      labs(
+        title = paste("Neighborhood Diversity in", input$city),
+        fill = "Diversity score"
+      ) +
+      theme_void()
+
+  })
+
+  # Population Bar Chart
+  output$race_barplot <- renderPlotly({
+
+    race_columns <- c(
+      "aian",
+      "asian",
+      "black",
+      "hispanic",
+      "two_or_more",
+      "white"
+    )
+
+    race_data <- city_data() |>
+      st_drop_geometry() |>
+      summarise(
+        across(
+          all_of(race_columns),
+          ~ sum(.x, na.rm = TRUE)
+        )
+      ) |>
+      pivot_longer(
+        cols = everything(),
+        names_to = "race",
+        values_to = "population"
+      ) |>
+      mutate(
+        race = recode(
+          race,
+          aian = "American Indian",
+          asian = "Asian",
+          black = "Black",
+          hispanic = "Hispanic",
+          two_or_more = "Two or more races",
+          white = "White"
+        )
+      )
+
+    p <- race_data |>
+      ggplot(
+        aes(
+          x = reorder(race, population),
+          y = population
+        )
+      ) +
+      geom_col(
+        fill = "#0072B2"
+      ) +
+      coord_flip() +
+      scale_y_continuous(
+        labels = scales::label_comma()
+      ) +
+      labs(
+        title = paste("Population by Category in", input$city),
+        x = "Recorded race/ethnicity category",
+        y = "Population"
+      ) +
+      theme_minimal()
+
+    ggplotly(p)
+
+  })
+
+}
+
+# Run the Shiny App
+shinyApp(
+  ui = ui,
+  server = server
+)
+```
+
+### Understanding Reactivity
+
+The `reactive()` function allows us to create a filtered dataset that updates whenever the selected city changes.
+
+Instead of repeating the same filtering code for all three visualizations, we reuse `city_data()`.
+
+| User Action | What Updates |
+|---|---|
+| Select a different city | Scatterplot, map, and bar chart |
+| Change the smoothing span | Scatterplot smoothing line |
+| Hover over a Plotly visualization | Additional information |
+| Zoom into a Plotly visualization | Visible portion of the plot |
+
+::: {.callout-note title="Why Interactivity Matters"}
+
+The same dataset can answer different questions depending on what users choose to explore.
+
+In this application, users can investigate geographic patterns, the relationship between diversity and distance, and population distributions without manually rewriting R code.
+
+:::
+
+## Publish Shiny Apps
+
+To share a Shiny application publicly, we need to deploy it to a service that can run the R code on a server.
+
+### Shinyapps.io
+
+The steps below describe publishing through [Shinyapps.io](https://www.shinyapps.io/).
+
+First, install the `rsconnect` package.
+
+```{r}
+#| eval: false
+
+install.packages("rsconnect")
+
+library(rsconnect)
+```
+
+The general deployment process is:
+
+1. Register for an account at Shinyapps.io.
+2. Connect your account to RStudio.
+3. Save the application as `app.R`.
+4. Make sure all required data files and packages are available.
+5. Publish the application from RStudio.
+
+More information is available in the [Shinyapps.io documentation](https://docs.posit.co/shinyapps.io/).
+
+A static Quarto website can display standalone Plotly graphics, but a Shiny application requires a running R server to process its inputs.
+
+## 💡 Key Takeaways
+
+| Concept | Purpose |
+|---|---|
+| Shiny | Builds interactive applications using R |
+| UI | Defines the layout and input controls |
+| Server | Determines how the application responds to users |
+| `reactive()` | Updates calculated values when their inputs change |
+| `renderPlot()` | Creates a plot that responds to inputs |
+| `ggplotly()` | Converts a ggplot visualization into an interactive graphic |
+| `frame` | Controls animation frames |
+
+Interactive visualizations are especially useful when users need to explore multiple variables, categories, or time periods.
+
+However, interactivity should serve a meaningful purpose. Sometimes a simple static visualization is the most effective way to communicate a finding.
+
+## Done!
+
+- Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website.

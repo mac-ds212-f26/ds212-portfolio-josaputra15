@@ -1,0 +1,121 @@
+---
+title: "TidyTuesday: Animal Shelter Lifesaving in the United States"
+author: "Joseph Saputra"
+date: "2026-12-17"
+---
+
+## Background & Research Question
+
+Animal shelters across the United States work to find homes for dogs and cats. However, the number of additional animals that need to be saved varies considerably between states.
+
+Best Friends Animal Society uses a measure called the no-kill gap, which estimates how many additional dogs and cats would need to be saved for every shelter to reach a 90% save rate.
+
+**Research Question:** Which states account for the largest number of additional animals that need to be saved to reach this goal?
+
+## Data Loading & Cleaning
+
+I selected the ten states with the largest reported lifesaving gaps and highlighted the three states with the highest values.
+
+```{r}
+#| message: false
+
+library(tidyverse)
+
+shelters <- read_csv(
+  "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-12-08/shelter_lifesaving.csv"
+)
+
+# Select the ten largest reported gaps
+# Values reported as fewer than 50 are excluded
+top10 <- shelters |>
+  filter(
+    !is.na(gap),
+    gap > 50
+  ) |>
+  arrange(desc(gap)) |>
+  slice_head(n = 10) |>
+  mutate(
+    highlight = row_number() <= 3
+  )
+
+# Calculate the combined national share of the top three
+top_three_share <- top10 |>
+  slice_head(n = 3) |>
+  summarise(
+    total_share = sum(
+      as.numeric(share_of_us_gap_pct)
+    )
+  ) |>
+  pull(total_share)
+```
+
+## Visualization
+
+I use a horizontal bar chart to compare the ten states with the largest lifesaving gaps. The three largest values are highlighted to show how much of the national gap is concentrated in these states.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6
+#| fig-alt: "Horizontal bar chart showing the ten largest state animal shelter lifesaving gaps. Texas leads with 78,800 animals, followed by California with 54,400 and North Carolina with 36,900. Together, these three states account for approximately 43 percent of the national gap."
+
+ggplot(
+  top10,
+  aes(
+    x = gap,
+    y = fct_reorder(state, gap),
+    fill = highlight
+  )
+) +
+  geom_col(
+    width = 0.65
+  ) +
+  geom_text(
+    aes(
+      label = scales::comma(gap)
+    ),
+    hjust = -0.15,
+    size = 4
+  ) +
+  scale_fill_manual(
+    values = c(
+      "FALSE" = "#B7C6D0",
+      "TRUE" = "#0072B2"
+    ),
+    guide = "none"
+  ) +
+  scale_x_continuous(
+    labels = scales::label_comma(),
+    expand = expansion(mult = c(0, 0.20))
+  ) +
+  labs(
+    title = paste0(
+      "Three states account for ",
+      round(top_three_share),
+      "% of the national shelter lifesaving gap"
+    ),
+    subtitle = "Texas, California, and North Carolina had the largest reported gaps in 2025.",
+    x = "Additional dogs and cats needed to reach the shelter goal",
+    y = NULL,
+    caption = "The gap estimates additional animals needed for every shelter to reach a 90% save rate.\nValues are absolute counts, not population-adjusted rates.\nSource: Best Friends Animal Society, compiled by Moe Kahok (Wagopedia) / TidyTuesday, 8 December 2026\nBy Joseph Saputra"
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      size = 13
+    ),
+    plot.caption = element_text(
+      color = "grey45",
+      hjust = 0
+    ),
+    plot.caption.position = "plot"
+  )
+```
+
+## Conclusion
+
+Texas had the largest reported lifesaving gap at 78,800 animals, followed by California at 54,400 and North Carolina at 36,900.
+
+Together, these three states accounted for approximately 43% of the national gap.
+
+However, these values are absolute counts rather than rates, so a larger gap does not necessarily indicate that a state's shelters are less effective.

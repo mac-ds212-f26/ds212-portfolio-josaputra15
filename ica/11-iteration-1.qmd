@@ -2,8 +2,6 @@
 title: "11 Iteration I"
 ---
 
-
-
 ## 🧩 Learning Goals
 
 By the end of this lesson, you should be able to:
@@ -14,44 +12,40 @@ By the end of this lesson, you should be able to:
 - Recognize that vectorized functions help us avoid `for` loops in many situations
 - Use the `across()` function to wrangle multiple variables simultaneously
 
-
 ```{r doc_setup_11}
 #| message: false
 
 library(tidyverse)
 ```
 
-
 ## Iteration
 
 When we want to reuse code, we can use:
 
-- functions to save the steps of the task
-- iteration to apply that function to new inputs
+- Functions to save the steps of the task
+- Iteration to apply that function to new inputs
 
 Let's talk about iteration in R.
 
-- Iterating using a `for` loop & how to do it appropriately in R (today)
-- Iterating `across` data frame columns (today)
-- Iterating using `map` and `walk` for iteration, instead of a `for` loop (next lesson)
-
+- Iterating using a `for` loop and how to do it appropriately in R
+- Iterating `across` data frame columns
+- Iterating using `map` and `walk` instead of a `for` loop
 
 ### Purposes
 
 **Creating or saving a new object**
 
 - Performing an action with a return output
-- Ex. creating new variables/datasets, fitting models, etc.
-- We'll need to consider storage (memory allocation).
-- Next class, we'll use `map()` for this...
+- Example: creating new variables, datasets, or fitting models
+- We need to consider storage and memory allocation.
+- We can use `map()` for this.
 
 **Side effects**
 
-- Performing an action without a R return output
-- Ex: saving data using `write_csv()` or saving a plot with `png()`
-- We don't need to worry about storage in R.
-- We could use `walk()` for this...
-
+- Performing an action without an R return output
+- Example: saving data using `write_csv()` or saving a plot
+- We do not need to worry about storage in R.
+- We can use `walk()` for this.
 
 ## `for` Loops
 
@@ -67,29 +61,28 @@ for (i in some_vector) {
 
 `some_vector` can be **any** vector, including:
 
-- An **indexing** integer vector: `1:3` [Most common!]
+- An indexing integer vector: `1:3`
 - A character vector: `c("group1", "group2", "group3")`
 - A vector of any other class
 
 ```{r for_examples}
-groups <- c("group1", "group2", "group3") # a vector to iterate over
+groups <- c("group1", "group2", "group3")
 
-for (i in 1:3) { # i: index
+for (i in 1:3) {
     print(groups[i])
 }
 
-for (g in groups) { # iterating over the vector
+for (g in groups) {
     print(g)
 }
 ```
 
-
 ### Indexing
 
-To iterate over an **indexing** vector, it is useful to know about the following two functions:
+To iterate over an indexing vector, it is useful to know about the following two functions:
 
-- `seq_along(v)`: generates an integer sequence from 1 to the length of the vector `v` supplied
-- `seq_len(n)`:  generates an integer sequence from 1 to `n`
+- `seq_along(v)`: generates an integer sequence from 1 to the length of the supplied vector
+- `seq_len(n)`: generates an integer sequence from 1 to `n`
 
 ```{r for_seq_along}
 for (i in seq_along(groups)) {
@@ -101,22 +94,28 @@ for (i in seq_len(length(groups))) {
 }
 ```
 
-A nice feature of `seq_along()` is that it generates an empty iteration vector if the vector you're iterating over itself has length 0.
+A nice feature of `seq_along()` is that it generates an empty iteration vector if the vector has length 0.
 
 ```{r}
 no_groups <- c()
+
 seq_along(no_groups)
+
 for (i in seq_along(no_groups)) {
     print(no_groups[i])
 }
 ```
 
-`seq_len()` is useful for iterating over the rows of a data frame because `seq_along()` would iterate over columns:
+`seq_len()` is useful for iterating over the rows of a data frame because `seq_along()` would iterate over columns.
 
 ```{r seq_len_df}
-small_data <- tibble(a = 1:2, b = 2:3, c = 4:5)
+small_data <- tibble(
+    a = 1:2,
+    b = 2:3,
+    c = 4:5
+)
 
-for (col in small_data) { # each element is the column
+for (col in small_data) {
     print(col)
 }
 
@@ -125,13 +124,12 @@ for (r in seq_len(nrow(small_data))) {
 }
 ```
 
-
 ### Store Output
 
-**Indexing** is particularly important when we want to create/save new objects as we need to store output created during a `for` loop.
+**Indexing** is particularly important when we want to create or save new objects during a `for` loop.
 
-::: {.callout-tip appearance='simple' icon=false}
-When using a for loop to create/save output, we should create storage containers ahead of time with the `vector()` function. This allocates memory for the output and is a more efficient use of memory.
+::: {.callout-tip appearance="simple" icon=false}
+When using a for loop to create or save output, we should create storage containers ahead of time with the `vector()` function. This allocates memory for the output and is a more efficient use of memory.
 :::
 
 ```{r store_results}
@@ -145,8 +143,8 @@ list_storage
 
 for (i in seq_len(3)) {
     char_storage[i] <- str_c("Number: ", i)
-    num_storage[i] <- 2*i
-    list_storage[[i]] <- i # Note the [[ for subsetting here
+    num_storage[i] <- 2 * i
+    list_storage[[i]] <- i
 }
 
 char_storage
@@ -154,86 +152,141 @@ num_storage
 list_storage
 ```
 
-
 ### Memory Allocation
 
-If you don't create a storage container ahead of time, you will regret it. Let's bench mark our code to see the difference!
+If we do not create a storage container ahead of time, our code may use much more memory. We can benchmark our code to see the difference.
 
 ```{r}
-# Example 1: No storage container; append new value to existing vector
-x <- integer()
+# Example 1: No storage container
+
 bench::mark(
-  for (i in 1:1e5) {
-    x <- c(x, i)
-  }
+    {
+        x <- integer()
+
+        for (i in 1:10000) {
+            x <- c(x, i)
+        }
+    },
+    iterations = 1
 )
 
-# Example 2: Using a storage container!
-#Notice median (time to run), mem_alloc (how much memory you are using), and gc (garbage collection)
-x <- vector('integer', length = 1e5)
-bench::mark(
-  for (i in 1:1e5) {
-    x[i] <- i
-  }
-)
+# Example 2: Using a storage container
 
+bench::mark(
+    {
+        x <- vector("integer", length = 10000)
+
+        for (i in 1:10000) {
+            x[i] <- i
+        }
+    },
+    iterations = 1
+)
 
 # Example 3: Vectorized function
-#Notice median (time to run), mem_alloc (how much memory you are using), and gc (garbage collection)
-bench::mark(
-  x <- seq(1, 1e5, by = 1)
-)
 
+bench::mark(
+    x <- seq(1, 10000, by = 1),
+    iterations = 1
+)
 ```
 
+Preallocating storage avoids repeatedly increasing the size of an object. Vectorized functions can also make our code simpler and more efficient.
 
 ::: {.callout-tip title="Pair Programming"}
 Whoever has most recently eaten dessert (broadly interpreted) should be the driver first. Switch after Exercise 2.
 :::
 
-Write `for`-loops that do each of the following:
-
+Write `for` loops that do each of the following:
 
 ## ✏️ Print Even Numbers
 
-Prints the even numbers from 2:20. Then, produce the same output with the `seq()` function.
+Print the even numbers from 2 to 20. Then, produce the same output with the `seq()` function.
 
 ```{r}
-# for loop
+# For loop
 
+for (i in 2:20) {
 
+    if (i %% 2 == 0) {
+        print(i)
+    }
+}
 
-# vectorized approach with `seq()`
+# Vectorized approach
 
+seq(2, 20, by = 2)
 ```
 
+The `seq()` function produces the same sequence without needing a loop.
 
 ## ✏️ Label Months
 
-Iterates over the `month.name` vector and stores a character vector of output containing strings like "Month 1: January", "Month 2: February". Then, produce the same output with `str_c()` only.
+Iterate over the `month.name` vector and store a character vector containing strings like "Month 1: January", "Month 2: February". Then, produce the same output with `str_c()` only.
 
 ```{r}
-# for loop
+# For loop
 
+month_labels <- vector(
+    "character",
+    length = length(month.name)
+)
 
+for (i in seq_along(month.name)) {
 
-# vectorized approach with `str_c()`
+    month_labels[i] <- str_c(
+        "Month ",
+        i,
+        ": ",
+        month.name[i]
+    )
+}
+
+month_labels
+
+# Vectorized approach
+
+str_c(
+    "Month ",
+    seq_along(month.name),
+    ": ",
+    month.name
+)
 ```
-
 
 ## ✏️ Fit Stratified Models
 
-On the `diamonds` dataset, fit stratified models of price vs. carat, model separately estimated for each value of `cut`, and store the fitted models in a list storage container.
+On the `diamonds` dataset, fit separate models of price versus carat for each value of `cut`, and store the fitted models in a list.
 
 ```{r}
-# for loop
+cuts <- unique(diamonds$cut)
 
+cut_models <- vector(
+    "list",
+    length = length(cuts)
+)
+
+for (i in seq_along(cuts)) {
+
+    diamond_group <- diamonds |>
+        filter(cut == cuts[i])
+
+    cut_models[[i]] <- lm(
+        price ~ carat,
+        data = diamond_group
+    )
+}
+
+names(cut_models) <- as.character(cuts)
+
+cut_models
 ```
 
+Each model estimates the relationship between price and carat for a different diamond cut.
 
 ## Iteration `across` Data Frame Columns
 
-Often we will have to perform the same data wrangling on many variables (e.g., rounding numbers)
+Often we will have to perform the same data wrangling on many variables, such as rounding numbers.
 
 ```{r no_across}
 diamonds |>
@@ -246,130 +299,176 @@ diamonds |>
     head()
 ```
 
-`dplyr` provides the `across()` function for performing these repeated function calls:
+`dplyr` provides the `across()` function for performing these repeated function calls.
 
 ```{r with_across}
 # Option 1: Create our own named function
+
 round_to_one <- function(x) {
     round(x, digits = 1)
 }
+
 diamonds |>
-    mutate(across(.cols = c(carat, x, y, z), .fns = round_to_one)) |>
+    mutate(
+        across(
+            .cols = c(carat, x, y, z),
+            .fns = round_to_one
+        )
+    ) |>
     head()
 ```
 
 ```{r}
-# Option 2: Use an "anonymous" or "lambda" function that isn't named/saved
+# Option 2: Use an anonymous function
+
 diamonds |>
-    mutate(across(.cols = c(carat, x, y, z), .fns = function(x) {round(x, digits = 1)} )) |>
+    mutate(
+        across(
+            .cols = c(carat, x, y, z),
+            .fns = function(x) {
+                round(x, digits = 1)
+            }
+        )
+    ) |>
     head()
-
-
-# Anonymous functions can be written in a more concise way
-# function(x){ length(unique(x)) } OR ~ length(unique(.x))
-# function(x,y){ length(unique(x + y)) } OR ~ length(unique(.x + .y))
 ```
-
 
 ### Select Columns
 
-When we look at the [documentation for `across()`](https://dplyr.tidyverse.org/reference/across.html), we see that the `.cols` argument specifies which variables we want to transform, and it has a `<tidy-select>` tag. This means that the syntax we use for `.cols` follows certain rules.
+When looking at the [documentation for `across()`](https://dplyr.tidyverse.org/reference/across.html), the `.cols` argument specifies which variables we want to transform.
 
-Let's click [this link](https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html) to explore the possibilities for selecting variables.
+We can use tidy-select functions to select particular columns based on their names or data types.
 
-- Read through the "Overview of selection features" section to get an overall sense of the many ways to select variables.
-- Navigate back to the `across()` documentation and read through the Examples section at the bottom. Click the "Run examples" link to view the output for all of the examples.
-
+See [tidy-select documentation](https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html) for more examples.
 
 ### Multiple Functions
 
-What if we wanted to perform multiple transformations on each of many variables?
+What if we wanted to perform multiple transformations on many variables?
 
-Within the different values of diamond `cut`, let's summarize the mean, median, and standard deviation of the numeric variables. When we look at the `.fns` argument in the `across()` documentation, we see that we can provide a **list** of functions:
+Within different values of diamond `cut`, we can summarize the mean, median, and standard deviation of the numeric variables.
 
 ```{r across_many_fns}
 diamonds |>
     group_by(cut) |>
-    summarize(across(.cols = where(is.numeric), .fns = list(mean = mean, med = median, sd = sd)))
+    summarize(
+        across(
+            .cols = where(is.numeric),
+            .fns = list(
+                mean = mean,
+                med = median,
+                sd = sd
+            )
+        )
+    )
 ```
 
-What does the list of functions look like? What is the structure of this list object?
+What does the list of functions look like?
 
 ```{r list_str}
-list_of_fcts <- list(mean = mean, med = median, sd = sd)
+list_of_fcts <- list(
+    mean = mean,
+    med = median,
+    sd = sd
+)
+
 list_of_fcts
+
 str(list_of_fcts)
 ```
 
-Using the `diamonds` dataset, complete the following exercises.
-
-
 ## ✏️ Add Units
 
-Transform the `x`, `y`, and `z` columns so that the units of millimeters are displayed (e.g., "4.0 mm").
+Transform the `x`, `y`, and `z` columns so that the units of millimeters are displayed.
 
 ```{r}
-
+diamonds |>
+    mutate(
+        across(
+            c(x, y, z),
+            ~ str_c(.x, " mm")
+        )
+    ) |>
+    head()
 ```
 
+Using `across()` allows us to add the units to three columns without repeating the same code.
 
 ## ✏️ Convert to Character
 
 Convert all numeric columns into character columns.
 
-- Hint: type `is.` and hit Tab in the Console. Scroll through the function options. Do the same with `as.`
-
 ```{r}
+diamonds_character <- diamonds |>
+    mutate(
+        across(
+            where(is.numeric),
+            as.character
+        )
+    )
 
+head(diamonds_character)
+
+glimpse(diamonds_character)
 ```
 
+The `where(is.numeric)` function selects all numeric columns, and `as.character()` converts them into character values.
 
 ## Case Study
 
-One of my most common use cases for writing functions and iteration/looping is to perform some exploration or modeling repeatedly for several different "settings".
+One common use of functions and iteration is performing data exploration or modeling repeatedly for different settings.
 
 For example, our broad goal might be to fit a linear regression model to our data. However, there are often multiple choices that we have to make in practice:
 
-- Keep missing values or fill them in (imputation)?
-- Fit the model only on a certain group of cases?
+- Keep missing values or fill them in?
+- Fit the model on a certain group of cases?
 - Filter out outliers in one or more variables?
-- Transform certain variables? (e.g., log transformation)
+- Transform certain variables?
 
-We can map any number of these choices to **arguments** in a custom model-fitting function:
+We can map these choices to arguments in a custom model-fitting function.
 
 - `impute`: TRUE or FALSE
-- `filter_to`: This could be a string description like "All cases", "Group 1", or "Groups 1 and 2"
+- `filter_to`: A string describing which groups to include
 
 ```{r fit_model_example}
+#| eval: false
+
 fit_model <- function(data, impute, filter_to) {
+
     if (impute) {
         data <- some_imputation_function(data)
     }
 
-    if (filter_to=="Group 1") {
+    if (filter_to == "Group 1") {
         data <- data |>
             filter(group == 1)
+
     } else if (filter_to == "Groups 1 and 2") {
         data <- data |>
-            filter(group %in% c(1,2))
+            filter(group %in% c(1, 2))
     }
 
     lm(y ~ x1 + x2, data = data)
 }
 ```
 
-The `tidyr` package has a useful function called `crossing()` that is useful for generating argument combinations.
+The `tidyr` package has a useful function called `crossing()` for generating argument combinations.
 
-For each argument, we specify all possible values for that argument. `crossing()` generates all combinations:
+For each argument, we specify all possible values. `crossing()` generates all combinations.
 
 ```{r}
 df_arg_combos <- crossing(
     impute = c(TRUE, FALSE),
-    filter_to = c("All cases", "Group 1", "Groups 1 and 2")
+    filter_to = c(
+        "All cases",
+        "Group 1",
+        "Groups 1 and 2"
+    )
 )
+
 df_arg_combos
 
 # Another example
+
 crossing(
     option1 = 1:3,
     option2 = c(TRUE, FALSE),
@@ -377,76 +476,150 @@ crossing(
 )
 ```
 
-With iteration in our toobox, we can iterate the `fit_model()` function over the combinations in `df_arg_combos`.
-
+With iteration, we can apply the model-fitting function to each combination.
 
 ### Goal
 
-In the `diamonds` dataset, we want to understand the relationship between `price` and size (`carat`). We want to explore variation along two choices:
+In the `diamonds` dataset, we want to understand the relationship between `price` and size (`carat`).
 
-- The variables included in the model. We'll explore 3 sets of variables:
-    - No further variables (just `price` and `carat`)
-    - Adjusting for `cut`
-    - Adjusting for `cut` and `clarity`
-    - Adjusting for `cut`, `clarity`, and `color`
-- Whether or not to remove outliers in the `carat` variable. We'll define outliers as cases whose `carat` is over 3 SDs away from the mean.
+We want to explore different model specifications:
 
-Work with your partner on the following exercises. As you work, make note of what is challenging and any helpful thought processes/strategies that arise from the collaboration.
+- No further variables (just `price` and `carat`)
+- Adjusting for `cut`
+- Adjusting for `cut` and `clarity`
+- Adjusting for `cut`, `clarity`, and `color`
 
+We also want to explore whether or not to remove outliers in the `carat` variable.
+
+We define outliers as observations whose carat values are more than three standard deviations away from the mean.
 
 ## ✏️ Build Argument Combos
 
-Use `crossing()` to create the data frame of argument combinations for our analyses. Call it `df_arg_combos`. Note that you can create a list of **formula** objects in R with `c(y ~ x1, y ~ x1 + x2)`. (Something like this will be the right hand side of an argument to `crossing()`.)
+Use `crossing()` to create the data frame of argument combinations for our analyses.
 
 ```{r}
+df_arg_combos <- crossing(
+    mod_formula = list(
+        price ~ carat,
+        price ~ carat + cut,
+        price ~ carat + cut + clarity,
+        price ~ carat + cut + clarity + color
+    ),
+    remove_outliers = c(TRUE, FALSE)
+)
 
+df_arg_combos
 ```
 
+There are four model specifications and two outlier settings, giving us eight combinations.
 
 ## ✏️ Remove Outliers
 
-Write a function called `remove_outliers` that removes outliers in a dataset. The user should be able to supply the dataset (`data`), the variable to remove outliers in (`what_var`), and a threshold on the number of SDs away from the mean used to define outliers (`sd_thresh`). Write your function so that it runs as follows: `remove_outliers(diamonds, what_var = carat, sd_thresh = 3)`.
+Write a function called `remove_outliers` that removes outliers in a dataset.
+
+The function takes the dataset, the variable of interest, and the number of standard deviations used to define outliers.
 
 ```{r}
+remove_outliers <- function(data, what_var, sd_thresh) {
 
-```
-
-
-## ✏️ Fit Model
-
-Write a function called `fit_model` that implements the different settings for our `diamonds` analysis.
-
-```{r}
-fit_model <- function(data, mod_formula, remove_outliers) {
-    # remove_outliers is a TRUE/FALSE flag of whether or not to remove outliers
-    # This function implements our specific use case: outliers are cases that are 3 SDs away from the mean for the carat variable
-
-    # Use mod_formula as the first argument of lm()
+    data |>
+        filter(
+            abs(
+                {{ what_var }} -
+                mean({{ what_var }}, na.rm = TRUE)
+            ) <= sd_thresh *
+                sd({{ what_var }}, na.rm = TRUE)
+        )
 }
 ```
 
+```{r}
+diamonds_no_outliers <- remove_outliers(
+    diamonds,
+    what_var = carat,
+    sd_thresh = 3
+)
+
+nrow(diamonds)
+
+nrow(diamonds_no_outliers)
+```
+
+This allows us to compare how many observations remain after removing the outliers.
+
+## ✏️ Fit Model
+
+Write a function called `fit_model` that implements the different settings for our diamonds analysis.
+
+```{r}
+fit_model <- function(data, mod_formula, remove_outliers) {
+
+    # Remove outliers if requested
+    if (remove_outliers) {
+
+        data <- remove_outliers(
+            data,
+            what_var = carat,
+            sd_thresh = 3
+        )
+    }
+
+    # Fit the linear model
+    lm(mod_formula, data = data)
+}
+```
+
+```{r}
+fit_model(
+    data = diamonds,
+    mod_formula = price ~ carat,
+    remove_outliers = TRUE
+)
+```
+
+This function allows us to change the model formula and decide whether to remove outliers without rewriting our analysis.
 
 ## ✏️ Store Models
 
 Write a `for` loop that stores the fitted linear models from all versions of the analysis.
 
-Recall that you can pull out the contents of a single data frame column in many ways. For a data frame `df` with a variable named `x`:
+Recall that:
 
-- `df$x`
-- `df |> pull(x)`
-- `df[["x"]]`
-
-Note that in `df_arg_combos`:
-
-- `mod_formula`: this column is a **list** and you can extract the 1st element with `[[1]]`
-- `remove_outliers`: this column is a **vector** and you can extract the 1st element with `[1]`
+- `mod_formula` is a list column, so we use `[[i]]`.
+- `remove_outliers` is a vector, so we use `[i]`.
 
 ```{r}
+fitted_models <- vector(
+    "list",
+    length = nrow(df_arg_combos)
+)
 
+for (i in seq_len(nrow(df_arg_combos))) {
+
+    fitted_models[[i]] <- fit_model(
+        data = diamonds,
+        mod_formula = df_arg_combos$mod_formula[[i]],
+        remove_outliers = df_arg_combos$remove_outliers[i]
+    )
+}
+
+df_arg_combos$models <- fitted_models
+
+df_arg_combos
 ```
 
+We can inspect individual models using their positions.
+
+```{r}
+summary(fitted_models[[1]])
+
+summary(fitted_models[[2]])
+```
+
+::: {.callout-note title="Key Takeaway"}
+Iteration allows us to test multiple model settings efficiently. Instead of manually fitting eight models, we can create a function, generate the argument combinations, and use a loop to store all the results.
+:::
 
 ## Done!
 
-- Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website
-
+- Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website.
