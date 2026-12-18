@@ -668,10 +668,10 @@ cookieconsent.run({
 <pre><code># A tibble: 4 × 3
   type                  mem_alloc total_time
   &lt;chr&gt;                 &lt;bch:byt&gt;   &lt;bch:tm&gt;
-1 for_loop_no_storage     191.2MB    69.48ms
-2 for_loop_with_storage    50.7KB     1.02ms
-3 purrr_map                  46KB     3.85ms
-4 standard_func                0B     3.94µs</code></pre>
+1 for_loop_no_storage     191.2MB    76.01ms
+2 for_loop_with_storage    50.7KB     1.28ms
+3 purrr_map                  46KB     4.43ms
+4 standard_func                0B     4.47µs</code></pre>
 </div>
 </div>
 <p>Creating a storage container before running a loop avoids repeatedly creating larger vectors. However, a built-in R function can be simpler when it already performs the task we need. A single benchmark run provides an illustration rather than a reliable performance comparison.</p>

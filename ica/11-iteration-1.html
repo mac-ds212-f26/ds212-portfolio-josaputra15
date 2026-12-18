@@ -813,7 +813,7 @@ NULL</code></pre>
 <pre><code># A tibble: 1 × 6
   expression                             min median `itr/sec` mem_alloc `gc/sec`
   &lt;bch:expr&gt;                          &lt;bch:&gt; &lt;bch:&gt;     &lt;dbl&gt; &lt;bch:byt&gt;    &lt;dbl&gt;
-1 { x &lt;- integer() for (i in 1:10000… 77.4ms 77.4ms      12.9     191MB     51.7</code></pre>
+1 { x &lt;- integer() for (i in 1:10000… 74.3ms 74.3ms      13.5     191MB     53.8</code></pre>
 </div>
 <details class="code-fold">
 <summary>Code</summary>
@@ -834,7 +834,7 @@ NULL</code></pre>
 <pre><code># A tibble: 1 × 6
   expression                             min median `itr/sec` mem_alloc `gc/sec`
   &lt;bch:expr&gt;                          &lt;bch:&gt; &lt;bch:&gt;     &lt;dbl&gt; &lt;bch:byt&gt;    &lt;dbl&gt;
-1 "{ x &lt;- vector(\"integer\", length… 1.05ms 1.05ms      956.    50.7KB        0</code></pre>
+1 "{ x &lt;- vector(\"integer\", length… 1.06ms 1.06ms      943.    50.7KB        0</code></pre>
 </div>
 <details class="code-fold">
 <summary>Code</summary>
@@ -849,7 +849,7 @@ NULL</code></pre>
 <pre><code># A tibble: 1 × 6
   expression                      min   median `itr/sec` mem_alloc `gc/sec`
   &lt;bch:expr&gt;                 &lt;bch:tm&gt; &lt;bch:tm&gt;     &lt;dbl&gt; &lt;bch:byt&gt;    &lt;dbl&gt;
-1 x &lt;- seq(1, 10000, by = 1)   53.8µs   53.8µs    18590.     195KB        0</code></pre>
+1 x &lt;- seq(1, 10000, by = 1)   43.3µs   43.3µs    23119.     195KB        0</code></pre>
 </div>
 </div>
 <p>Preallocating storage avoids repeatedly increasing the size of an object. Vectorized functions can also make our code simpler and more efficient.</p>
@@ -1182,20 +1182,20 @@ Coefficients:
 <pre><code>$mean
 function (x, ...) 
 UseMethod("mean")
-&lt;bytecode: 0x107ca7078&gt;
+&lt;bytecode: 0x10f205278&gt;
 &lt;environment: namespace:base&gt;
 
 $med
 function (x, na.rm = FALSE, ...) 
 UseMethod("median")
-&lt;bytecode: 0x130555690&gt;
+&lt;bytecode: 0x11fc89290&gt;
 &lt;environment: namespace:stats&gt;
 
 $sd
 function (x, na.rm = FALSE) 
 sqrt(var(if (is.vector(x) || is.factor(x)) x else as.double(x), 
     na.rm = na.rm))
-&lt;bytecode: 0x128689790&gt;
+&lt;bytecode: 0x1380b3770&gt;
 &lt;environment: namespace:stats&gt;</code></pre>
 </div>
 <details class="code-fold">
