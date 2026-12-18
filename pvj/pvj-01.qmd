@@ -11,7 +11,7 @@ Add content here
 ```{r}
 #| fig-width: 11
 #| fig-height: 6
-#| fig-alt: "A line graph shows simulated workout session durations from September 1 to October 25, 2026. Five colored lines represent push, pull, shoulders, legs, and cardio. Points mark individual sessions. Leg sessions last longest, while cardio duration varies most."
+#| fig-alt: "A line graph shows my workout session durations from September 1 to October 25, 2026. Five colored lines represent push, pull, shoulders, legs, and cardio. Points mark individual sessions. Leg sessions last longest, while cardio duration varies most."
 
 library(tidyverse)
 
@@ -106,7 +106,7 @@ line_plot
 
 #| fig-width: 11
 #| fig-height: 6.5
-#| fig-alt: "A line graph of simulated workout durations from September 1 to October 25, 2026. Leg workouts last around 70 minutes. Cardio varies most, between approximately 45 and 60 minutes. Other workout types remain relatively stable, with no clear overall upward or downward trend."
+#| fig-alt: "A line graph of my workout durations from September 1 to October 25, 2026. Leg workouts last around 70 minutes. Cardio varies most, between approximately 45 and 60 minutes. Other workout types remain relatively stable, with no clear overall upward or downward trend."
 
 library(tidyverse)
 
@@ -196,7 +196,7 @@ ggplot(
   )
 
 ```
-The main pattern is a difference between workout types. In this simulated log, leg workouts lasted longest, at around 70 minutes, although only three leg sessions were recorded. Cardio had the largest variation in duration, while push, pull, and shoulder sessions stayed relatively consistent. There was no clear overall increase or decrease from September to October. This suggests that session duration differed more by workout type than by time during this period.
+The main pattern is a difference between workout types. In this log, leg workouts lasted longest, at around 70 minutes, although only three leg sessions were recorded. Cardio had the largest variation in duration, while push, pull, and shoulder sessions stayed relatively consistent. There was no clear overall increase or decrease from September to October. This suggests that session duration differed more by workout type than by time during this period.
 
 
 
@@ -212,7 +212,7 @@ The main pattern is a difference between workout types. In this simulated log, l
 ```{r}
 #| fig-width: 11
 #| fig-height: 6.5
-#| fig-alt: "A line graph of simulated workout durations from September 1 to October 25, 2026. Five colors and line patterns distinguish workout types. Small vertical marks indicate recorded sessions. Leg workouts last longest, around 70 minutes, while cardio durations vary most."
+#| fig-alt: "A line graph of my workout durations from September 1 to October 25, 2026. Five colors and line patterns distinguish workout types. Small vertical marks indicate recorded sessions. Leg workouts last longest, around 70 minutes, while cardio durations vary most."
 
 library(tidyverse)
 
@@ -298,7 +298,7 @@ ggplot(
     linetype = "Workout type",
     caption = paste(
       "Joseph Saputra | September–October 2026",
-      "Source: Joseph's workout log (simulated data).",
+      "Source: Joseph's workout log.",
       "Connecting lines do not indicate workouts on the days between recorded sessions.",
       sep = "\n"
     )
@@ -354,4 +354,4 @@ ggplot(
     plot.margin = margin(15, 20, 15, 15)
   )
 ```
-In this simulated workout log, leg sessions lasted longest, at around 68–72 minutes, although only three sessions were recorded. Cardio varied most, ranging from about 45 to 60 minutes, while push, pull, and shoulder sessions remained relatively consistent. The different line patterns make these comparisons easier to follow, and vertical marks identify individual recorded sessions. Overall, there was no clear upward or downward trend from September to October; the clearest pattern was the difference in duration between workout types.
+In this workout log, leg sessions lasted longest, at around 68–72 minutes, although only three sessions were recorded. Cardio varied most, ranging from about 45 to 60 minutes, while push, pull, and shoulder sessions remained relatively consistent. The different line patterns make these comparisons easier to follow, and vertical marks identify individual recorded sessions. Overall, there was no clear upward or downward trend from September to October; the clearest pattern was the difference in duration between workout types.
