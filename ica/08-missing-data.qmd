@@ -453,12 +453,25 @@ get_single_imputation_ci <- function(single_imputation_model) {
 ```
 
 ```{r}
-# pull the CI of a multiple imputation model
+# Pull the CI of a multiple imputation model
 get_multiple_imputation_ci <- function(multiple_imputation_models) {
+
   pooled_res <- mice::pool(multiple_imputation_models)
-  summ_pooled_res <- summary(pooled_res, conf.int = TRUE, conf.level = 0.95)
-  ci_lower <- summ_pooled_res |> filter(term == "x2_NA") |> pull(`2.5 %`)
-  ci_upper <- summ_pooled_res |> filter(term == "x2_NA") |> pull(`97.5 %`)
+
+  summ_pooled_res <- summary(
+    pooled_res,
+    conf.int = TRUE,
+    conf.level = 0.95
+  )
+
+  ci_lower <- summ_pooled_res |>
+    filter(term == "x2_NA") |>
+    pull(conf.low)
+
+  ci_upper <- summ_pooled_res |>
+    filter(term == "x2_NA") |>
+    pull(conf.high)
+
   c(ci_lower, ci_upper)
 }
 ```
