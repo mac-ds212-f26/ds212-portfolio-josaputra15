@@ -2,11 +2,27 @@
 title: "Personal Visualization Journey"
 ---
 
-Add content here
+## Background & Research Question
 
+Throughout this semester, I tracked my workouts to better understand my exercise habits and consistency. Since going to the gym and playing tennis are part of my routine, I wanted to explore a dataset that was personally meaningful to me.
 
+My workout log covers September 1 through October 25, 2026, and includes five workout categories: push, pull, shoulders, legs, and cardio.
 
-# Viz 1
+**Research Question:** How did the duration of my workouts vary across different workout types over time?
+
+This visualization journey focuses on improving the communication of my findings through several iterations, with particular attention to clarity, accessibility, and effective visualization design.
+
+## About the Dataset
+
+The data comes from my personal workout tracker.
+
+Each workout session has a recorded date, workout type, and total duration in minutes. I classified tennis sessions as cardio and removed repeated session records from the detailed exercise-level dataset.
+
+The goal is to compare session durations rather than exercise intensity or overall fitness progress.
+
+# Stage 1: Initial Visualization
+
+My initial approach was to use a line graph to compare workout durations over time. I assigned different colors to each workout category and used different point shapes to identify individual recorded sessions.
 
 ```{r}
 #| fig-width: 11
@@ -86,21 +102,17 @@ line_plot <- ggplot(
 line_plot
 ```
 
+### Reflection
 
+The initial visualization made it possible to compare the five workout categories and identify changes over time. However, the combination of multiple colors, shapes, and lines made the graph somewhat busy.
 
+The title also presented a question without immediately communicating the main finding. This gave me a direction for the next revision: simplify the design and make the story clearer.
 
+# Stage 2: Refining the Visual Story
 
+For the second version, I focused on reducing visual clutter and communicating the main takeaway more directly.
 
-
-
-
-
-
-
-
-
-
-
+I removed the point markers, reduced the number of dates displayed on the horizontal axis, and revised the graph's title and subtitle.
 
 ```{r}
 
@@ -196,18 +208,20 @@ ggplot(
   )
 
 ```
-The main pattern is a difference between workout types. In this log, leg workouts lasted longest, at around 70 minutes, although only three leg sessions were recorded. Cardio had the largest variation in duration, while push, pull, and shoulder sessions stayed relatively consistent. There was no clear overall increase or decrease from September to October. This suggests that session duration differed more by workout type than by time during this period.
 
+### Reflection
 
+This version communicates the main pattern more clearly. Leg workouts lasted the longest, while cardio sessions showed the greatest variation.
 
+Removing the points made the visualization cleaner. However, it also became more difficult to identify the exact dates when individual workouts were recorded.
 
+This introduced an important design consideration: simplifying a visualization should not come at the cost of losing meaningful information.
 
+# Stage 3: Improving Accessibility and Clarity
 
+The third version focused on making the visualization more accessible and accurately representing the recorded sessions.
 
-
-
-
-# PVJ Final
+I introduced different line patterns so that workout types could be distinguished without relying entirely on color. I also added small vertical marks to identify individual sessions without bringing back the larger point symbols.
 
 ```{r}
 #| fig-width: 11
@@ -354,4 +368,474 @@ ggplot(
     plot.margin = margin(15, 20, 15, 15)
   )
 ```
-In this workout log, leg sessions lasted longest, at around 68–72 minutes, although only three sessions were recorded. Cardio varied most, ranging from about 45 to 60 minutes, while push, pull, and shoulder sessions remained relatively consistent. The different line patterns make these comparisons easier to follow, and vertical marks identify individual recorded sessions. Overall, there was no clear upward or downward trend from September to October; the clearest pattern was the difference in duration between workout types.
+
+### Reflection
+
+The different line patterns helped distinguish the workout categories, while the vertical marks clarified when sessions were recorded.
+
+I also improved the caption by explaining that connecting lines do not represent additional workouts between recorded dates.
+
+Although this version provided more information, the different line patterns and separate legend still required readers to move their attention between the graph and its labels. This motivated the final revision.
+
+# Stage 4: Final Approved Visualization
+
+The final version incorporates the feedback received throughout my visualization journey.
+
+My main goal was to make the graph clear enough that readers could understand the workout categories and main findings without repeatedly referring to a legend.
+
+The final changes include:
+
+- Directly labeling each workout type beside its corresponding line.
+- Using consistent solid lines to reduce visual complexity.
+- Using colorblind-friendly colors and matching colored words in the subtitle.
+- Simplifying the date labels by displaying each month name only once.
+- Improving font consistency, spacing, and visual hierarchy.
+- Including a complete, left-aligned caption that explains how to interpret the data.
+- Providing alternative text for accessibility.
+
+```{r}
+#| fig-width: 11
+#| fig-height: 6
+#| fig-alt: "Joseph's workout durations from September 1 to October 25, 2026. Five solid lines have matching colored labels beside their endpoints. Leg workouts last around 70 minutes, while cardio durations range from about 45 to 60 minutes."
+
+library(tidyverse)
+library(ggtext)
+
+# Load the data
+workout_details <- read_csv("workout_details.csv")
+
+workout_details$date <- as.Date(workout_details$date)
+
+# Put tennis in the Cardio category
+workout_details$workout[
+  workout_details$exercise == "Tennis"
+] <- "Cardio"
+
+# Keep one row per workout session
+workouts <- workout_details %>%
+  distinct(date, workout, session_duration_min)
+
+# Find the last recorded session of each type for the labels
+line_labels <- workouts %>%
+  group_by(workout) %>%
+  filter(date == max(date)) %>%
+  ungroup()
+
+# Weekly dates, with each month named only once
+axis_dates <- seq(
+  as.Date("2026-09-01"),
+  as.Date("2026-10-25"),
+  by = "7 days"
+)
+
+axis_labels <- c(
+  "Sep 01", "08", "15", "22", "29",
+  "Oct 06", "13", "20"
+)
+
+# The caption will wrap automatically to the figure width
+caption_text <- paste(
+  "Joseph Saputra | Source: Joseph's workout log | September 1–October 25, 2026.",
+  "Cardio refers to tennis.",
+  "Each line connects recorded sessions of one workout type,",
+  "beginning and ending on its first and last recorded dates.",
+  "Workout types were recorded on different dates;",
+  "connecting segments do not represent additional sessions."
+)
+
+ggplot(
+  workouts,
+  aes(
+    x = date,
+    y = session_duration_min,
+    color = workout,
+    group = workout
+  )
+) +
+  geom_line(linewidth = 1) +
+
+  # Place labels closer to the line endpoints
+  geom_text(
+    data = line_labels,
+    aes(label = workout),
+    nudge_x = 0.35,
+    hjust = 0,
+    size = 4,
+    family = "sans",
+    fontface = "bold",
+    show.legend = FALSE
+  ) +
+
+  scale_color_manual(
+    values = c(
+      "Push" = "#D55E00",
+      "Pull" = "#0072B2",
+      "Shoulders" = "#007A5E",
+      "Legs" = "#444444",
+      "Cardio" = "#882255"
+    )
+  ) +
+
+  scale_x_date(
+    breaks = axis_dates,
+    labels = axis_labels,
+
+    # Reduce empty space while keeping room for labels
+    expand = expansion(mult = c(0.01, 0.09))
+  ) +
+
+  scale_y_continuous(
+    limits = c(40, 80),
+    breaks = seq(40, 80, 10)
+  ) +
+
+  labs(
+    title = "My Workout Durations Across September and October",
+
+    # Write the takeaway as a sentence, keeping matching colors
+    subtitle = paste(
+      "Sessions for <span style='color:#444444;'><b>Legs</b></span>",
+      "lasted about 70 minutes, while",
+      "<span style='color:#882255;'><b>Cardio</b></span>",
+      "varied most (45–60 minutes)."
+    ),
+
+    x = NULL,
+    y = "Session duration (minutes)",
+    caption = caption_text
+  ) +
+
+  # Use the same font family throughout
+  theme_classic(
+    base_size = 13,
+    base_family = "sans"
+  ) +
+
+  theme(
+    panel.grid.major.y = element_line(
+      color = "gray90",
+      linewidth = 0.4
+    ),
+
+    # Slightly increase the title size
+    plot.title = element_text(
+      face = "bold",
+      size = 20,
+      color = "gray15",
+      margin = margin(b = 6)
+    ),
+
+    # Render the colored, bold words in the subtitle
+    plot.subtitle = element_markdown(
+      family = "sans",
+      size = 12,
+      color = "gray30",
+      margin = margin(b = 15)
+    ),
+
+    axis.text = element_text(
+      color = "gray30"
+    ),
+
+    axis.title.y = element_text(
+      margin = margin(r = 10)
+    ),
+
+    legend.position = "none",
+
+    # Use the full figure width for the caption
+    plot.caption.position = "plot",
+
+    plot.caption = element_textbox_simple(
+      family = "sans",
+      color = "gray45",
+      size = 10,
+      lineheight = 1.2,
+      hjust = 0,
+      halign = 0,
+      width = grid::unit(1, "npc"),
+
+      # Add a little more space above the caption
+      margin = margin(t = 16),
+
+      padding = margin(0, 0, 0, 0)
+    ),
+
+    plot.margin = margin(10, 10, 8, 10)
+  )
+```
+
+## Key Findings
+
+- **Leg workouts lasted the longest:** Sessions were approximately 68–72 minutes, although only three leg sessions were recorded.
+- **Cardio had the greatest variation:** Tennis sessions ranged from approximately 45 to 60 minutes.
+- **Push, pull, and shoulder sessions were relatively consistent:** Their durations showed less variation throughout the recorded period.
+- **No clear overall time trend:** There was no consistent increase or decrease in workout durations between September and October.
+
+The clearest pattern was the difference in duration between workout types rather than a change over time.
+
+## Limitations
+
+This analysis is based on my personal workout records over a relatively short period of time. Some workout categories also have fewer recorded sessions than others.
+
+Additionally, workout duration alone does not measure workout quality, intensity, or effectiveness. Longer sessions should not necessarily be interpreted as better workouts.
+
+## Final Reflection
+
+This Personal Visualization Journey helped me understand that effective data visualization involves much more than creating a graph that looks appealing.
+
+Through multiple revisions, I learned how smaller design decisions, such as color selection, direct labeling, spacing, captions, and axis formatting, can significantly affect how easily readers understand the data.
+
+I also learned to balance visual simplicity with accuracy. Removing unnecessary elements made the visualization cleaner, while meaningful labels and explanations helped preserve the context of the data.
+
+My final visualization reflects my growth in creating graphs that are not only visually appealing, but also intentional, accessible, and effective at communicating a meaningful story.
+
+
+# Going Beyond: Interactive Workout Explorer
+
+The final visualization communicates the main findings clearly. However, a static visualization limits how much readers can explore individual observations.
+
+To extend my Personal Visualization Journey, I applied the interactive visualization techniques introduced later in the course using Plotly.
+
+This interactive version allows readers to explore my workout data in greater detail without changing the original dataset or the approved final visualization.
+
+## Explore the Workout Data
+
+- Hover over a recorded session to view its date, workout type, and exact duration.
+- Click a workout category in the legend to hide or display it.
+- Double-click a category to focus on that workout type.
+- Use the date slider to explore specific time periods.
+- Zoom in to investigate changes in session duration.
+
+```{r}
+#| message: false
+#| fig-height: 5.5
+
+library(tidyverse)
+
+interactive_workouts <- workouts |>
+  filter(
+    !is.na(date),
+    !is.na(workout),
+    !is.na(session_duration_min)
+  ) |>
+  mutate(
+    workout = factor(
+      workout,
+      levels = c(
+        "Push", "Pull", "Shoulders", "Legs", "Cardio"
+      )
+    ),
+    hover_text = paste0(
+      "<b>", workout, " | ", format(date, "%b %d"), "</b>",
+      "<br>", session_duration_min, " minutes"
+    )
+  ) |>
+  arrange(workout, date)
+
+workout_colors <- c(
+  "Push" = "#D55E00",
+  "Pull" = "#0072B2",
+  "Shoulders" = "#007A5E",
+  "Legs" = "#444444",
+  "Cardio" = "#882255"
+)
+
+plotly::plot_ly(
+  data = interactive_workouts,
+  x = ~date,
+  y = ~session_duration_min,
+  color = ~workout,
+  colors = workout_colors,
+  symbol = ~workout,
+  symbols = c(
+    "circle",
+    "square",
+    "diamond",
+    "triangle-up",
+    "cross"
+  ),
+  type = "scatter",
+  mode = "lines+markers",
+  text = ~hover_text,
+  hovertemplate = "%{text}<extra></extra>",
+  line = list(width = 2),
+  marker = list(size = 5),
+  height = 460
+) |>
+  plotly::layout(
+
+    # Simple date controls instead of the full range slider
+    updatemenus = list(
+      list(
+        type = "buttons",
+        direction = "right",
+        x = 0,
+        y = 1.15,
+        xanchor = "left",
+        yanchor = "top",
+        bgcolor = "#F3F4F6",
+        bordercolor = "#D1D5DB",
+        font = list(size = 12),
+        buttons = list(
+
+          list(
+            label = "All Dates",
+            method = "relayout",
+            args = list(
+              list(
+                "xaxis.range" = c(
+                  "2026-09-01", "2026-10-26"
+                ),
+                "xaxis.autorange" = FALSE
+              )
+            )
+          ),
+
+          list(
+            label = "September",
+            method = "relayout",
+            args = list(
+              list(
+                "xaxis.range" = c(
+                  "2026-09-01", "2026-09-30 23:59:59"
+                ),
+                "xaxis.autorange" = FALSE
+              )
+            )
+          ),
+
+          list(
+            label = "October",
+            method = "relayout",
+            args = list(
+              list(
+                "xaxis.range" = c(
+                  "2026-10-01", "2026-10-26"
+                ),
+                "xaxis.autorange" = FALSE
+              )
+            )
+          )
+        )
+      )
+    ),
+
+    xaxis = list(
+      title = "",
+      type = "date",
+      tickformat = "%b %d",
+      nticks = 6,
+      showgrid = FALSE,
+      range = c("2026-09-01", "2026-10-26"),
+      rangeslider = list(visible = FALSE)
+    ),
+
+    yaxis = list(
+      title = "Session duration (minutes)",
+      gridcolor = "#E5E7EB",
+      range = c(40, 80),
+      dtick = 10,
+      zeroline = FALSE
+    ),
+
+    # Place the legend below the chart
+    legend = list(
+      orientation = "h",
+      x = 0.5,
+      xanchor = "center",
+      y = -0.18,
+      yanchor = "top",
+      font = list(size = 12),
+      title = list(text = "")
+    ),
+
+    hovermode = "closest",
+
+    hoverlabel = list(
+      bgcolor = "white",
+      bordercolor = "#D1D5DB",
+      font = list(
+        size = 12,
+        color = "#334155"
+      )
+    ),
+
+    font = list(
+      family = "Arial, sans-serif",
+      size = 12,
+      color = "#334155"
+    ),
+
+    paper_bgcolor = "white",
+    plot_bgcolor = "white",
+
+    margin = list(
+      l = 70,
+      r = 25,
+      t = 60,
+      b = 90
+    )
+  ) |>
+  plotly::config(
+    displaylogo = FALSE,
+    displayModeBar = FALSE,
+    responsive = TRUE
+  )
+```
+
+::: {style="font-size: 0.85rem; color: #64748b;"}
+Source: Joseph's workout log, September 1–October 25, 2026. Cardio represents tennis. Lines connect recorded sessions and do not represent additional workouts.
+:::
+
+
+## Workout Summary
+
+While the interactive visualization helps readers explore individual sessions, summary statistics provide additional context when comparing workout categories.
+
+```{r}
+workout_summary <- interactive_workouts |>
+  group_by(workout) |>
+  summarise(
+    sessions = n(),
+    median_duration = round(
+      median(session_duration_min), 1
+    ),
+    shortest = min(session_duration_min),
+    longest = max(session_duration_min)
+  ) |>
+  ungroup() |>
+  arrange(desc(median_duration))
+
+knitr::kable(
+  workout_summary,
+  col.names = c(
+    "Workout Type",
+    "Recorded Sessions",
+    "Median (min)",
+    "Shortest (min)",
+    "Longest (min)"
+  ),
+  align = c("l", "r", "r", "r", "r"),
+  caption = "Summary of recorded workout sessions"
+)
+```
+
+The summary table is particularly useful because workout categories have different numbers of recorded sessions. It helps provide context beyond simply comparing the lines in the graph.
+
+## Static vs. Interactive Visualization
+
+| Static visualization | Interactive visualization |
+|---|---|
+| Communicates the main story immediately | Supports deeper exploration |
+| Uses direct labels to simplify comparisons | Allows users to focus on individual categories |
+| Suitable for sharing as an image | Suitable for exploring on a website |
+| Provides an accessible overview with alt text | Provides exact values through hovering |
+
+::: {.callout-tip title="What I Learned"}
+
+A static visualization is effective when the goal is to communicate a specific finding. An interactive visualization is useful when readers have different questions and want to investigate the data themselves.
+
+The interactive extension connects my Personal Visualization Journey with the techniques I learned in ICA 18, allowing me to combine effective visualization design, data wrangling, summary statistics, and interactive data exploration.
+
+:::

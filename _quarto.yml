@@ -31,6 +31,13 @@ book:
 
     - text: "Welcome"
       href: index.qmd
+    
+    
+    # PERSONAL VISUALIZATION JOURNEY
+    
+    - part: "Personal Visualization Journey"
+      chapters:
+        - "pvj/pvj-01.qmd"
 
     # TIDYTUESDAY PROJECTS
 
