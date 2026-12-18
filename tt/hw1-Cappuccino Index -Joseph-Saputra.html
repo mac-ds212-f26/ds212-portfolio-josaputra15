@@ -1,20 +1,26 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.38">
+<meta name="generator" content="quarto-1.10.19">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
 <meta name="author" content="Joseph Saputra">
 <meta name="dcterms.date" content="2026-09-15">
+
 <title>Homework 1: TidyTuesday - Cappuccino Index Analysis – COMP/STAT212 Portfolio</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -59,6 +65,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }
 </style>
 
+
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -66,7 +73,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
 <link href="../tt/hw1-many-penguin.html" rel="next">
-<link href="../pvj/pvj-01.html" rel="prev">
+<link href="../index.html" rel="prev">
 <script src="../site_libs/cookie-consent/cookie-consent.js"></script>
 <link href="../site_libs/cookie-consent/cookie-consent.css" rel="stylesheet">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
@@ -75,14 +82,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0a6b7249c26820e032cb0bd839ff02b1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-aa768d0510026dbab67ce2f8e698749f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-ce494e159dae1eb1aeb2beb157b73888.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-aa768d0510026dbab67ce2f8e698749f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-4d19aefb48ad38ff2cab56a9aaa2cf90.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-5fd28e32898afb2497d041a01aebff7a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-4d19aefb48ad38ff2cab56a9aaa2cf90.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -108,7 +116,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-submit-button-title": "Submit",
     "search-label": "Search"
   }
-}</script><script type="text/javascript" charset="UTF-8">
+}</script>
+
+<script type="text/javascript" charset="UTF-8">
 document.addEventListener('DOMContentLoaded', function () {
 cookieconsent.run({
   "notice_banner_type":"simple",
@@ -123,9 +133,14 @@ cookieconsent.run({
 "language":"en"
   });
 });
-</script><style>html{ scroll-behavior: smooth; }</style>
+</script> 
+  
+<style>html{ scroll-behavior: smooth; }</style>
+
+
 <link rel="stylesheet" href="../style/custom.css">
 </head>
+
 <body class="nav-sidebar docked quarto-light"><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
@@ -291,7 +306,9 @@ cookieconsent.run({
   </script>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
@@ -302,11 +319,17 @@ cookieconsent.run({
         <i class="bi bi-search"></i>
       </button>
     </div>
-  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
       <a href="../index.html" class="sidebar-logo-link">
-      <img src="../assets/sidebar-logo.png" alt="Random negative space illustration" class="sidebar-logo light-content py-0 d-lg-inline d-none"><img src="../assets/sidebar-logo.png" alt="Random negative space illustration" class="sidebar-logo dark-content py-0 d-lg-inline d-none"></a>
+      <img src="../assets/sidebar-logo.png" alt="Portfolio sidebar illustration" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/sidebar-logo.png" alt="Portfolio sidebar illustration" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Joseph Saputra</a> 
         <div class="sidebar-tools-main">
@@ -326,7 +349,7 @@ cookieconsent.run({
         </div>
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
-<li class="sidebar-item">
+        <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Welcome</span></a>
   </div>
@@ -334,29 +357,13 @@ cookieconsent.run({
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">Personal Viz Journey</span></a>
+ <span class="menu-text">TidyTuesday</span></a>
           <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">
-<li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../pvj/pvj-01.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Personal Visualization Journey</span></a>
-  </div>
-</li>
-      </ul>
-</li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
- <span class="menu-text">TidyTuesday</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">
-<li class="sidebar-item">
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tt/hw1-Cappuccino Index -Joseph-Saputra.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">Homework 1: TidyTuesday - Cappuccino Index Analysis</span></a>
   </div>
@@ -368,51 +375,35 @@ cookieconsent.run({
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../tt/2025-07-08.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday Sample 1</span></a>
+  <a href="../tt/2026-09-22-urban-green-spaces.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: Urban Green Spaces</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../tt/2025-07-15.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday Sample 2</span></a>
+  <a href="../tt/2026-10-20-ai-exposure-and-salaries.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: College Majors, AI Exposure, and Salaries</span></a>
   </div>
 </li>
-      </ul>
-</li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
- <span class="menu-text">Pre-Class Learnings</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">
-<li class="sidebar-item">
+          <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../pcl/pcl.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Pre-Class Learning Summaries</span></a>
+  <a href="../tt/2026-10-27-ikea-furniture-prices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: IKEA Furniture Prices Around the World</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/2026-12-08-animal-shelter-lifesaving.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: Animal Shelter Lifesaving in the United States</span></a>
   </div>
 </li>
       </ul>
-</li>
+  </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
  <span class="menu-text">In-Class Activities</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">
-<li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../ica/ica-sample1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">ICA Sample 1</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../ica/ica-sample2.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">ICA Sample 2</span></a>
-  </div>
-</li>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../ica/03-adv-ggplot-notes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3 Adv Data Viz</span></a>
@@ -448,46 +439,62 @@ cookieconsent.run({
   <a href="../ica/10-base-r.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">10 Base R</span></a>
   </div>
 </li>
-      </ul>
-</li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
- <span class="menu-text">Extras</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">
-<li class="sidebar-item">
+          <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../extra/extra-sample1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Extra Sample 1</span></a>
+  <a href="../ica/11-iteration-1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">11 Iteration I</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../extra/extra-sample2.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Extra Sample 2</span></a>
+  <a href="../ica/12-iteration-2.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">12 Iteration II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/14-apis-2.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">14 APIs II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/15-scraping.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">15 Web Scraping</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/16-databases.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">16 Databases and SQL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/18-interactive-viz.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">18 Interactive Viz</span></a>
   </div>
 </li>
       </ul>
-</li>
+  </li>
     </ul>
-</div>
-</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="99"><h2 id="toc-title">Table of contents</h2>
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-<li><a href="#background-research-question" id="toc-background-research-question" class="nav-link active" data-scroll-target="#background-research-question">Background &amp; Research Question</a></li>
+  <li><a href="#background-research-question" id="toc-background-research-question" class="nav-link active" data-scroll-target="#background-research-question">Background &amp; Research Question</a></li>
   <li><a href="#data-loading-cleaning" id="toc-data-loading-cleaning" class="nav-link" data-scroll-target="#data-loading-cleaning">Data Loading &amp; Cleaning</a></li>
   <li><a href="#plot-1-most-affordable-countries-for-baristas" id="toc-plot-1-most-affordable-countries-for-baristas" class="nav-link" data-scroll-target="#plot-1-most-affordable-countries-for-baristas">Plot 1: Most Affordable Countries for Baristas</a></li>
   <li><a href="#plot-2-barista-wage-vs.-cappuccino-price" id="toc-plot-2-barista-wage-vs.-cappuccino-price" class="nav-link" data-scroll-target="#plot-2-barista-wage-vs.-cappuccino-price">Plot 2: Barista Wage vs.&nbsp;Cappuccino Price</a></li>
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
-  </ul></nav>
+  </ul>
+</nav>
     </div>
 <!-- main -->
-<main class="content column-body" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../tt/hw1-Cappuccino Index -Joseph-Saputra.html">TidyTuesday</a></li><li class="breadcrumb-item"><a href="../tt/hw1-Cappuccino Index -Joseph-Saputra.html"><span class="chapter-title">Homework 1: TidyTuesday - Cappuccino Index Analysis</span></a></li></ol></nav><div class="quarto-title">
+<main class="content column-body" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../tt/hw1-Cappuccino Index -Joseph-Saputra.html">TidyTuesday</a></li><li class="breadcrumb-item"><a href="../tt/hw1-Cappuccino Index -Joseph-Saputra.html"><span class="chapter-title">Homework 1: TidyTuesday - Cappuccino Index Analysis</span></a></li></ol></nav>
+<div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title"><span class="chapter-title">Homework 1: TidyTuesday - Cappuccino Index Analysis</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
 </div>
 
@@ -514,83 +521,191 @@ cookieconsent.run({
   
 
 
-</header><section id="background-research-question" class="level2"><h2 class="anchored" data-anchor-id="background-research-question">Background &amp; Research Question</h2>
+</header>
+
+
+<section id="background-research-question" class="level2">
+<h2 class="anchored" data-anchor-id="background-research-question">Background &amp; Research Question</h2>
 <p>In this assignment, I explored James Hoffmann’s Cappuccino Index dataset to see how long a barista must work to buy a small cappuccino.</p>
 <p><strong>Research Question:</strong> Which countries have the most affordable cappuccino relative to barista wages, and is there a direct relationship between barista wages and cappuccino prices?</p>
-</section><section id="data-loading-cleaning" class="level2"><h2 class="anchored" data-anchor-id="data-loading-cleaning">Data Loading &amp; Cleaning</h2>
+</section>
+<section id="data-loading-cleaning" class="level2">
+<h2 class="anchored" data-anchor-id="data-loading-cleaning">Data Loading &amp; Cleaning</h2>
 <p>First of all, let us load and read the data as well as wrangling it together</p>
 <div class="cell">
-<details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb1-2"><a href="#cb1-2"></a></span>
-<span id="cb1-3"><a href="#cb1-3"></a><span class="co"># Load datasets</span></span>
-<span id="cb1-4"><a href="#cb1-4"></a>cafe <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-09-08/cafe.csv"</span>)</span>
-<span id="cb1-5"><a href="#cb1-5"></a>cappuccino_index <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-09-08/cappuccino_index.csv"</span>)</span>
-<span id="cb1-6"><a href="#cb1-6"></a></span>
-<span id="cb1-7"><a href="#cb1-7"></a><span class="co"># Clean non-breaking spaces in country names ( I was experimenting on how to do it )</span></span>
-<span id="cb1-8"><a href="#cb1-8"></a>cafe<span class="sc">$</span>country <span class="ot">&lt;-</span> <span class="fu">gsub</span>(<span class="st">"\u00a0"</span>, <span class="st">" "</span>, cafe<span class="sc">$</span>country)</span>
-<span id="cb1-9"><a href="#cb1-9"></a>cappuccino_index<span class="sc">$</span>country <span class="ot">&lt;-</span> <span class="fu">gsub</span>(<span class="st">"\u00a0"</span>, <span class="st">" "</span>, cappuccino_index<span class="sc">$</span>country)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-label="2"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-label="3"></a>cappuccino_index <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" aria-label="4"></a>  <span class="st">"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-09-08/cappuccino_index.csv"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-label="5"></a>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-label="6"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-label="7"></a>cafe <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb1-8"><a href="#cb1-8" aria-label="8"></a>  <span class="st">"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-09-08/cafe.csv"</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-label="9"></a>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-label="10"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-label="11"></a><span class="co"># Fix unusual spaces in country names</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-label="12"></a>cappuccino_index <span class="ot">&lt;-</span> cappuccino_index <span class="sc">|&gt;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-label="13"></a>  <span class="fu">mutate</span>(<span class="at">country =</span> <span class="fu">str_replace_all</span>(country, <span class="st">"\u00a0"</span>, <span class="st">" "</span>))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-label="14"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-label="15"></a><span class="co"># Keep countries with at least three sampled cafes</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-label="16"></a>top10 <span class="ot">&lt;-</span> cappuccino_index <span class="sc">|&gt;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-label="17"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-label="18"></a>  <span class="fu">arrange</span>(index) <span class="sc">|&gt;</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-label="19"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-label="20"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb1-21"><a href="#cb1-21" aria-label="21"></a>    <span class="at">country_label =</span> <span class="fu">str_c</span>(country, <span class="st">" (n = "</span>, n, <span class="st">")"</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-label="22"></a>  )</span>
+<span id="cb1-23"><a href="#cb1-23" aria-label="23"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-label="24"></a><span class="co"># Keep cafes with usable prices and wages</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-label="25"></a>cafe_clean <span class="ot">&lt;-</span> cafe <span class="sc">|&gt;</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-label="26"></a>  <span class="fu">filter</span>(hourly_wage_gbp <span class="sc">&gt;</span> <span class="dv">0</span>, price_gbp <span class="sc">&gt;</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-</section><section id="plot-1-most-affordable-countries-for-baristas" class="level2"><h2 class="anchored" data-anchor-id="plot-1-most-affordable-countries-for-baristas">Plot 1: Most Affordable Countries for Baristas</h2>
+</section>
+<section id="plot-1-most-affordable-countries-for-baristas" class="level2">
+<h2 class="anchored" data-anchor-id="plot-1-most-affordable-countries-for-baristas">Plot 1: Most Affordable Countries for Baristas</h2>
 <p>I use a geom_col to look at the top 10 countries where baristas need to work the fewest minutes to afford a cappuccino (filtering for countries with at least 3 cafes sampled).</p>
 <div class="cell">
-<details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1"></a>top_affordable <span class="ot">&lt;-</span> cappuccino_index <span class="sc">%&gt;%</span></span>
-<span id="cb2-2"><a href="#cb2-2"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="dv">3</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-3"><a href="#cb2-3"></a>  <span class="fu">slice_min</span>(index, <span class="at">n =</span> <span class="dv">10</span>)</span>
-<span id="cb2-4"><a href="#cb2-4"></a></span>
-<span id="cb2-5"><a href="#cb2-5"></a><span class="fu">ggplot</span>(top_affordable, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">reorder</span>(country, index), <span class="at">y =</span> index)) <span class="sc">+</span></span>
-<span id="cb2-6"><a href="#cb2-6"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"brown"</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
-<span id="cb2-7"><a href="#cb2-7"></a>  <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
-<span id="cb2-8"><a href="#cb2-8"></a>  <span class="fu">labs</span>(</span>
-<span id="cb2-9"><a href="#cb2-9"></a>    <span class="at">title =</span> <span class="st">"Where Can Baristas Afford Coffee the Fastest?"</span>,</span>
-<span id="cb2-10"><a href="#cb2-10"></a>    <span class="at">subtitle =</span> <span class="st">"Minutes of work required to buy one small cappuccino (Countries with &gt; 3 cafes)"</span>,</span>
-<span id="cb2-11"><a href="#cb2-11"></a>    <span class="at">x =</span> <span class="st">"Country"</span>,</span>
-<span id="cb2-12"><a href="#cb2-12"></a>    <span class="at">y =</span> <span class="st">"Work Time Required (Minutes)"</span>,</span>
-<span id="cb2-13"><a href="#cb2-13"></a>    <span class="at">caption =</span> <span class="st">"Source: TidyTuesday Cappuccino Index"</span></span>
-<span id="cb2-14"><a href="#cb2-14"></a>  ) <span class="sc">+</span></span>
-<span id="cb2-15"><a href="#cb2-15"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output-display">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a><span class="fu">ggplot</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-label="2"></a>  top10,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-label="3"></a>  <span class="fu">aes</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-label="4"></a>    <span class="at">x =</span> index,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-label="5"></a>    <span class="at">y =</span> <span class="fu">fct_reorder</span>(country_label, <span class="sc">-</span>index),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-label="6"></a>    <span class="at">fill =</span> country <span class="sc">==</span> <span class="st">"Australia"</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-label="7"></a>  )</span>
+<span id="cb2-8"><a href="#cb2-8" aria-label="8"></a>) <span class="sc">+</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-label="9"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.65</span>) <span class="sc">+</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-label="10"></a>  <span class="fu">geom_text</span>(</span>
+<span id="cb2-11"><a href="#cb2-11" aria-label="11"></a>    <span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">str_c</span>(<span class="fu">round</span>(index, <span class="dv">1</span>), <span class="st">" min"</span>)),</span>
+<span id="cb2-12"><a href="#cb2-12" aria-label="12"></a>    <span class="at">hjust =</span> <span class="sc">-</span><span class="fl">0.15</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-label="13"></a>    <span class="at">size =</span> <span class="dv">4</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-label="14"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-label="15"></a>  <span class="fu">scale_fill_manual</span>(</span>
+<span id="cb2-16"><a href="#cb2-16" aria-label="16"></a>    <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"FALSE"</span> <span class="ot">=</span> <span class="st">"#B7C6D0"</span>, <span class="st">"TRUE"</span> <span class="ot">=</span> <span class="st">"#245A73"</span>),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-label="17"></a>    <span class="at">guide =</span> <span class="st">"none"</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-label="18"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-label="19"></a>  <span class="fu">scale_x_continuous</span>(</span>
+<span id="cb2-20"><a href="#cb2-20" aria-label="20"></a>    <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.18</span>))</span>
+<span id="cb2-21"><a href="#cb2-21" aria-label="21"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-label="22"></a>  <span class="fu">labs</span>(</span>
+<span id="cb2-23"><a href="#cb2-23" aria-label="23"></a>    <span class="at">title =</span> <span class="st">"Australia has the lowest work-time index"</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-label="24"></a>    <span class="at">subtitle =</span> <span class="st">"Ten lowest country values with at least 3 sampled cafés.</span><span class="sc">\n</span><span class="st">Shorter bars mean greater affordability; n = cafés sampled."</span>,</span>
+<span id="cb2-25"><a href="#cb2-25" aria-label="25"></a>    <span class="at">x =</span> <span class="st">"Minutes of work needed to buy a small cappuccino"</span>,</span>
+<span id="cb2-26"><a href="#cb2-26" aria-label="26"></a>    <span class="at">y =</span> <span class="cn">NULL</span>,</span>
+<span id="cb2-27"><a href="#cb2-27" aria-label="27"></a>    <span class="at">caption =</span> <span class="st">"Source: James Hoffmann / TidyTuesday, 8 September 2026</span><span class="sc">\n</span><span class="st">By Joseph Saputra"</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-label="28"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-label="29"></a>  <span class="fu">theme_classic</span>(<span class="at">base_size =</span> <span class="dv">13</span>) <span class="sc">+</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-label="30"></a>  <span class="fu">theme</span>(</span>
+<span id="cb2-31"><a href="#cb2-31" aria-label="31"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb2-32"><a href="#cb2-32" aria-label="32"></a>    <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="dv">0</span>)</span>
+<span id="cb2-33"><a href="#cb2-33" aria-label="33"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
 <div>
-<figure class="figure"><p><img src="hw1-Cappuccino-Index--Joseph-Saputra_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
+<figure class="figure">
+<p><img src="hw1-Cappuccino-Index--Joseph-Saputra_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" alt="Horizontal bars show the ten lowest country Cappuccino Index values among countries with at least three sampled cafes. Australia is lowest at about 10.1 minutes, followed by Italy at 11.9 and New Zealand at 12.7. Sample sizes appear beside country names." width="864"></p>
 </figure>
 </div>
 </div>
 </div>
-</section><section id="plot-2-barista-wage-vs.-cappuccino-price" class="level2"><h2 class="anchored" data-anchor-id="plot-2-barista-wage-vs.-cappuccino-price">Plot 2: Barista Wage vs.&nbsp;Cappuccino Price</h2>
+</section>
+<section id="plot-2-barista-wage-vs.-cappuccino-price" class="level2">
+<h2 class="anchored" data-anchor-id="plot-2-barista-wage-vs.-cappuccino-price">Plot 2: Barista Wage vs.&nbsp;Cappuccino Price</h2>
 <p>Then I use geom_point to test if higher hourly wages mean higher coffee prices in cafes worldwide.</p>
 <div class="cell">
-<details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a><span class="fu">ggplot</span>(cafe, <span class="fu">aes</span>(<span class="at">x =</span> hourly_wage_gbp, <span class="at">y =</span> price_gbp)) <span class="sc">+</span></span>
-<span id="cb3-2"><a href="#cb3-2"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"green"</span>, <span class="at">alpha =</span> <span class="fl">0.6</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
-<span id="cb3-3"><a href="#cb3-3"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"darkgreen"</span>) <span class="sc">+</span></span>
-<span id="cb3-4"><a href="#cb3-4"></a>  <span class="fu">labs</span>(</span>
-<span id="cb3-5"><a href="#cb3-5"></a>    <span class="at">title =</span> <span class="st">"Barista Hourly Wage vs. Cappuccino Price"</span>,</span>
-<span id="cb3-6"><a href="#cb3-6"></a>    <span class="at">subtitle =</span> <span class="st">"Linear regression line confirms higher wages correspond with higher cappuccino prices"</span>,</span>
-<span id="cb3-7"><a href="#cb3-7"></a>    <span class="at">x =</span> <span class="st">"Hourly Wage (£)"</span>,</span>
-<span id="cb3-8"><a href="#cb3-8"></a>    <span class="at">y =</span> <span class="st">"Cappuccino Price (£)"</span>,</span>
-<span id="cb3-9"><a href="#cb3-9"></a>    <span class="at">caption =</span> <span class="st">"Source: TidyTuesday Cappuccino Index"</span></span>
-<span id="cb3-10"><a href="#cb3-10"></a>  ) <span class="sc">+</span></span>
-<span id="cb3-11"><a href="#cb3-11"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output-display">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-label="1"></a>high_price <span class="ot">&lt;-</span> cafe_clean <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-label="2"></a>  <span class="fu">filter</span>(price_gbp <span class="sc">&gt;=</span> <span class="dv">8</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-label="3"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-label="4"></a>high_wage <span class="ot">&lt;-</span> cafe_clean <span class="sc">|&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-label="5"></a>  <span class="fu">filter</span>(hourly_wage_gbp <span class="sc">&gt;</span> <span class="dv">40</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-label="6"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-label="7"></a>highlighted <span class="ot">&lt;-</span> cafe_clean <span class="sc">|&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-label="8"></a>  <span class="fu">filter</span>(price_gbp <span class="sc">&gt;=</span> <span class="dv">8</span> <span class="sc">|</span> hourly_wage_gbp <span class="sc">&gt;</span> <span class="dv">40</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-label="9"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-label="10"></a><span class="fu">ggplot</span>(</span>
+<span id="cb3-11"><a href="#cb3-11" aria-label="11"></a>  cafe_clean,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-label="12"></a>  <span class="fu">aes</span>(<span class="at">x =</span> hourly_wage_gbp, <span class="at">y =</span> price_gbp)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-label="13"></a>) <span class="sc">+</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-label="14"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb3-15"><a href="#cb3-15" aria-label="15"></a>    <span class="at">color =</span> <span class="st">"#0072B2"</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-label="16"></a>    <span class="at">alpha =</span> <span class="fl">0.25</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-label="17"></a>    <span class="at">size =</span> <span class="fl">1.3</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-label="18"></a>  ) <span class="sc">+</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-label="19"></a>  <span class="fu">geom_smooth</span>(</span>
+<span id="cb3-20"><a href="#cb3-20" aria-label="20"></a>    <span class="at">method =</span> <span class="st">"lm"</span>,</span>
+<span id="cb3-21"><a href="#cb3-21" aria-label="21"></a>    <span class="at">color =</span> <span class="st">"#D55E00"</span>,</span>
+<span id="cb3-22"><a href="#cb3-22" aria-label="22"></a>    <span class="at">fill =</span> <span class="st">"grey80"</span>,</span>
+<span id="cb3-23"><a href="#cb3-23" aria-label="23"></a>    <span class="at">se =</span> <span class="cn">TRUE</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-label="24"></a>  ) <span class="sc">+</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-label="25"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb3-26"><a href="#cb3-26" aria-label="26"></a>    <span class="at">data =</span> highlighted,</span>
+<span id="cb3-27"><a href="#cb3-27" aria-label="27"></a>    <span class="at">shape =</span> <span class="dv">23</span>,</span>
+<span id="cb3-28"><a href="#cb3-28" aria-label="28"></a>    <span class="at">fill =</span> <span class="st">"#CC79A7"</span>,</span>
+<span id="cb3-29"><a href="#cb3-29" aria-label="29"></a>    <span class="at">color =</span> <span class="st">"black"</span>,</span>
+<span id="cb3-30"><a href="#cb3-30" aria-label="30"></a>    <span class="at">size =</span> <span class="dv">3</span>,</span>
+<span id="cb3-31"><a href="#cb3-31" aria-label="31"></a>    <span class="at">stroke =</span> <span class="fl">0.5</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-label="32"></a>  ) <span class="sc">+</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-label="33"></a>  <span class="fu">geom_text</span>(</span>
+<span id="cb3-34"><a href="#cb3-34" aria-label="34"></a>    <span class="at">data =</span> high_price,</span>
+<span id="cb3-35"><a href="#cb3-35" aria-label="35"></a>    <span class="fu">aes</span>(<span class="at">label =</span> city),</span>
+<span id="cb3-36"><a href="#cb3-36" aria-label="36"></a>    <span class="at">nudge_x =</span> <span class="dv">1</span>,</span>
+<span id="cb3-37"><a href="#cb3-37" aria-label="37"></a>    <span class="at">hjust =</span> <span class="dv">0</span>,</span>
+<span id="cb3-38"><a href="#cb3-38" aria-label="38"></a>    <span class="at">size =</span> <span class="fl">3.8</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-label="39"></a>  ) <span class="sc">+</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-label="40"></a>  <span class="fu">geom_text</span>(</span>
+<span id="cb3-41"><a href="#cb3-41" aria-label="41"></a>    <span class="at">data =</span> high_wage,</span>
+<span id="cb3-42"><a href="#cb3-42" aria-label="42"></a>    <span class="fu">aes</span>(<span class="at">label =</span> city),</span>
+<span id="cb3-43"><a href="#cb3-43" aria-label="43"></a>    <span class="at">nudge_x =</span> <span class="sc">-</span><span class="dv">1</span>,</span>
+<span id="cb3-44"><a href="#cb3-44" aria-label="44"></a>    <span class="at">hjust =</span> <span class="dv">1</span>,</span>
+<span id="cb3-45"><a href="#cb3-45" aria-label="45"></a>    <span class="at">size =</span> <span class="fl">3.8</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-label="46"></a>  ) <span class="sc">+</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-label="47"></a>  <span class="fu">labs</span>(</span>
+<span id="cb3-48"><a href="#cb3-48" aria-label="48"></a>    <span class="at">title =</span> <span class="st">"Higher wages tend to accompany higher cappuccino prices"</span>,</span>
+<span id="cb3-49"><a href="#cb3-49" aria-label="49"></a>    <span class="at">subtitle =</span> <span class="st">"Four high-price cafés stand above the trend; Stuttgart has the highest wage."</span>,</span>
+<span id="cb3-50"><a href="#cb3-50" aria-label="50"></a>    <span class="at">x =</span> <span class="st">"Barista hourly wage (£ per hour)"</span>,</span>
+<span id="cb3-51"><a href="#cb3-51" aria-label="51"></a>    <span class="at">y =</span> <span class="st">"Small-sized cappuccino price (£)"</span>,</span>
+<span id="cb3-52"><a href="#cb3-52" aria-label="52"></a>    <span class="at">caption =</span> <span class="st">"Each point represents one sampled café; diamonds mark selected standouts.</span><span class="sc">\n</span><span class="st">Shading shows uncertainty around the fitted mean.</span><span class="sc">\n</span><span class="st">Source: James Hoffmann / TidyTuesday, 8 September 2026</span><span class="sc">\n</span><span class="st">By Joseph Saputra"</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-label="53"></a>  ) <span class="sc">+</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-label="54"></a>  <span class="fu">theme_classic</span>(<span class="at">base_size =</span> <span class="dv">13</span>) <span class="sc">+</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-label="55"></a>  <span class="fu">theme</span>(</span>
+<span id="cb3-56"><a href="#cb3-56" aria-label="56"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb3-57"><a href="#cb3-57" aria-label="57"></a>    <span class="at">plot.caption =</span> <span class="fu">element_text</span>(</span>
+<span id="cb3-58"><a href="#cb3-58" aria-label="58"></a>      <span class="at">color =</span> <span class="st">"grey45"</span>,</span>
+<span id="cb3-59"><a href="#cb3-59" aria-label="59"></a>      <span class="at">hjust =</span> <span class="dv">0</span></span>
+<span id="cb3-60"><a href="#cb3-60" aria-label="60"></a>    ),</span>
+<span id="cb3-61"><a href="#cb3-61" aria-label="61"></a>    <span class="at">plot.caption.position =</span> <span class="st">"plot"</span></span>
+<span id="cb3-62"><a href="#cb3-62" aria-label="62"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
 <div>
-<figure class="figure"><p><img src="hw1-Cappuccino-Index--Joseph-Saputra_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+<figure class="figure">
+<p><img src="hw1-Cappuccino-Index--Joseph-Saputra_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" alt="Scatterplot showing a positive relationship between barista wages and cappuccino prices. Purple diamonds label four high-price cafes in Shenzhen, Copenhagen, West Richland, and St. Moritz, plus the highest-wage cafe in Stuttgart." width="864"></p>
 </figure>
 </div>
 </div>
 </div>
-</section><section id="conclusion" class="level2"><h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
 <ul>
-<li>
-<strong>Affordability Differences:</strong> Baristas in countries with higher minimum wages only need to work a few minutes to afford a cappuccino.</li>
-<li>
-<strong>Positive Relationship:</strong> As expected, cafes paying higher hourly wages in £ also tend to charge more for a cappuccino in GBP.</li>
-<li>
-<strong>Regression Trend Line:</strong> The linear regression line displays a clear upward slope, confirming a positive overall correlation between barista pay and drink prices across global cafes.</li>
+<li><strong>Affordability Differences:</strong> Baristas in countries with higher minimum wages only need to work a few minutes to afford a cappuccino.</li>
+<li><strong>Positive Relationship:</strong> As expected, cafes paying higher hourly wages in £ also tend to charge more for a cappuccino in GBP.</li>
+<li><strong>Regression Trend Line:</strong> The linear regression line displays a clear upward slope, confirming a positive overall correlation between barista pay and drink prices across global cafes.</li>
 </ul>
 
 
 <!-- -->
 
-</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
@@ -695,16 +810,16 @@ cookieconsent.run({
     }
     function toggleCodeHandler(show) {
       return function(e) {
-        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
-        for (let i=0; i<detailsSrc.length; i++) {
-          const details = detailsSrc[i].parentElement;
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
           if (show) {
             details.open = true;
           } else {
             details.removeAttribute("open");
           }
         }
-        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
         const fromCls = show ? "hidden" : "unhidden";
         const toCls = show ? "unhidden" : "hidden";
         for (let i=0; i<cellCodeDivs.length; i++) {
@@ -1058,9 +1173,11 @@ cookieconsent.run({
       }
     }
   });
-  </script><nav class="page-navigation column-body"><div class="nav-page nav-page-previous">
-      <a href="../pvj/pvj-01.html" class="pagination-link" aria-label="Personal Visualization Journey">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Personal Visualization Journey</span></span>
+  </script>
+<nav class="page-navigation column-body">
+  <div class="nav-page nav-page-previous">
+      <a href="../index.html" class="pagination-link" aria-label="Welcome">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">Welcome</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
@@ -1069,86 +1186,183 @@ cookieconsent.run({
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1"></a><span class="co">---</span></span>
-<span id="cb4-2"><a href="#cb4-2"></a><span class="an">title:</span><span class="co"> "Homework 1: TidyTuesday - Cappuccino Index Analysis"</span></span>
-<span id="cb4-3"><a href="#cb4-3"></a><span class="an">author:</span><span class="co"> "Joseph Saputra"</span></span>
-<span id="cb4-4"><a href="#cb4-4"></a><span class="an">date:</span><span class="co"> "2026-09-15"</span></span>
-<span id="cb4-5"><a href="#cb4-5"></a><span class="an">format:</span><span class="co"> html</span></span>
-<span id="cb4-6"><a href="#cb4-6"></a><span class="an">editor:</span><span class="co"> visual</span></span>
-<span id="cb4-7"><a href="#cb4-7"></a><span class="co">---</span></span>
-<span id="cb4-8"><a href="#cb4-8"></a></span>
-<span id="cb4-9"><a href="#cb4-9"></a><span class="fu">## Background &amp; Research Question</span></span>
-<span id="cb4-10"><a href="#cb4-10"></a></span>
-<span id="cb4-11"><a href="#cb4-11"></a>In this assignment, I explored James Hoffmann's Cappuccino Index dataset to see how long a barista must work to buy a small cappuccino.</span>
-<span id="cb4-12"><a href="#cb4-12"></a></span>
-<span id="cb4-13"><a href="#cb4-13"></a>**Research Question:** Which countries have the most affordable cappuccino relative to barista wages, and is there a direct relationship between barista wages and cappuccino prices?</span>
-<span id="cb4-14"><a href="#cb4-14"></a></span>
-<span id="cb4-15"><a href="#cb4-15"></a><span class="fu">## Data Loading &amp; Cleaning</span></span>
-<span id="cb4-16"><a href="#cb4-16"></a></span>
-<span id="cb4-17"><a href="#cb4-17"></a>First of all, let us load and read the data as well as wrangling it together</span>
-<span id="cb4-18"><a href="#cb4-18"></a></span>
-<span id="cb4-21"><a href="#cb4-21"></a><span class="in">```{r}</span></span>
-<span id="cb4-22"><a href="#cb4-22"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb4-23"><a href="#cb4-23"></a></span>
-<span id="cb4-24"><a href="#cb4-24"></a><span class="co"># Load datasets</span></span>
-<span id="cb4-25"><a href="#cb4-25"></a>cafe <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-09-08/cafe.csv"</span>)</span>
-<span id="cb4-26"><a href="#cb4-26"></a>cappuccino_index <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-09-08/cappuccino_index.csv"</span>)</span>
-<span id="cb4-27"><a href="#cb4-27"></a></span>
-<span id="cb4-28"><a href="#cb4-28"></a><span class="co"># Clean non-breaking spaces in country names ( I was experimenting on how to do it )</span></span>
-<span id="cb4-29"><a href="#cb4-29"></a>cafe<span class="sc">$</span>country <span class="ot">&lt;-</span> <span class="fu">gsub</span>(<span class="st">"\u00a0"</span>, <span class="st">" "</span>, cafe<span class="sc">$</span>country)</span>
-<span id="cb4-30"><a href="#cb4-30"></a>cappuccino_index<span class="sc">$</span>country <span class="ot">&lt;-</span> <span class="fu">gsub</span>(<span class="st">"\u00a0"</span>, <span class="st">" "</span>, cappuccino_index<span class="sc">$</span>country)</span>
-<span id="cb4-31"><a href="#cb4-31"></a><span class="in">```</span></span>
-<span id="cb4-32"><a href="#cb4-32"></a></span>
-<span id="cb4-33"><a href="#cb4-33"></a><span class="fu">## Plot 1: Most Affordable Countries for Baristas</span></span>
-<span id="cb4-34"><a href="#cb4-34"></a></span>
-<span id="cb4-35"><a href="#cb4-35"></a>I use a geom_col to look at the top 10 countries where baristas need to work the fewest minutes to afford a cappuccino (filtering for countries with at least 3 cafes sampled).</span>
-<span id="cb4-36"><a href="#cb4-36"></a></span>
-<span id="cb4-39"><a href="#cb4-39"></a><span class="in">```{r}</span></span>
-<span id="cb4-40"><a href="#cb4-40"></a>top_affordable <span class="ot">&lt;-</span> cappuccino_index <span class="sc">%&gt;%</span></span>
-<span id="cb4-41"><a href="#cb4-41"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="dv">3</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb4-42"><a href="#cb4-42"></a>  <span class="fu">slice_min</span>(index, <span class="at">n =</span> <span class="dv">10</span>)</span>
-<span id="cb4-43"><a href="#cb4-43"></a></span>
-<span id="cb4-44"><a href="#cb4-44"></a><span class="fu">ggplot</span>(top_affordable, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">reorder</span>(country, index), <span class="at">y =</span> index)) <span class="sc">+</span></span>
-<span id="cb4-45"><a href="#cb4-45"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"brown"</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
-<span id="cb4-46"><a href="#cb4-46"></a>  <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
-<span id="cb4-47"><a href="#cb4-47"></a>  <span class="fu">labs</span>(</span>
-<span id="cb4-48"><a href="#cb4-48"></a>    <span class="at">title =</span> <span class="st">"Where Can Baristas Afford Coffee the Fastest?"</span>,</span>
-<span id="cb4-49"><a href="#cb4-49"></a>    <span class="at">subtitle =</span> <span class="st">"Minutes of work required to buy one small cappuccino (Countries with &gt; 3 cafes)"</span>,</span>
-<span id="cb4-50"><a href="#cb4-50"></a>    <span class="at">x =</span> <span class="st">"Country"</span>,</span>
-<span id="cb4-51"><a href="#cb4-51"></a>    <span class="at">y =</span> <span class="st">"Work Time Required (Minutes)"</span>,</span>
-<span id="cb4-52"><a href="#cb4-52"></a>    <span class="at">caption =</span> <span class="st">"Source: TidyTuesday Cappuccino Index"</span></span>
-<span id="cb4-53"><a href="#cb4-53"></a>  ) <span class="sc">+</span></span>
-<span id="cb4-54"><a href="#cb4-54"></a>  <span class="fu">theme_minimal</span>()</span>
-<span id="cb4-55"><a href="#cb4-55"></a></span>
-<span id="cb4-56"><a href="#cb4-56"></a><span class="in">```</span></span>
-<span id="cb4-57"><a href="#cb4-57"></a></span>
-<span id="cb4-58"><a href="#cb4-58"></a><span class="fu">## Plot 2: Barista Wage vs. Cappuccino Price</span></span>
-<span id="cb4-59"><a href="#cb4-59"></a></span>
-<span id="cb4-60"><a href="#cb4-60"></a>Then I use geom_point to test if higher hourly wages mean higher coffee prices in cafes worldwide.</span>
-<span id="cb4-61"><a href="#cb4-61"></a></span>
-<span id="cb4-64"><a href="#cb4-64"></a><span class="in">```{r}</span></span>
-<span id="cb4-65"><a href="#cb4-65"></a><span class="fu">ggplot</span>(cafe, <span class="fu">aes</span>(<span class="at">x =</span> hourly_wage_gbp, <span class="at">y =</span> price_gbp)) <span class="sc">+</span></span>
-<span id="cb4-66"><a href="#cb4-66"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"green"</span>, <span class="at">alpha =</span> <span class="fl">0.6</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
-<span id="cb4-67"><a href="#cb4-67"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"darkgreen"</span>) <span class="sc">+</span></span>
-<span id="cb4-68"><a href="#cb4-68"></a>  <span class="fu">labs</span>(</span>
-<span id="cb4-69"><a href="#cb4-69"></a>    <span class="at">title =</span> <span class="st">"Barista Hourly Wage vs. Cappuccino Price"</span>,</span>
-<span id="cb4-70"><a href="#cb4-70"></a>    <span class="at">subtitle =</span> <span class="st">"Linear regression line confirms higher wages correspond with higher cappuccino prices"</span>,</span>
-<span id="cb4-71"><a href="#cb4-71"></a>    <span class="at">x =</span> <span class="st">"Hourly Wage (£)"</span>,</span>
-<span id="cb4-72"><a href="#cb4-72"></a>    <span class="at">y =</span> <span class="st">"Cappuccino Price (£)"</span>,</span>
-<span id="cb4-73"><a href="#cb4-73"></a>    <span class="at">caption =</span> <span class="st">"Source: TidyTuesday Cappuccino Index"</span></span>
-<span id="cb4-74"><a href="#cb4-74"></a>  ) <span class="sc">+</span></span>
-<span id="cb4-75"><a href="#cb4-75"></a>  <span class="fu">theme_minimal</span>()</span>
-<span id="cb4-76"><a href="#cb4-76"></a><span class="in">```</span></span>
-<span id="cb4-77"><a href="#cb4-77"></a></span>
-<span id="cb4-78"><a href="#cb4-78"></a><span class="fu">## Conclusion</span></span>
-<span id="cb4-79"><a href="#cb4-79"></a></span>
-<span id="cb4-80"><a href="#cb4-80"></a><span class="ss">- </span>**Affordability Differences:** Baristas in countries with higher minimum wages only need to work a few minutes to afford a cappuccino.</span>
-<span id="cb4-81"><a href="#cb4-81"></a><span class="ss">- </span>**Positive Relationship:** As expected, cafes paying higher hourly wages in £ also tend to charge more for a cappuccino in GBP.</span>
-<span id="cb4-82"><a href="#cb4-82"></a><span class="ss">- </span>**Regression Trend Line:** The linear regression line displays a clear upward slope, confirming a positive overall correlation between barista pay and drink prices across global cafes.</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a><span class="co">---</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-label="2"></a><span class="an">title:</span><span class="co"> "Homework 1: TidyTuesday - Cappuccino Index Analysis"</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-label="3"></a><span class="an">author:</span><span class="co"> "Joseph Saputra"</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-label="4"></a><span class="an">date:</span><span class="co"> "2026-09-15"</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-label="5"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-label="6"></a><span class="an">editor:</span><span class="co"> visual</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-label="7"></a><span class="co">---</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-label="8"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-label="9"></a><span class="fu">## Background &amp; Research Question</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-label="10"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-label="11"></a>In this assignment, I explored James Hoffmann's Cappuccino Index dataset to see how long a barista must work to buy a small cappuccino.</span>
+<span id="cb4-12"><a href="#cb4-12" aria-label="12"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-label="13"></a>**Research Question:** Which countries have the most affordable cappuccino relative to barista wages, and is there a direct relationship between barista wages and cappuccino prices?</span>
+<span id="cb4-14"><a href="#cb4-14" aria-label="14"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-label="15"></a><span class="fu">## Data Loading &amp; Cleaning</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-label="16"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-label="17"></a>First of all, let us load and read the data as well as wrangling it together</span>
+<span id="cb4-18"><a href="#cb4-18" aria-label="18"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-label="19"></a><span class="in">```{r}</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-label="20"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-label="21"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-label="22"></a>cappuccino_index <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb4-25"><a href="#cb4-25" aria-label="23"></a>  <span class="st">"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-09-08/cappuccino_index.csv"</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-label="24"></a>)</span>
+<span id="cb4-27"><a href="#cb4-27" aria-label="25"></a></span>
+<span id="cb4-28"><a href="#cb4-28" aria-label="26"></a>cafe <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb4-29"><a href="#cb4-29" aria-label="27"></a>  <span class="st">"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-09-08/cafe.csv"</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-label="28"></a>)</span>
+<span id="cb4-31"><a href="#cb4-31" aria-label="29"></a></span>
+<span id="cb4-32"><a href="#cb4-32" aria-label="30"></a><span class="co"># Fix unusual spaces in country names</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-label="31"></a>cappuccino_index <span class="ot">&lt;-</span> cappuccino_index <span class="sc">|&gt;</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-label="32"></a>  <span class="fu">mutate</span>(<span class="at">country =</span> <span class="fu">str_replace_all</span>(country, <span class="st">"\u00a0"</span>, <span class="st">" "</span>))</span>
+<span id="cb4-35"><a href="#cb4-35" aria-label="33"></a></span>
+<span id="cb4-36"><a href="#cb4-36" aria-label="34"></a><span class="co"># Keep countries with at least three sampled cafes</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-label="35"></a>top10 <span class="ot">&lt;-</span> cappuccino_index <span class="sc">|&gt;</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-label="36"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-label="37"></a>  <span class="fu">arrange</span>(index) <span class="sc">|&gt;</span></span>
+<span id="cb4-40"><a href="#cb4-40" aria-label="38"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-label="39"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-42"><a href="#cb4-42" aria-label="40"></a>    <span class="at">country_label =</span> <span class="fu">str_c</span>(country, <span class="st">" (n = "</span>, n, <span class="st">")"</span>)</span>
+<span id="cb4-43"><a href="#cb4-43" aria-label="41"></a>  )</span>
+<span id="cb4-44"><a href="#cb4-44" aria-label="42"></a></span>
+<span id="cb4-45"><a href="#cb4-45" aria-label="43"></a><span class="co"># Keep cafes with usable prices and wages</span></span>
+<span id="cb4-46"><a href="#cb4-46" aria-label="44"></a>cafe_clean <span class="ot">&lt;-</span> cafe <span class="sc">|&gt;</span></span>
+<span id="cb4-47"><a href="#cb4-47" aria-label="45"></a>  <span class="fu">filter</span>(hourly_wage_gbp <span class="sc">&gt;</span> <span class="dv">0</span>, price_gbp <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb4-48"><a href="#cb4-48" aria-label="46"></a><span class="in">```</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-label="47"></a></span>
+<span id="cb4-50"><a href="#cb4-50" aria-label="48"></a><span class="fu">## Plot 1: Most Affordable Countries for Baristas</span></span>
+<span id="cb4-51"><a href="#cb4-51" aria-label="49"></a></span>
+<span id="cb4-52"><a href="#cb4-52" aria-label="50"></a>I use a geom_col to look at the top 10 countries where baristas need to work the fewest minutes to afford a cappuccino (filtering for countries with at least 3 cafes sampled).</span>
+<span id="cb4-53"><a href="#cb4-53" aria-label="51"></a></span>
+<span id="cb4-56"><a href="#cb4-56" aria-label="52"></a><span class="in">```{r}</span></span>
+<span id="cb4-57"><a href="#cb4-57" aria-label="53"></a><span class="co">#| fig-width: 9</span></span>
+<span id="cb4-58"><a href="#cb4-58" aria-label="54"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb4-59"><a href="#cb4-59" aria-label="55"></a><span class="co">#| fig-alt: "Horizontal bars show the ten lowest country Cappuccino Index values among countries with at least three sampled cafes. Australia is lowest at about 10.1 minutes, followed by Italy at 11.9 and New Zealand at 12.7. Sample sizes appear beside country names."</span></span>
+<span id="cb4-60"><a href="#cb4-60" aria-label="56"></a></span>
+<span id="cb4-61"><a href="#cb4-61" aria-label="57"></a><span class="fu">ggplot</span>(</span>
+<span id="cb4-62"><a href="#cb4-62" aria-label="58"></a>  top10,</span>
+<span id="cb4-63"><a href="#cb4-63" aria-label="59"></a>  <span class="fu">aes</span>(</span>
+<span id="cb4-64"><a href="#cb4-64" aria-label="60"></a>    <span class="at">x =</span> index,</span>
+<span id="cb4-65"><a href="#cb4-65" aria-label="61"></a>    <span class="at">y =</span> <span class="fu">fct_reorder</span>(country_label, <span class="sc">-</span>index),</span>
+<span id="cb4-66"><a href="#cb4-66" aria-label="62"></a>    <span class="at">fill =</span> country <span class="sc">==</span> <span class="st">"Australia"</span></span>
+<span id="cb4-67"><a href="#cb4-67" aria-label="63"></a>  )</span>
+<span id="cb4-68"><a href="#cb4-68" aria-label="64"></a>) <span class="sc">+</span></span>
+<span id="cb4-69"><a href="#cb4-69" aria-label="65"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.65</span>) <span class="sc">+</span></span>
+<span id="cb4-70"><a href="#cb4-70" aria-label="66"></a>  <span class="fu">geom_text</span>(</span>
+<span id="cb4-71"><a href="#cb4-71" aria-label="67"></a>    <span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">str_c</span>(<span class="fu">round</span>(index, <span class="dv">1</span>), <span class="st">" min"</span>)),</span>
+<span id="cb4-72"><a href="#cb4-72" aria-label="68"></a>    <span class="at">hjust =</span> <span class="sc">-</span><span class="fl">0.15</span>,</span>
+<span id="cb4-73"><a href="#cb4-73" aria-label="69"></a>    <span class="at">size =</span> <span class="dv">4</span></span>
+<span id="cb4-74"><a href="#cb4-74" aria-label="70"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-75"><a href="#cb4-75" aria-label="71"></a>  <span class="fu">scale_fill_manual</span>(</span>
+<span id="cb4-76"><a href="#cb4-76" aria-label="72"></a>    <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"FALSE"</span> <span class="ot">=</span> <span class="st">"#B7C6D0"</span>, <span class="st">"TRUE"</span> <span class="ot">=</span> <span class="st">"#245A73"</span>),</span>
+<span id="cb4-77"><a href="#cb4-77" aria-label="73"></a>    <span class="at">guide =</span> <span class="st">"none"</span></span>
+<span id="cb4-78"><a href="#cb4-78" aria-label="74"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-79"><a href="#cb4-79" aria-label="75"></a>  <span class="fu">scale_x_continuous</span>(</span>
+<span id="cb4-80"><a href="#cb4-80" aria-label="76"></a>    <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.18</span>))</span>
+<span id="cb4-81"><a href="#cb4-81" aria-label="77"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-82"><a href="#cb4-82" aria-label="78"></a>  <span class="fu">labs</span>(</span>
+<span id="cb4-83"><a href="#cb4-83" aria-label="79"></a>    <span class="at">title =</span> <span class="st">"Australia has the lowest work-time index"</span>,</span>
+<span id="cb4-84"><a href="#cb4-84" aria-label="80"></a>    <span class="at">subtitle =</span> <span class="st">"Ten lowest country values with at least 3 sampled cafés.</span><span class="sc">\n</span><span class="st">Shorter bars mean greater affordability; n = cafés sampled."</span>,</span>
+<span id="cb4-85"><a href="#cb4-85" aria-label="81"></a>    <span class="at">x =</span> <span class="st">"Minutes of work needed to buy a small cappuccino"</span>,</span>
+<span id="cb4-86"><a href="#cb4-86" aria-label="82"></a>    <span class="at">y =</span> <span class="cn">NULL</span>,</span>
+<span id="cb4-87"><a href="#cb4-87" aria-label="83"></a>    <span class="at">caption =</span> <span class="st">"Source: James Hoffmann / TidyTuesday, 8 September 2026</span><span class="sc">\n</span><span class="st">By Joseph Saputra"</span></span>
+<span id="cb4-88"><a href="#cb4-88" aria-label="84"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-89"><a href="#cb4-89" aria-label="85"></a>  <span class="fu">theme_classic</span>(<span class="at">base_size =</span> <span class="dv">13</span>) <span class="sc">+</span></span>
+<span id="cb4-90"><a href="#cb4-90" aria-label="86"></a>  <span class="fu">theme</span>(</span>
+<span id="cb4-91"><a href="#cb4-91" aria-label="87"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb4-92"><a href="#cb4-92" aria-label="88"></a>    <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="dv">0</span>)</span>
+<span id="cb4-93"><a href="#cb4-93" aria-label="89"></a>  )</span>
+<span id="cb4-94"><a href="#cb4-94" aria-label="90"></a></span>
+<span id="cb4-95"><a href="#cb4-95" aria-label="91"></a><span class="in">```</span></span>
+<span id="cb4-96"><a href="#cb4-96" aria-label="92"></a></span>
+<span id="cb4-97"><a href="#cb4-97" aria-label="93"></a><span class="fu">## Plot 2: Barista Wage vs. Cappuccino Price</span></span>
+<span id="cb4-98"><a href="#cb4-98" aria-label="94"></a></span>
+<span id="cb4-99"><a href="#cb4-99" aria-label="95"></a>Then I use geom_point to test if higher hourly wages mean higher coffee prices in cafes worldwide.</span>
+<span id="cb4-100"><a href="#cb4-100" aria-label="96"></a></span>
+<span id="cb4-103"><a href="#cb4-103" aria-label="97"></a><span class="in">```{r}</span></span>
+<span id="cb4-104"><a href="#cb4-104" aria-label="98"></a><span class="co">#| fig-width: 9</span></span>
+<span id="cb4-105"><a href="#cb4-105" aria-label="99"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb4-106"><a href="#cb4-106" aria-label="100"></a><span class="co">#| message: false</span></span>
+<span id="cb4-107"><a href="#cb4-107" aria-label="101"></a><span class="co">#| fig-alt: "Scatterplot showing a positive relationship between barista wages and cappuccino prices. Purple diamonds label four high-price cafes in Shenzhen, Copenhagen, West Richland, and St. Moritz, plus the highest-wage cafe in Stuttgart."</span></span>
+<span id="cb4-108"><a href="#cb4-108" aria-label="102"></a></span>
+<span id="cb4-109"><a href="#cb4-109" aria-label="103"></a>high_price <span class="ot">&lt;-</span> cafe_clean <span class="sc">|&gt;</span></span>
+<span id="cb4-110"><a href="#cb4-110" aria-label="104"></a>  <span class="fu">filter</span>(price_gbp <span class="sc">&gt;=</span> <span class="dv">8</span>)</span>
+<span id="cb4-111"><a href="#cb4-111" aria-label="105"></a></span>
+<span id="cb4-112"><a href="#cb4-112" aria-label="106"></a>high_wage <span class="ot">&lt;-</span> cafe_clean <span class="sc">|&gt;</span></span>
+<span id="cb4-113"><a href="#cb4-113" aria-label="107"></a>  <span class="fu">filter</span>(hourly_wage_gbp <span class="sc">&gt;</span> <span class="dv">40</span>)</span>
+<span id="cb4-114"><a href="#cb4-114" aria-label="108"></a></span>
+<span id="cb4-115"><a href="#cb4-115" aria-label="109"></a>highlighted <span class="ot">&lt;-</span> cafe_clean <span class="sc">|&gt;</span></span>
+<span id="cb4-116"><a href="#cb4-116" aria-label="110"></a>  <span class="fu">filter</span>(price_gbp <span class="sc">&gt;=</span> <span class="dv">8</span> <span class="sc">|</span> hourly_wage_gbp <span class="sc">&gt;</span> <span class="dv">40</span>)</span>
+<span id="cb4-117"><a href="#cb4-117" aria-label="111"></a></span>
+<span id="cb4-118"><a href="#cb4-118" aria-label="112"></a><span class="fu">ggplot</span>(</span>
+<span id="cb4-119"><a href="#cb4-119" aria-label="113"></a>  cafe_clean,</span>
+<span id="cb4-120"><a href="#cb4-120" aria-label="114"></a>  <span class="fu">aes</span>(<span class="at">x =</span> hourly_wage_gbp, <span class="at">y =</span> price_gbp)</span>
+<span id="cb4-121"><a href="#cb4-121" aria-label="115"></a>) <span class="sc">+</span></span>
+<span id="cb4-122"><a href="#cb4-122" aria-label="116"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb4-123"><a href="#cb4-123" aria-label="117"></a>    <span class="at">color =</span> <span class="st">"#0072B2"</span>,</span>
+<span id="cb4-124"><a href="#cb4-124" aria-label="118"></a>    <span class="at">alpha =</span> <span class="fl">0.25</span>,</span>
+<span id="cb4-125"><a href="#cb4-125" aria-label="119"></a>    <span class="at">size =</span> <span class="fl">1.3</span></span>
+<span id="cb4-126"><a href="#cb4-126" aria-label="120"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-127"><a href="#cb4-127" aria-label="121"></a>  <span class="fu">geom_smooth</span>(</span>
+<span id="cb4-128"><a href="#cb4-128" aria-label="122"></a>    <span class="at">method =</span> <span class="st">"lm"</span>,</span>
+<span id="cb4-129"><a href="#cb4-129" aria-label="123"></a>    <span class="at">color =</span> <span class="st">"#D55E00"</span>,</span>
+<span id="cb4-130"><a href="#cb4-130" aria-label="124"></a>    <span class="at">fill =</span> <span class="st">"grey80"</span>,</span>
+<span id="cb4-131"><a href="#cb4-131" aria-label="125"></a>    <span class="at">se =</span> <span class="cn">TRUE</span></span>
+<span id="cb4-132"><a href="#cb4-132" aria-label="126"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-133"><a href="#cb4-133" aria-label="127"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb4-134"><a href="#cb4-134" aria-label="128"></a>    <span class="at">data =</span> highlighted,</span>
+<span id="cb4-135"><a href="#cb4-135" aria-label="129"></a>    <span class="at">shape =</span> <span class="dv">23</span>,</span>
+<span id="cb4-136"><a href="#cb4-136" aria-label="130"></a>    <span class="at">fill =</span> <span class="st">"#CC79A7"</span>,</span>
+<span id="cb4-137"><a href="#cb4-137" aria-label="131"></a>    <span class="at">color =</span> <span class="st">"black"</span>,</span>
+<span id="cb4-138"><a href="#cb4-138" aria-label="132"></a>    <span class="at">size =</span> <span class="dv">3</span>,</span>
+<span id="cb4-139"><a href="#cb4-139" aria-label="133"></a>    <span class="at">stroke =</span> <span class="fl">0.5</span></span>
+<span id="cb4-140"><a href="#cb4-140" aria-label="134"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-141"><a href="#cb4-141" aria-label="135"></a>  <span class="fu">geom_text</span>(</span>
+<span id="cb4-142"><a href="#cb4-142" aria-label="136"></a>    <span class="at">data =</span> high_price,</span>
+<span id="cb4-143"><a href="#cb4-143" aria-label="137"></a>    <span class="fu">aes</span>(<span class="at">label =</span> city),</span>
+<span id="cb4-144"><a href="#cb4-144" aria-label="138"></a>    <span class="at">nudge_x =</span> <span class="dv">1</span>,</span>
+<span id="cb4-145"><a href="#cb4-145" aria-label="139"></a>    <span class="at">hjust =</span> <span class="dv">0</span>,</span>
+<span id="cb4-146"><a href="#cb4-146" aria-label="140"></a>    <span class="at">size =</span> <span class="fl">3.8</span></span>
+<span id="cb4-147"><a href="#cb4-147" aria-label="141"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-148"><a href="#cb4-148" aria-label="142"></a>  <span class="fu">geom_text</span>(</span>
+<span id="cb4-149"><a href="#cb4-149" aria-label="143"></a>    <span class="at">data =</span> high_wage,</span>
+<span id="cb4-150"><a href="#cb4-150" aria-label="144"></a>    <span class="fu">aes</span>(<span class="at">label =</span> city),</span>
+<span id="cb4-151"><a href="#cb4-151" aria-label="145"></a>    <span class="at">nudge_x =</span> <span class="sc">-</span><span class="dv">1</span>,</span>
+<span id="cb4-152"><a href="#cb4-152" aria-label="146"></a>    <span class="at">hjust =</span> <span class="dv">1</span>,</span>
+<span id="cb4-153"><a href="#cb4-153" aria-label="147"></a>    <span class="at">size =</span> <span class="fl">3.8</span></span>
+<span id="cb4-154"><a href="#cb4-154" aria-label="148"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-155"><a href="#cb4-155" aria-label="149"></a>  <span class="fu">labs</span>(</span>
+<span id="cb4-156"><a href="#cb4-156" aria-label="150"></a>    <span class="at">title =</span> <span class="st">"Higher wages tend to accompany higher cappuccino prices"</span>,</span>
+<span id="cb4-157"><a href="#cb4-157" aria-label="151"></a>    <span class="at">subtitle =</span> <span class="st">"Four high-price cafés stand above the trend; Stuttgart has the highest wage."</span>,</span>
+<span id="cb4-158"><a href="#cb4-158" aria-label="152"></a>    <span class="at">x =</span> <span class="st">"Barista hourly wage (£ per hour)"</span>,</span>
+<span id="cb4-159"><a href="#cb4-159" aria-label="153"></a>    <span class="at">y =</span> <span class="st">"Small-sized cappuccino price (£)"</span>,</span>
+<span id="cb4-160"><a href="#cb4-160" aria-label="154"></a>    <span class="at">caption =</span> <span class="st">"Each point represents one sampled café; diamonds mark selected standouts.</span><span class="sc">\n</span><span class="st">Shading shows uncertainty around the fitted mean.</span><span class="sc">\n</span><span class="st">Source: James Hoffmann / TidyTuesday, 8 September 2026</span><span class="sc">\n</span><span class="st">By Joseph Saputra"</span></span>
+<span id="cb4-161"><a href="#cb4-161" aria-label="155"></a>  ) <span class="sc">+</span></span>
+<span id="cb4-162"><a href="#cb4-162" aria-label="156"></a>  <span class="fu">theme_classic</span>(<span class="at">base_size =</span> <span class="dv">13</span>) <span class="sc">+</span></span>
+<span id="cb4-163"><a href="#cb4-163" aria-label="157"></a>  <span class="fu">theme</span>(</span>
+<span id="cb4-164"><a href="#cb4-164" aria-label="158"></a>    <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb4-165"><a href="#cb4-165" aria-label="159"></a>    <span class="at">plot.caption =</span> <span class="fu">element_text</span>(</span>
+<span id="cb4-166"><a href="#cb4-166" aria-label="160"></a>      <span class="at">color =</span> <span class="st">"grey45"</span>,</span>
+<span id="cb4-167"><a href="#cb4-167" aria-label="161"></a>      <span class="at">hjust =</span> <span class="dv">0</span></span>
+<span id="cb4-168"><a href="#cb4-168" aria-label="162"></a>    ),</span>
+<span id="cb4-169"><a href="#cb4-169" aria-label="163"></a>    <span class="at">plot.caption.position =</span> <span class="st">"plot"</span></span>
+<span id="cb4-170"><a href="#cb4-170" aria-label="164"></a>  )</span>
+<span id="cb4-171"><a href="#cb4-171" aria-label="165"></a><span class="in">```</span></span>
+<span id="cb4-172"><a href="#cb4-172" aria-label="166"></a></span>
+<span id="cb4-173"><a href="#cb4-173" aria-label="167"></a></span>
+<span id="cb4-174"><a href="#cb4-174" aria-label="168"></a><span class="fu">## Conclusion</span></span>
+<span id="cb4-175"><a href="#cb4-175" aria-label="169"></a></span>
+<span id="cb4-176"><a href="#cb4-176" aria-label="170"></a><span class="ss">- </span>**Affordability Differences:** Baristas in countries with higher minimum wages only need to work a few minutes to afford a cappuccino.</span>
+<span id="cb4-177"><a href="#cb4-177" aria-label="171"></a><span class="ss">- </span>**Positive Relationship:** As expected, cafes paying higher hourly wages in £ also tend to charge more for a cappuccino in GBP.</span>
+<span id="cb4-178"><a href="#cb4-178" aria-label="172"></a><span class="ss">- </span>**Regression Trend Line:** The linear regression line displays a clear upward slope, confirming a positive overall correlation between barista pay and drink prices across global cafes.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
-<footer class="footer"><div class="nav-footer">
+<footer class="footer">
+  <div class="nav-footer">
     <div class="nav-footer-left">
       &nbsp;
     </div>   
@@ -1160,6 +1374,8 @@ cookieconsent.run({
     </div>
   </div>
 </footer>
+
+
 
 
 <script src="../site_libs/quarto-html/zenscroll-min.js"></script>

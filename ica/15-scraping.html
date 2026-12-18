@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>15 Web Scraping – COMP/STAT212 Portfolio</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../ica/16-databases.html" rel="next">
+<link href="../ica/14-apis-2.html" rel="prev">
+<script src="../site_libs/cookie-consent/cookie-consent.js"></script>
+<link href="../site_libs/cookie-consent/cookie-consent.css" rel="stylesheet">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-4d19aefb48ad38ff2cab56a9aaa2cf90.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-5fd28e32898afb2497d041a01aebff7a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-4d19aefb48ad38ff2cab56a9aaa2cf90.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+<script type="text/javascript" charset="UTF-8">
+document.addEventListener('DOMContentLoaded', function () {
+cookieconsent.run({
+  "notice_banner_type":"simple",
+  "consent_type":"implied",
+  "palette":"light",
+  "language":"en",
+  "page_load_consent_levels":["strictly-necessary","functionality","tracking","targeting"],
+  "notice_banner_reject_button_hide":false,
+  "preferences_center_close_button_hide":false,
+  "website_name":""
+  ,
+"language":"en"
+  });
+});
+</script> 
+  
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<link rel="stylesheet" href="../style/custom.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../ica/03-adv-ggplot-notes.html">In-Class Activities</a></li><li class="breadcrumb-item"><a href="../ica/15-scraping.html"><span class="chapter-title">15 Web Scraping</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/sidebar-logo.png" alt="Portfolio sidebar illustration" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/sidebar-logo.png" alt="Portfolio sidebar illustration" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Joseph Saputra</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">TidyTuesday</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/hw1-Cappuccino Index -Joseph-Saputra.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Homework 1: TidyTuesday - Cappuccino Index Analysis</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/hw1-many-penguin.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Homework 1: TidyTuesday - Many Penguins Analysis</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/2026-09-22-urban-green-spaces.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: Urban Green Spaces</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/2026-10-20-ai-exposure-and-salaries.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: College Majors, AI Exposure, and Salaries</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/2026-10-27-ikea-furniture-prices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: IKEA Furniture Prices Around the World</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/2026-12-08-animal-shelter-lifesaving.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: Animal Shelter Lifesaving in the United States</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">In-Class Activities</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/03-adv-ggplot-notes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3 Adv Data Viz</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/04_adv_maps/code/04-adv-maps-1-notes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4 Adv Spatial Viz</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/06-wrangling-1-notes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">6 Adv Data wrangling I</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/07-wrangling-2.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">7 Adv Data wrangling II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/08-missing-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">8 Missing Data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/09-functions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">9 Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/10-base-r.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">10 Base R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/11-iteration-1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">11 Iteration I</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/12-iteration-2.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">12 Iteration II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/14-apis-2.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">14 APIs II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/15-scraping.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">15 Web Scraping</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/16-databases.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">16 Databases and SQL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/18-interactive-viz.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">18 Interactive Viz</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#learning-goals" id="toc-learning-goals" class="nav-link active" data-scroll-target="#learning-goals">🧩 Learning Goals</a></li>
+  <li><a href="#when-to-use" id="toc-when-to-use" class="nav-link" data-scroll-target="#when-to-use">When to Use</a></li>
+  <li><a href="#ethics" id="toc-ethics" class="nav-link" data-scroll-target="#ethics">Ethics</a>
+  <ul class="collapse">
+  <li><a href="#further-considerations" id="toc-further-considerations" class="nav-link" data-scroll-target="#further-considerations">Further Considerations</a></li>
+  </ul></li>
+  <li><a href="#html-structure" id="toc-html-structure" class="nav-link" data-scroll-target="#html-structure">HTML Structure</a></li>
+  <li><a href="#find-css-selectors" id="toc-find-css-selectors" class="nav-link" data-scroll-target="#find-css-selectors">Find CSS Selectors</a>
+  <ul class="collapse">
+  <li><a href="#selector-gadget" id="toc-selector-gadget" class="nav-link" data-scroll-target="#selector-gadget">Selector Gadget</a></li>
+  </ul></li>
+  <li><a href="#nih-news-releases" id="toc-nih-news-releases" class="nav-link" data-scroll-target="#nih-news-releases">NIH News Releases</a></li>
+  <li><a href="#find-selectors" id="toc-find-selectors" class="nav-link" data-scroll-target="#find-selectors">✏️ Find Selectors</a></li>
+  <li><a href="#retrieve-data-with-rvest" id="toc-retrieve-data-with-rvest" class="nav-link" data-scroll-target="#retrieve-data-with-rvest">Retrieve Data with <code>rvest</code></a>
+  <ul class="collapse">
+  <li><a href="#inspect-the-publication-dates-and-abstracts" id="toc-inspect-the-publication-dates-and-abstracts" class="nav-link" data-scroll-target="#inspect-the-publication-dates-and-abstracts">Inspect the Publication Dates and Abstracts</a></li>
+  <li><a href="#extract-publication-dates" id="toc-extract-publication-dates" class="nav-link" data-scroll-target="#extract-publication-dates">Extract Publication Dates</a></li>
+  <li><a href="#remove-dates-from-abstracts" id="toc-remove-dates-from-abstracts" class="nav-link" data-scroll-target="#remove-dates-from-abstracts">Remove Dates From Abstracts</a></li>
+  </ul></li>
+  <li><a href="#plan-scraping" id="toc-plan-scraping" class="nav-link" data-scroll-target="#plan-scraping">✏️ Plan Scraping</a>
+  <ul class="collapse">
+  <li><a href="#functions" id="toc-functions" class="nav-link" data-scroll-target="#functions">Functions</a></li>
+  <li><a href="#arguments" id="toc-arguments" class="nav-link" data-scroll-target="#arguments">Arguments</a></li>
+  <li><a href="#approach" id="toc-approach" class="nav-link" data-scroll-target="#approach">Approach</a></li>
+  </ul></li>
+  <li><a href="#scrape-pages" id="toc-scrape-pages" class="nav-link" data-scroll-target="#scrape-pages">✏️ Scrape Pages</a>
+  <ul class="collapse">
+  <li><a href="#step-1-create-an-html-parsing-function" id="toc-step-1-create-an-html-parsing-function" class="nav-link" data-scroll-target="#step-1-create-an-html-parsing-function">Step 1: Create an HTML Parsing Function</a></li>
+  <li><a href="#step-2-test-the-parsing-function" id="toc-step-2-test-the-parsing-function" class="nav-link" data-scroll-target="#step-2-test-the-parsing-function">Step 2: Test the Parsing Function</a></li>
+  <li><a href="#step-3-create-a-function-to-scrape-one-page" id="toc-step-3-create-a-function-to-scrape-one-page" class="nav-link" data-scroll-target="#step-3-create-a-function-to-scrape-one-page">Step 3: Create a Function to Scrape One Page</a></li>
+  <li><a href="#step-4-scrape-the-first-five-pages" id="toc-step-4-scrape-the-first-five-pages" class="nav-link" data-scroll-target="#step-4-scrape-the-first-five-pages">Step 4: Scrape the First Five Pages</a></li>
+  <li><a href="#step-5-check-the-scraped-data" id="toc-step-5-check-the-scraped-data" class="nav-link" data-scroll-target="#step-5-check-the-scraped-data">Step 5: Check the Scraped Data</a></li>
+  <li><a href="#step-6-convert-dates-and-save-the-data" id="toc-step-6-convert-dates-and-save-the-data" class="nav-link" data-scroll-target="#step-6-convert-dates-and-save-the-data">Step 6: Convert Dates and Save the Data</a></li>
+  <li><a href="#display-the-saved-results" id="toc-display-the-saved-results" class="nav-link" data-scroll-target="#display-the-saved-results">Display the Saved Results</a></li>
+  </ul></li>
+  <li><a href="#alternative-approach-using-a-for-loop" id="toc-alternative-approach-using-a-for-loop" class="nav-link" data-scroll-target="#alternative-approach-using-a-for-loop">Alternative Approach: Using a <code>for</code> Loop</a></li>
+  <li><a href="#nih-stem-teaching-resources" id="toc-nih-stem-teaching-resources" class="nav-link" data-scroll-target="#nih-stem-teaching-resources">NIH STEM Teaching Resources</a></li>
+  <li><a href="#key-takeaways" id="toc-key-takeaways" class="nav-link" data-scroll-target="#key-takeaways">💡 Key Takeaways</a></li>
+  <li><a href="#done" id="toc-done" class="nav-link" data-scroll-target="#done">Done!</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content column-body" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../ica/03-adv-ggplot-notes.html">In-Class Activities</a></li><li class="breadcrumb-item"><a href="../ica/15-scraping.html"><span class="chapter-title">15 Web Scraping</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-title">15 Web Scraping</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta column-body">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="learning-goals" class="level2">
+<h2 class="anchored" data-anchor-id="learning-goals">🧩 Learning Goals</h2>
+<p>By the end of this lesson, you should be able to:</p>
+<ul>
+<li>Use CSS Selectors and the Selector Gadget tool to locate data of interest within a webpage.</li>
+<li>Use the <code>html_elements()</code>, <code>html_text()</code>, and <code>html_attr()</code> functions within the <code>rvest</code> package to scrape data from webpages using CSS selectors.</li>
+</ul>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-label="2"></a><span class="fu">library</span>(rvest)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="when-to-use" class="level2">
+<h2 class="anchored" data-anchor-id="when-to-use">When to Use</h2>
+<p>We have talked about how to acquire data from APIs. Whenever an API is available for your project, you should default to getting data from the API.</p>
+<p>Sometimes an API will not be available, and <strong>web scraping</strong> is another means of getting data.</p>
+<p>Web scraping describes the use of code to extract information displayed on a webpage. In R, the <code>rvest</code> package offers tools for scraping.</p>
+</section>
+<section id="ethics" class="level2">
+<h2 class="anchored" data-anchor-id="ethics">Ethics</h2>
+<p><code>robots.txt</code> is a file that some websites include to clarify which parts of the website automated programs should or should not access.</p>
+<p>Before scraping, it is important to review this file and the website’s terms of use.</p>
+<p>We will look through the information in the ZenRows tutorial <a href="https://www.zenrows.com/blog/robots-txt-web-scraping">How to Read robots.txt for Web Scraping</a> and apply this to the <a href="https://www.nih.gov/robots.txt">NIH robots.txt file</a>.</p>
+<p>Important instructions to look for include:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>User-agent</code></td>
+<td>Which automated programs the rules apply to</td>
+</tr>
+<tr class="even">
+<td><code>Disallow</code></td>
+<td>Which paths should not be accessed</td>
+</tr>
+<tr class="odd">
+<td><code>Allow</code></td>
+<td>Which paths may be accessed under the rules</td>
+</tr>
+<tr class="even">
+<td><code>Crawl-delay</code></td>
+<td>How long to wait between requests, if specified</td>
+</tr>
+</tbody>
+</table>
+<p>The absence of a crawl delay does not mean that sending unlimited requests is appropriate.</p>
+<section id="further-considerations" class="level3">
+<h3 class="anchored" data-anchor-id="further-considerations">Further Considerations</h3>
+<p>When scraping websites, we should:</p>
+<ul>
+<li>Respect the website’s terms of use.</li>
+<li>Avoid collecting private or sensitive information.</li>
+<li>Limit the number of requests.</li>
+<li>Give credit to the original data source.</li>
+<li>Save collected data to avoid unnecessarily repeating requests.</li>
+</ul>
+</section>
+</section>
+<section id="html-structure" class="level2">
+<h2 class="anchored" data-anchor-id="html-structure">HTML Structure</h2>
+<p>HTML (Hypertext Markup Language) is the formatting language used to create webpages.</p>
+<p>Let’s look at the core parts of HTML from the <a href="https://cran.r-project.org/web/packages/rvest/vignettes/rvest.html">rvest vignette</a>.</p>
+<p>Key HTML concepts:</p>
+<ul>
+<li><strong>Elements</strong> consist of a start tag and an end tag.</li>
+<li>Optional <strong>attributes</strong>, such as <code>id='first'</code>, within the start tag.</li>
+<li><strong>Contents</strong> of an element.</li>
+</ul>
+<p>Key CSS concepts:</p>
+<ul>
+<li>To identify parts of the HTML code, we can use the tag type and class or ID attributes.</li>
+<li>Each element can have a class attribute and/or an ID attribute.</li>
+<li>We can also identify parts of the code based on whether they are children or descendants of other elements.</li>
+</ul>
+</section>
+<section id="find-css-selectors" class="level2">
+<h2 class="anchored" data-anchor-id="find-css-selectors">Find CSS Selectors</h2>
+<p>In order to gather information from a webpage, we must learn the language used to identify patterns of specific information.</p>
+<p>For example, on the <a href="https://www.nih.gov/news-events/news-releases">NIH News Releases page</a>, we can see that data is displayed using a consistent structure.</p>
+<p>We identify data on a webpage using a pattern matching language called <a href="https://css-tricks.com/how-css-selectors-work/">CSS Selectors</a>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>CSS Selector</th>
+<th>Selects</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>"a"</code></td>
+<td>Hyperlinks</td>
+</tr>
+<tr class="even">
+<td><code>"p"</code></td>
+<td>Paragraph elements</td>
+</tr>
+<tr class="odd">
+<td><code>"h1"</code></td>
+<td>Main headings</td>
+</tr>
+<tr class="even">
+<td><code>".description"</code></td>
+<td>Elements with the class <code>description</code></td>
+</tr>
+<tr class="odd">
+<td><code>"#mainTitle"</code></td>
+<td>The element with the ID <code>mainTitle</code></td>
+</tr>
+</tbody>
+</table>
+<p>For example:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource html number-lines code-with-copy"><code class="sourceCode html"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a><span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> class</span><span class="op">=</span><span class="st">"title"</span><span class="dt">&gt;</span>Title of resource 1<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-label="2"></a><span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> class</span><span class="op">=</span><span class="st">"description"</span><span class="dt">&gt;</span>Description of resource 1<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-label="3"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-label="4"></a><span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> class</span><span class="op">=</span><span class="st">"title"</span><span class="dt">&gt;</span>Title of resource 2<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-label="5"></a><span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> class</span><span class="op">=</span><span class="st">"description"</span><span class="dt">&gt;</span>Description of resource 2<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Websites Change Often">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Websites Change Often
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If you are going to scrape a lot of data, it is worthwhile to save and date a copy of the website.</p>
+<p>Otherwise, you may return later and discover that your code no longer works because the HTML structure or CSS selectors have changed.</p>
+</div>
+</div>
+<section id="selector-gadget" class="level3">
+<h3 class="anchored" data-anchor-id="selector-gadget">Selector Gadget</h3>
+<p>Although we can learn how to use CSS selectors by hand, we will use a shortcut by installing the <a href="https://selectorgadget.com/">Selector Gadget</a> tool.</p>
+<ul>
+<li>A version is available through the <a href="https://chromewebstore.google.com/detail/selectorgadget/mhjhnkcfbdhnjickkkdbjoemdmbfginb">Chrome Web Store</a>.</li>
+<li>There is also a version that can be saved as a bookmark in the browser.</li>
+<li>More information is available in the <a href="https://rvest.tidyverse.org/articles/selectorgadget.html">rvest Selector Gadget guide</a>.</li>
+</ul>
+<p>Let’s watch the Selector Gadget tutorial video before proceeding.</p>
+</section>
+</section>
+<section id="nih-news-releases" class="level2">
+<h2 class="anchored" data-anchor-id="nih-news-releases">NIH News Releases</h2>
+<p>Head over to the <a href="https://www.nih.gov/news-events/news-releases">NIH News Releases page</a>.</p>
+<p>Click the Selector Gadget extension icon or bookmark button.</p>
+<p>As you mouse over the webpage, different parts will be highlighted.</p>
+<p>Click on the title of the first news release.</p>
+<p>Scroll through the page to verify that only the information you intend is selected.</p>
+<p>The CSS selector provided in the original lesson for article titles is:</p>
+<p><code>.thumbnail-teaser__heading</code></p>
+<p>The original exercise expects 10 matches per page. However, the number of results and the selectors may change over time.</p>
+</section>
+<section id="find-selectors" class="level2">
+<h2 class="anchored" data-anchor-id="find-selectors">✏️ Find Selectors</h2>
+<p>We want to retrieve the following information:</p>
+<ul>
+<li>Article title.</li>
+<li>Publication date.</li>
+<li>Article abstract.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Information</th>
+<th>Selector or extraction approach</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Article title</td>
+<td><code>.thumbnail-teaser__heading</code></td>
+</tr>
+<tr class="even">
+<td>Publication date</td>
+<td>Date element or date extracted from the paragraph</td>
+</tr>
+<tr class="odd">
+<td>Article abstract</td>
+<td><code>p</code> within the corresponding article container</td>
+</tr>
+</tbody>
+</table>
+<p>Possible selectors for publication dates include <code>time</code> and <code>.thumbnail-teaser__date</code>. These should be checked against the current HTML before scraping.</p>
+<p>For the abstract, we locate the paragraph associated with each article instead of selecting every paragraph on the entire webpage.</p>
+<p>This helps avoid collecting unrelated website information.</p>
+</section>
+<section id="retrieve-data-with-rvest" class="level2">
+<h2 class="anchored" data-anchor-id="retrieve-data-with-rvest">Retrieve Data with <code>rvest</code></h2>
+<p>Now that we have identified the information we need, let’s fetch the data using the <code>rvest</code> package.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-label="1"></a>nih <span class="ot">&lt;-</span> <span class="fu">read_html</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-label="2"></a>  <span class="st">"https://www.nih.gov/news-events/news-releases"</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-label="3"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Once the webpage is loaded, we can retrieve data using CSS selectors.</p>
+<p>The following code retrieves the article titles:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a>article_titles <span class="ot">&lt;-</span> nih <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-label="2"></a>  <span class="fu">html_elements</span>(<span class="st">".thumbnail-teaser__heading"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-label="3"></a>  <span class="fu">html_text2</span>()</span>
+<span id="cb4-4"><a href="#cb4-4" aria-label="4"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-label="5"></a><span class="fu">head</span>(article_titles)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-label="6"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-label="7"></a><span class="co"># Check the number of matching titles</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-label="8"></a><span class="fu">length</span>(article_titles)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="inspect-the-publication-dates-and-abstracts" class="level3">
+<h3 class="anchored" data-anchor-id="inspect-the-publication-dates-and-abstracts">Inspect the Publication Dates and Abstracts</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-label="1"></a>title_nodes <span class="ot">&lt;-</span> nih <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-label="2"></a>  <span class="fu">html_elements</span>(<span class="st">".thumbnail-teaser__heading"</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-label="3"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-label="4"></a><span class="co"># Find the nearest parent container with a paragraph</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-label="5"></a>article_containers <span class="ot">&lt;-</span> title_nodes <span class="sc">|&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-label="6"></a>  <span class="fu">html_element</span>(</span>
+<span id="cb5-7"><a href="#cb5-7" aria-label="7"></a>    <span class="at">xpath =</span> <span class="st">"ancestor::*[.//p][1]"</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-label="8"></a>  )</span>
+<span id="cb5-9"><a href="#cb5-9" aria-label="9"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-label="10"></a><span class="co"># Retrieve paragraphs within article containers</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-label="11"></a>article_paragraphs <span class="ot">&lt;-</span> article_containers <span class="sc">|&gt;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-label="12"></a>  <span class="fu">html_element</span>(<span class="st">"p"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-label="13"></a>  <span class="fu">html_text2</span>()</span>
+<span id="cb5-14"><a href="#cb5-14" aria-label="14"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-label="15"></a><span class="fu">head</span>(article_paragraphs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="extract-publication-dates" class="level3">
+<h3 class="anchored" data-anchor-id="extract-publication-dates">Extract Publication Dates</h3>
+<p>The publication date follows a pattern such as “October 24, 2025”.</p>
+<p>We can use a regular expression to identify this pattern.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-label="1"></a>date_pattern <span class="ot">&lt;-</span> <span class="st">"[A-Za-z]+</span><span class="sc">\\</span><span class="st">s+</span><span class="sc">\\</span><span class="st">d{1,2},</span><span class="sc">\\</span><span class="st">s+</span><span class="sc">\\</span><span class="st">d{4}"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-label="1"></a>article_dates <span class="ot">&lt;-</span> <span class="fu">str_extract</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-label="2"></a>  article_paragraphs,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-label="3"></a>  date_pattern</span>
+<span id="cb7-4"><a href="#cb7-4" aria-label="4"></a>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-label="5"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-label="6"></a><span class="fu">head</span>(article_dates)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="remove-dates-from-abstracts" class="level3">
+<h3 class="anchored" data-anchor-id="remove-dates-from-abstracts">Remove Dates From Abstracts</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-label="1"></a>article_abstracts <span class="ot">&lt;-</span> article_paragraphs <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-label="2"></a>  <span class="fu">str_squish</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-label="3"></a>  <span class="fu">str_remove</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" aria-label="4"></a>    <span class="fu">str_c</span>(<span class="st">"^"</span>, date_pattern, <span class="st">"</span><span class="sc">\\</span><span class="st">s*[-–—]?</span><span class="sc">\\</span><span class="st">s*"</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-label="5"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-label="6"></a>  <span class="fu">str_trim</span>()</span>
+<span id="cb8-7"><a href="#cb8-7" aria-label="7"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-label="8"></a><span class="fu">head</span>(article_abstracts)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+</section>
+<section id="plan-scraping" class="level2">
+<h2 class="anchored" data-anchor-id="plan-scraping">✏️ Plan Scraping</h2>
+<p>Our goal is to get article titles, publication dates, and abstract text for news releases across several pages of results.</p>
+<p>Before doing any coding, plan your approach.</p>
+<section id="functions" class="level3">
+<h3 class="anchored" data-anchor-id="functions">Functions</h3>
+<ol type="1">
+<li><code>parse_nih_news()</code> extracts article titles, publication dates, and abstracts from an HTML document.</li>
+<li><code>scrape_nih_page()</code> takes a page number, constructs the URL, reads the webpage, and applies <code>parse_nih_news()</code>.</li>
+</ol>
+</section>
+<section id="arguments" class="level3">
+<h3 class="anchored" data-anchor-id="arguments">Arguments</h3>
+<ul>
+<li><code>html_page</code>: The HTML document to extract data from.</li>
+<li><code>page_num</code>: The page number of the NIH news release results.</li>
+</ul>
+</section>
+<section id="approach" class="level3">
+<h3 class="anchored" data-anchor-id="approach">Approach</h3>
+<ol type="1">
+<li>Construct the URL for a page.</li>
+<li>Read the HTML using <code>read_html()</code>.</li>
+<li>Identify the titles and corresponding article containers.</li>
+<li>Extract the publication dates.</li>
+<li>Remove the dates from the abstract text.</li>
+<li>Combine the information into a tibble.</li>
+<li>Repeat the process across the first five pages using <code>map()</code>.</li>
+<li>Combine the results into one data frame.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Stop to Reflect">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Stop to Reflect
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Breaking the problem into smaller steps makes it easier to understand and troubleshoot.</p>
+<p>One important challenge is making sure that the titles, dates, and abstracts correspond to the same articles. Extracting information from individual article containers helps keep the data organized correctly.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="scrape-pages" class="level2">
+<h2 class="anchored" data-anchor-id="scrape-pages">✏️ Scrape Pages</h2>
+<p>Carry out the plan to get the article title, publication date, and abstract text for the first five pages of news releases in a single data frame.</p>
+<p>We will use a function and iteration with <code>purrr</code>.</p>
+<section id="step-1-create-an-html-parsing-function" class="level3">
+<h3 class="anchored" data-anchor-id="step-1-create-an-html-parsing-function">Step 1: Create an HTML Parsing Function</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-label="1"></a>parse_nih_news <span class="ot">&lt;-</span> <span class="cf">function</span>(html_page) {</span>
+<span id="cb9-2"><a href="#cb9-2" aria-label="2"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-label="3"></a>  <span class="co"># Find article titles</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-label="4"></a>  title_nodes <span class="ot">&lt;-</span> html_page <span class="sc">|&gt;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-label="5"></a>    <span class="fu">html_elements</span>(<span class="st">".thumbnail-teaser__heading"</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-label="6"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-label="7"></a>  titles <span class="ot">&lt;-</span> title_nodes <span class="sc">|&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-label="8"></a>    <span class="fu">html_text2</span>()</span>
+<span id="cb9-9"><a href="#cb9-9" aria-label="9"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-label="10"></a>  <span class="co"># Find each article's corresponding container</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-label="11"></a>  containers <span class="ot">&lt;-</span> title_nodes <span class="sc">|&gt;</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-label="12"></a>    <span class="fu">html_element</span>(</span>
+<span id="cb9-13"><a href="#cb9-13" aria-label="13"></a>      <span class="at">xpath =</span> <span class="st">"ancestor::*[.//p][1]"</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-label="14"></a>    )</span>
+<span id="cb9-15"><a href="#cb9-15" aria-label="15"></a></span>
+<span id="cb9-16"><a href="#cb9-16" aria-label="16"></a>  <span class="co"># Extract article paragraphs</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-label="17"></a>  paragraphs <span class="ot">&lt;-</span> containers <span class="sc">|&gt;</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-label="18"></a>    <span class="fu">html_element</span>(<span class="st">"p"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-label="19"></a>    <span class="fu">html_text2</span>() <span class="sc">|&gt;</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-label="20"></a>    <span class="fu">str_squish</span>()</span>
+<span id="cb9-21"><a href="#cb9-21" aria-label="21"></a></span>
+<span id="cb9-22"><a href="#cb9-22" aria-label="22"></a>  <span class="co"># Extract publication dates from paragraphs</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-label="23"></a>  dates <span class="ot">&lt;-</span> <span class="fu">str_extract</span>(</span>
+<span id="cb9-24"><a href="#cb9-24" aria-label="24"></a>    paragraphs,</span>
+<span id="cb9-25"><a href="#cb9-25" aria-label="25"></a>    date_pattern</span>
+<span id="cb9-26"><a href="#cb9-26" aria-label="26"></a>  )</span>
+<span id="cb9-27"><a href="#cb9-27" aria-label="27"></a></span>
+<span id="cb9-28"><a href="#cb9-28" aria-label="28"></a>  <span class="co"># Try extracting a separate date element when needed</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-label="29"></a>  separate_dates <span class="ot">&lt;-</span> containers <span class="sc">|&gt;</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-label="30"></a>    <span class="fu">html_element</span>(</span>
+<span id="cb9-31"><a href="#cb9-31" aria-label="31"></a>      <span class="st">"time, .thumbnail-teaser__date, .date-display-single"</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-label="32"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-label="33"></a>    <span class="fu">html_text2</span>()</span>
+<span id="cb9-34"><a href="#cb9-34" aria-label="34"></a></span>
+<span id="cb9-35"><a href="#cb9-35" aria-label="35"></a>  dates <span class="ot">&lt;-</span> <span class="fu">coalesce</span>(</span>
+<span id="cb9-36"><a href="#cb9-36" aria-label="36"></a>    dates,</span>
+<span id="cb9-37"><a href="#cb9-37" aria-label="37"></a>    <span class="fu">str_extract</span>(separate_dates, date_pattern)</span>
+<span id="cb9-38"><a href="#cb9-38" aria-label="38"></a>  )</span>
+<span id="cb9-39"><a href="#cb9-39" aria-label="39"></a></span>
+<span id="cb9-40"><a href="#cb9-40" aria-label="40"></a>  <span class="co"># Remove publication dates from the abstract</span></span>
+<span id="cb9-41"><a href="#cb9-41" aria-label="41"></a>  abstracts <span class="ot">&lt;-</span> paragraphs <span class="sc">|&gt;</span></span>
+<span id="cb9-42"><a href="#cb9-42" aria-label="42"></a>    <span class="fu">str_remove</span>(</span>
+<span id="cb9-43"><a href="#cb9-43" aria-label="43"></a>      <span class="fu">str_c</span>(<span class="st">"^"</span>, date_pattern, <span class="st">"</span><span class="sc">\\</span><span class="st">s*[-–—]?</span><span class="sc">\\</span><span class="st">s*"</span>)</span>
+<span id="cb9-44"><a href="#cb9-44" aria-label="44"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb9-45"><a href="#cb9-45" aria-label="45"></a>    <span class="fu">str_trim</span>()</span>
+<span id="cb9-46"><a href="#cb9-46" aria-label="46"></a></span>
+<span id="cb9-47"><a href="#cb9-47" aria-label="47"></a>  <span class="co"># Check whether extraction succeeded</span></span>
+<span id="cb9-48"><a href="#cb9-48" aria-label="48"></a>  <span class="cf">if</span> (<span class="fu">length</span>(titles) <span class="sc">==</span> <span class="dv">0</span>) {</span>
+<span id="cb9-49"><a href="#cb9-49" aria-label="49"></a>    <span class="fu">stop</span>(<span class="st">"No article titles found. Check the CSS selectors."</span>)</span>
+<span id="cb9-50"><a href="#cb9-50" aria-label="50"></a>  }</span>
+<span id="cb9-51"><a href="#cb9-51" aria-label="51"></a></span>
+<span id="cb9-52"><a href="#cb9-52" aria-label="52"></a>  <span class="cf">if</span> (<span class="fu">any</span>(<span class="fu">is.na</span>(dates)) <span class="sc">||</span> <span class="fu">any</span>(<span class="fu">is.na</span>(abstracts))) {</span>
+<span id="cb9-53"><a href="#cb9-53" aria-label="53"></a>    <span class="fu">stop</span>(<span class="st">"Some dates or abstracts are missing. Check the article structure."</span>)</span>
+<span id="cb9-54"><a href="#cb9-54" aria-label="54"></a>  }</span>
+<span id="cb9-55"><a href="#cb9-55" aria-label="55"></a></span>
+<span id="cb9-56"><a href="#cb9-56" aria-label="56"></a>  <span class="co"># Combine extracted information</span></span>
+<span id="cb9-57"><a href="#cb9-57" aria-label="57"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb9-58"><a href="#cb9-58" aria-label="58"></a>    <span class="at">title =</span> titles,</span>
+<span id="cb9-59"><a href="#cb9-59" aria-label="59"></a>    <span class="at">date =</span> dates,</span>
+<span id="cb9-60"><a href="#cb9-60" aria-label="60"></a>    <span class="at">abstract =</span> abstracts</span>
+<span id="cb9-61"><a href="#cb9-61" aria-label="61"></a>  )</span>
+<span id="cb9-62"><a href="#cb9-62" aria-label="62"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="step-2-test-the-parsing-function" class="level3">
+<h3 class="anchored" data-anchor-id="step-2-test-the-parsing-function">Step 2: Test the Parsing Function</h3>
+<p>Before sending multiple requests, we can test our function using a small HTML example.</p>
+<p>This example is fictional and is only used to demonstrate how the extraction works.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-label="1"></a>sample_html <span class="ot">&lt;-</span> <span class="fu">read_html</span>(<span class="st">'</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-label="2"></a><span class="st">&lt;div class="thumbnail-teaser"&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-label="3"></a><span class="st">  &lt;h3 class="thumbnail-teaser__heading"&gt;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-label="4"></a><span class="st">    New Research on Exercise</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-label="5"></a><span class="st">  &lt;/h3&gt;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-label="6"></a><span class="st">  &lt;p&gt;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-label="7"></a><span class="st">    October 24, 2025 — Researchers explore exercise habits.</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-label="8"></a><span class="st">  &lt;/p&gt;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-label="9"></a><span class="st">&lt;/div&gt;</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-label="10"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-label="11"></a><span class="st">&lt;div class="thumbnail-teaser"&gt;</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-label="12"></a><span class="st">  &lt;h3 class="thumbnail-teaser__heading"&gt;</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-label="13"></a><span class="st">    Understanding Sleep Patterns</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-label="14"></a><span class="st">  &lt;/h3&gt;</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-label="15"></a><span class="st">  &lt;p&gt;</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-label="16"></a><span class="st">    October 25, 2025 — A study explores daily sleep patterns.</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-label="17"></a><span class="st">  &lt;/p&gt;</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-label="18"></a><span class="st">&lt;/div&gt;</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-label="19"></a><span class="st">'</span>)</span>
+<span id="cb10-20"><a href="#cb10-20" aria-label="20"></a></span>
+<span id="cb10-21"><a href="#cb10-21" aria-label="21"></a>sample_news <span class="ot">&lt;-</span> <span class="fu">parse_nih_news</span>(sample_html)</span>
+<span id="cb10-22"><a href="#cb10-22" aria-label="22"></a></span>
+<span id="cb10-23"><a href="#cb10-23" aria-label="23"></a>sample_news</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  title                        date             abstract                        
+  &lt;chr&gt;                        &lt;chr&gt;            &lt;chr&gt;                           
+1 New Research on Exercise     October 24, 2025 Researchers explore exercise ha…
+2 Understanding Sleep Patterns October 25, 2025 A study explores daily sleep pa…</code></pre>
+</div>
+</div>
+</section>
+<section id="step-3-create-a-function-to-scrape-one-page" class="level3">
+<h3 class="anchored" data-anchor-id="step-3-create-a-function-to-scrape-one-page">Step 3: Create a Function to Scrape One Page</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-label="1"></a>scrape_nih_page <span class="ot">&lt;-</span> <span class="cf">function</span>(page_num) {</span>
+<span id="cb12-2"><a href="#cb12-2" aria-label="2"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-label="3"></a>  <span class="co"># Construct page URL</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-label="4"></a>  url <span class="ot">&lt;-</span> <span class="fu">str_c</span>(</span>
+<span id="cb12-5"><a href="#cb12-5" aria-label="5"></a>    <span class="st">"https://www.nih.gov/news-events/news-releases?page="</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-label="6"></a>    page_num</span>
+<span id="cb12-7"><a href="#cb12-7" aria-label="7"></a>  )</span>
+<span id="cb12-8"><a href="#cb12-8" aria-label="8"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-label="9"></a>  <span class="co"># Pause between requests</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-label="10"></a>  <span class="fu">Sys.sleep</span>(<span class="dv">2</span>)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-label="11"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-label="12"></a>  <span class="co"># Read the webpage</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-label="13"></a>  html_page <span class="ot">&lt;-</span> <span class="fu">read_html</span>(url)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-label="14"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-label="15"></a>  <span class="co"># Extract and organize article information</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-label="16"></a>  news_data <span class="ot">&lt;-</span> <span class="fu">parse_nih_news</span>(html_page)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-label="17"></a></span>
+<span id="cb12-18"><a href="#cb12-18" aria-label="18"></a>  news_data <span class="sc">|&gt;</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-label="19"></a>    <span class="fu">mutate</span>(<span class="at">page =</span> page_num <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb12-20"><a href="#cb12-20" aria-label="20"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="step-4-scrape-the-first-five-pages" class="level3">
+<h3 class="anchored" data-anchor-id="step-4-scrape-the-first-five-pages">Step 4: Scrape the First Five Pages</h3>
+<p>The first page is represented by <code>page=0</code>.</p>
+<p>Therefore, we iterate over page numbers 0 through 4.</p>
+<p>Before running this code, verify the current website rules and confirm the selectors using the first page.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-label="1"></a><span class="co"># Test the function on the first page</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-label="2"></a>first_page <span class="ot">&lt;-</span> <span class="fu">scrape_nih_page</span>(<span class="dv">0</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-label="3"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-label="4"></a>first_page</span>
+<span id="cb13-5"><a href="#cb13-5" aria-label="5"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-label="6"></a><span class="co"># Check number of articles retrieved</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-label="7"></a><span class="fu">nrow</span>(first_page)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-label="1"></a><span class="co"># Reuse the first page and scrape the remaining four</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-label="2"></a>nih_news <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb14-3"><a href="#cb14-3" aria-label="3"></a>  first_page,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-label="4"></a>  <span class="fu">map</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, scrape_nih_page) <span class="sc">|&gt;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-label="5"></a>    <span class="fu">list_rbind</span>()</span>
+<span id="cb14-6"><a href="#cb14-6" aria-label="6"></a>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-label="7"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-label="8"></a><span class="fu">head</span>(nih_news)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="step-5-check-the-scraped-data" class="level3">
+<h3 class="anchored" data-anchor-id="step-5-check-the-scraped-data">Step 5: Check the Scraped Data</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-label="1"></a><span class="co"># Check the size of the dataset</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-label="2"></a><span class="fu">dim</span>(nih_news)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-label="3"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-label="4"></a><span class="co"># Count articles from each page</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-label="5"></a>nih_news <span class="sc">|&gt;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-label="6"></a>  <span class="fu">count</span>(page)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-label="7"></a></span>
+<span id="cb15-8"><a href="#cb15-8" aria-label="8"></a><span class="co"># Check missing values</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-label="9"></a>nih_news <span class="sc">|&gt;</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-label="10"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb15-11"><a href="#cb15-11" aria-label="11"></a>    <span class="at">missing_titles =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(title)),</span>
+<span id="cb15-12"><a href="#cb15-12" aria-label="12"></a>    <span class="at">missing_dates =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(date)),</span>
+<span id="cb15-13"><a href="#cb15-13" aria-label="13"></a>    <span class="at">missing_abstracts =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(abstract))</span>
+<span id="cb15-14"><a href="#cb15-14" aria-label="14"></a>  )</span>
+<span id="cb15-15"><a href="#cb15-15" aria-label="15"></a></span>
+<span id="cb15-16"><a href="#cb15-16" aria-label="16"></a><span class="co"># Check for duplicate titles</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-label="17"></a>nih_news <span class="sc">|&gt;</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-label="18"></a>  <span class="fu">count</span>(title) <span class="sc">|&gt;</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-label="19"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="step-6-convert-dates-and-save-the-data" class="level3">
+<h3 class="anchored" data-anchor-id="step-6-convert-dates-and-save-the-data">Step 6: Convert Dates and Save the Data</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-label="1"></a>nih_news <span class="ot">&lt;-</span> nih_news <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-label="2"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb16-3"><a href="#cb16-3" aria-label="3"></a>    <span class="at">date =</span> lubridate<span class="sc">::</span><span class="fu">mdy</span>(date)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-label="4"></a>  )</span>
+<span id="cb16-5"><a href="#cb16-5" aria-label="5"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-label="6"></a><span class="co"># Check the converted date column</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-label="7"></a><span class="fu">summary</span>(nih_news<span class="sc">$</span>date)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-label="8"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-label="9"></a><span class="co"># Save the dataset for future use</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-label="10"></a><span class="fu">write_csv</span>(</span>
+<span id="cb16-11"><a href="#cb16-11" aria-label="11"></a>  nih_news,</span>
+<span id="cb16-12"><a href="#cb16-12" aria-label="12"></a>  <span class="st">"nih_news_releases.csv"</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-label="13"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Saving the data locally allows us to use the results without sending another request to the website every time we render the portfolio.</p>
+</section>
+<section id="display-the-saved-results" class="level3">
+<h3 class="anchored" data-anchor-id="display-the-saved-results">Display the Saved Results</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-label="1"></a><span class="cf">if</span> (<span class="fu">file.exists</span>(<span class="st">"nih_news_releases.csv"</span>)) {</span>
+<span id="cb17-2"><a href="#cb17-2" aria-label="2"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-label="3"></a>  saved_news <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb17-4"><a href="#cb17-4" aria-label="4"></a>    <span class="st">"nih_news_releases.csv"</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-label="5"></a>    <span class="at">show_col_types =</span> <span class="cn">FALSE</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-label="6"></a>  )</span>
+<span id="cb17-7"><a href="#cb17-7" aria-label="7"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-label="8"></a>  <span class="fu">print</span>(<span class="fu">head</span>(saved_news))</span>
+<span id="cb17-9"><a href="#cb17-9" aria-label="9"></a></span>
+<span id="cb17-10"><a href="#cb17-10" aria-label="10"></a>} <span class="cf">else</span> {</span>
+<span id="cb17-11"><a href="#cb17-11" aria-label="11"></a></span>
+<span id="cb17-12"><a href="#cb17-12" aria-label="12"></a>  <span class="fu">cat</span>(<span class="st">"Live scraped results have not been saved yet."</span>)</span>
+<span id="cb17-13"><a href="#cb17-13" aria-label="13"></a></span>
+<span id="cb17-14"><a href="#cb17-14" aria-label="14"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Live scraped results have not been saved yet.</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="alternative-approach-using-a-for-loop" class="level2">
+<h2 class="anchored" data-anchor-id="alternative-approach-using-a-for-loop">Alternative Approach: Using a <code>for</code> Loop</h2>
+<p>Instead of using <code>map()</code>, we can use a <code>for</code> loop to achieve the same result.</p>
+<p>This is an alternative approach, so we do not need to run both approaches against the website.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-label="1"></a>page_results <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, <span class="at">length =</span> <span class="dv">5</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-label="2"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-label="3"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>) {</span>
+<span id="cb19-4"><a href="#cb19-4" aria-label="4"></a>  page_results[[i]] <span class="ot">&lt;-</span> <span class="fu">scrape_nih_page</span>(i <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-label="5"></a>}</span>
+<span id="cb19-6"><a href="#cb19-6" aria-label="6"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-label="7"></a>nih_news_loop <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(page_results)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-label="8"></a></span>
+<span id="cb19-9"><a href="#cb19-9" aria-label="9"></a><span class="fu">head</span>(nih_news_loop)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Comparing map() and for Loops">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Comparing map() and for Loops
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Both approaches repeat the same operation across multiple pages.</p>
+<p>The <code>map()</code> approach is more concise because it does not require us to manually create a storage container or specify where each result should be saved.</p>
+</div>
+</div>
+</section>
+<section id="nih-stem-teaching-resources" class="level2">
+<h2 class="anchored" data-anchor-id="nih-stem-teaching-resources">NIH STEM Teaching Resources</h2>
+<p>Let’s look at a more complex example with the <a href="https://science.education.nih.gov/">NIH STEM Teaching Resources webpage</a>.</p>
+<p>Using Selector Gadget to select resource titles can be tricky if we can only get one resource title at a time.</p>
+<p>In Chrome, we can:</p>
+<ol type="1">
+<li>Right-click part of the webpage.</li>
+<li>Click “Inspect”.</li>
+<li>Examine the HTML in the Developer Tools.</li>
+<li>Identify the relevant HTML tag and CSS class.</li>
+</ol>
+<p>The underlying HTML used to create a webpage is also called the page source code.</p>
+<p>In the original lesson, the resource titles are identified as <code>h4</code> headings with the class <code>resource-title</code>.</p>
+<p>We can infer that <code>.resource-title</code> would be the CSS selector for these resource titles if the website structure has not changed.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-label="1"></a><span class="co"># Review the website's current scraping policies first</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-label="2"></a>stem_page <span class="ot">&lt;-</span> <span class="fu">read_html</span>(</span>
+<span id="cb20-3"><a href="#cb20-3" aria-label="3"></a>  <span class="st">"https://science.education.nih.gov/"</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-label="4"></a>)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-label="5"></a></span>
+<span id="cb20-6"><a href="#cb20-6" aria-label="6"></a>resource_titles <span class="ot">&lt;-</span> stem_page <span class="sc">|&gt;</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-label="7"></a>  <span class="fu">html_elements</span>(<span class="st">".resource-title"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-label="8"></a>  <span class="fu">html_text2</span>()</span>
+<span id="cb20-9"><a href="#cb20-9" aria-label="9"></a></span>
+<span id="cb20-10"><a href="#cb20-10" aria-label="10"></a><span class="fu">head</span>(resource_titles)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="key-takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="key-takeaways">💡 Key Takeaways</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Concept</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CSS selectors</td>
+<td>Identify specific webpage elements</td>
+</tr>
+<tr class="even">
+<td><code>read_html()</code></td>
+<td>Read the HTML structure of a webpage</td>
+</tr>
+<tr class="odd">
+<td><code>html_elements()</code></td>
+<td>Retrieve matching HTML elements</td>
+</tr>
+<tr class="even">
+<td><code>html_element()</code></td>
+<td>Retrieve the first matching element within each input node</td>
+</tr>
+<tr class="odd">
+<td><code>html_text2()</code></td>
+<td>Extract readable text from HTML elements</td>
+</tr>
+<tr class="even">
+<td><code>html_attr()</code></td>
+<td>Extract HTML attributes</td>
+</tr>
+<tr class="odd">
+<td><code>str_remove()</code></td>
+<td>Remove unwanted patterns from text</td>
+</tr>
+<tr class="even">
+<td><code>map()</code></td>
+<td>Repeat scraping across multiple pages</td>
+</tr>
+<tr class="odd">
+<td><code>list_rbind()</code></td>
+<td>Combine multiple data frames</td>
+</tr>
+</tbody>
+</table>
+<p>Web scraping allows us to collect information from webpages when an API is not available. Combining scraping with functions, iteration, and data cleaning makes the process more efficient and reproducible.</p>
+</section>
+<section id="done" class="level2">
+<h2 class="anchored" data-anchor-id="done">Done!</h2>
+<ul>
+<li>Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website.</li>
+</ul>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation column-body">
+  <div class="nav-page nav-page-previous">
+      <a href="../ica/14-apis-2.html" class="pagination-link" aria-label="14 APIs II">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">14 APIs II</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../ica/16-databases.html" class="pagination-link" aria-label="16 Databases and SQL">
+        <span class="nav-page-text"><span class="chapter-title">16 Databases and SQL</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb21-1"><a href="#cb21-1" aria-label="1"></a><span class="co">---</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-label="2"></a><span class="an">title:</span><span class="co"> "15 Web Scraping"</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-label="3"></a><span class="co">---</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-label="4"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-label="5"></a><span class="fu">## 🧩 Learning Goals</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-label="6"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-label="7"></a>By the end of this lesson, you should be able to:</span>
+<span id="cb21-8"><a href="#cb21-8" aria-label="8"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-label="9"></a><span class="ss">- </span>Use CSS Selectors and the Selector Gadget tool to locate data of interest within a webpage.</span>
+<span id="cb21-10"><a href="#cb21-10" aria-label="10"></a><span class="ss">- </span>Use the <span class="in">`html_elements()`</span>, <span class="in">`html_text()`</span>, and <span class="in">`html_attr()`</span> functions within the <span class="in">`rvest`</span> package to scrape data from webpages using CSS selectors.</span>
+<span id="cb21-11"><a href="#cb21-11" aria-label="11"></a></span>
+<span id="cb21-12"><a href="#cb21-12" aria-label="12"></a><span class="in">```{r setup_15}</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-label="13"></a><span class="co">#| message: false</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-label="14"></a></span>
+<span id="cb21-15"><a href="#cb21-15" aria-label="15"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb21-16"><a href="#cb21-16" aria-label="16"></a><span class="fu">library</span>(rvest)</span>
+<span id="cb21-17"><a href="#cb21-17" aria-label="17"></a><span class="in">```</span></span>
+<span id="cb21-18"><a href="#cb21-18" aria-label="18"></a></span>
+<span id="cb21-19"><a href="#cb21-19" aria-label="19"></a><span class="fu">## When to Use</span></span>
+<span id="cb21-20"><a href="#cb21-20" aria-label="20"></a></span>
+<span id="cb21-21"><a href="#cb21-21" aria-label="21"></a>We have talked about how to acquire data from APIs. Whenever an API is available for your project, you should default to getting data from the API.</span>
+<span id="cb21-22"><a href="#cb21-22" aria-label="22"></a></span>
+<span id="cb21-23"><a href="#cb21-23" aria-label="23"></a>Sometimes an API will not be available, and **web scraping** is another means of getting data.</span>
+<span id="cb21-24"><a href="#cb21-24" aria-label="24"></a></span>
+<span id="cb21-25"><a href="#cb21-25" aria-label="25"></a>Web scraping describes the use of code to extract information displayed on a webpage. In R, the <span class="in">`rvest`</span> package offers tools for scraping.</span>
+<span id="cb21-26"><a href="#cb21-26" aria-label="26"></a></span>
+<span id="cb21-27"><a href="#cb21-27" aria-label="27"></a><span class="fu">## Ethics</span></span>
+<span id="cb21-28"><a href="#cb21-28" aria-label="28"></a></span>
+<span id="cb21-29"><a href="#cb21-29" aria-label="29"></a><span class="in">`robots.txt`</span> is a file that some websites include to clarify which parts of the website automated programs should or should not access.</span>
+<span id="cb21-30"><a href="#cb21-30" aria-label="30"></a></span>
+<span id="cb21-31"><a href="#cb21-31" aria-label="31"></a>Before scraping, it is important to review this file and the website's terms of use.</span>
+<span id="cb21-32"><a href="#cb21-32" aria-label="32"></a></span>
+<span id="cb21-33"><a href="#cb21-33" aria-label="33"></a>We will look through the information in the ZenRows tutorial <span class="co">[</span><span class="ot">How to Read robots.txt for Web Scraping</span><span class="co">](https://www.zenrows.com/blog/robots-txt-web-scraping)</span> and apply this to the <span class="co">[</span><span class="ot">NIH robots.txt file</span><span class="co">](https://www.nih.gov/robots.txt)</span>.</span>
+<span id="cb21-34"><a href="#cb21-34" aria-label="34"></a></span>
+<span id="cb21-35"><a href="#cb21-35" aria-label="35"></a>Important instructions to look for include:</span>
+<span id="cb21-36"><a href="#cb21-36" aria-label="36"></a></span>
+<span id="cb21-37"><a href="#cb21-37" aria-label="37"></a><span class="pp">|</span> Instruction <span class="pp">|</span> Meaning <span class="pp">|</span></span>
+<span id="cb21-38"><a href="#cb21-38" aria-label="38"></a><span class="pp">|---|---|</span></span>
+<span id="cb21-39"><a href="#cb21-39" aria-label="39"></a><span class="pp">|</span> <span class="in">`User-agent`</span> <span class="pp">|</span> Which automated programs the rules apply to <span class="pp">|</span></span>
+<span id="cb21-40"><a href="#cb21-40" aria-label="40"></a><span class="pp">|</span> <span class="in">`Disallow`</span> <span class="pp">|</span> Which paths should not be accessed <span class="pp">|</span></span>
+<span id="cb21-41"><a href="#cb21-41" aria-label="41"></a><span class="pp">|</span> <span class="in">`Allow`</span> <span class="pp">|</span> Which paths may be accessed under the rules <span class="pp">|</span></span>
+<span id="cb21-42"><a href="#cb21-42" aria-label="42"></a><span class="pp">|</span> <span class="in">`Crawl-delay`</span> <span class="pp">|</span> How long to wait between requests, if specified <span class="pp">|</span></span>
+<span id="cb21-43"><a href="#cb21-43" aria-label="43"></a></span>
+<span id="cb21-44"><a href="#cb21-44" aria-label="44"></a>The absence of a crawl delay does not mean that sending unlimited requests is appropriate.</span>
+<span id="cb21-45"><a href="#cb21-45" aria-label="45"></a></span>
+<span id="cb21-46"><a href="#cb21-46" aria-label="46"></a><span class="fu">### Further Considerations</span></span>
+<span id="cb21-47"><a href="#cb21-47" aria-label="47"></a></span>
+<span id="cb21-48"><a href="#cb21-48" aria-label="48"></a>When scraping websites, we should:</span>
+<span id="cb21-49"><a href="#cb21-49" aria-label="49"></a></span>
+<span id="cb21-50"><a href="#cb21-50" aria-label="50"></a><span class="ss">- </span>Respect the website's terms of use.</span>
+<span id="cb21-51"><a href="#cb21-51" aria-label="51"></a><span class="ss">- </span>Avoid collecting private or sensitive information.</span>
+<span id="cb21-52"><a href="#cb21-52" aria-label="52"></a><span class="ss">- </span>Limit the number of requests.</span>
+<span id="cb21-53"><a href="#cb21-53" aria-label="53"></a><span class="ss">- </span>Give credit to the original data source.</span>
+<span id="cb21-54"><a href="#cb21-54" aria-label="54"></a><span class="ss">- </span>Save collected data to avoid unnecessarily repeating requests.</span>
+<span id="cb21-55"><a href="#cb21-55" aria-label="55"></a></span>
+<span id="cb21-56"><a href="#cb21-56" aria-label="56"></a><span class="fu">## HTML Structure</span></span>
+<span id="cb21-57"><a href="#cb21-57" aria-label="57"></a></span>
+<span id="cb21-58"><a href="#cb21-58" aria-label="58"></a>HTML (Hypertext Markup Language) is the formatting language used to create webpages.</span>
+<span id="cb21-59"><a href="#cb21-59" aria-label="59"></a></span>
+<span id="cb21-60"><a href="#cb21-60" aria-label="60"></a>Let's look at the core parts of HTML from the <span class="co">[</span><span class="ot">rvest vignette</span><span class="co">](https://cran.r-project.org/web/packages/rvest/vignettes/rvest.html)</span>.</span>
+<span id="cb21-61"><a href="#cb21-61" aria-label="61"></a></span>
+<span id="cb21-62"><a href="#cb21-62" aria-label="62"></a>Key HTML concepts:</span>
+<span id="cb21-63"><a href="#cb21-63" aria-label="63"></a></span>
+<span id="cb21-64"><a href="#cb21-64" aria-label="64"></a><span class="ss">- </span>**Elements** consist of a start tag and an end tag.</span>
+<span id="cb21-65"><a href="#cb21-65" aria-label="65"></a><span class="ss">- </span>Optional **attributes**, such as <span class="in">`id='first'`</span>, within the start tag.</span>
+<span id="cb21-66"><a href="#cb21-66" aria-label="66"></a><span class="ss">- </span>**Contents** of an element.</span>
+<span id="cb21-67"><a href="#cb21-67" aria-label="67"></a></span>
+<span id="cb21-68"><a href="#cb21-68" aria-label="68"></a>Key CSS concepts:</span>
+<span id="cb21-69"><a href="#cb21-69" aria-label="69"></a></span>
+<span id="cb21-70"><a href="#cb21-70" aria-label="70"></a><span class="ss">- </span>To identify parts of the HTML code, we can use the tag type and class or ID attributes.</span>
+<span id="cb21-71"><a href="#cb21-71" aria-label="71"></a><span class="ss">- </span>Each element can have a class attribute and/or an ID attribute.</span>
+<span id="cb21-72"><a href="#cb21-72" aria-label="72"></a><span class="ss">- </span>We can also identify parts of the code based on whether they are children or descendants of other elements.</span>
+<span id="cb21-73"><a href="#cb21-73" aria-label="73"></a></span>
+<span id="cb21-74"><a href="#cb21-74" aria-label="74"></a><span class="fu">## Find CSS Selectors</span></span>
+<span id="cb21-75"><a href="#cb21-75" aria-label="75"></a></span>
+<span id="cb21-76"><a href="#cb21-76" aria-label="76"></a>In order to gather information from a webpage, we must learn the language used to identify patterns of specific information.</span>
+<span id="cb21-77"><a href="#cb21-77" aria-label="77"></a></span>
+<span id="cb21-78"><a href="#cb21-78" aria-label="78"></a>For example, on the <span class="co">[</span><span class="ot">NIH News Releases page</span><span class="co">](https://www.nih.gov/news-events/news-releases)</span>, we can see that data is displayed using a consistent structure.</span>
+<span id="cb21-79"><a href="#cb21-79" aria-label="79"></a></span>
+<span id="cb21-80"><a href="#cb21-80" aria-label="80"></a>We identify data on a webpage using a pattern matching language called <span class="co">[</span><span class="ot">CSS Selectors</span><span class="co">](https://css-tricks.com/how-css-selectors-work/)</span>.</span>
+<span id="cb21-81"><a href="#cb21-81" aria-label="81"></a></span>
+<span id="cb21-82"><a href="#cb21-82" aria-label="82"></a><span class="pp">|</span> CSS Selector <span class="pp">|</span> Selects <span class="pp">|</span></span>
+<span id="cb21-83"><a href="#cb21-83" aria-label="83"></a><span class="pp">|---|---|</span></span>
+<span id="cb21-84"><a href="#cb21-84" aria-label="84"></a><span class="pp">|</span> <span class="in">`"a"`</span> <span class="pp">|</span> Hyperlinks <span class="pp">|</span></span>
+<span id="cb21-85"><a href="#cb21-85" aria-label="85"></a><span class="pp">|</span> <span class="in">`"p"`</span> <span class="pp">|</span> Paragraph elements <span class="pp">|</span></span>
+<span id="cb21-86"><a href="#cb21-86" aria-label="86"></a><span class="pp">|</span> <span class="in">`"h1"`</span> <span class="pp">|</span> Main headings <span class="pp">|</span></span>
+<span id="cb21-87"><a href="#cb21-87" aria-label="87"></a><span class="pp">|</span> <span class="in">`".description"`</span> <span class="pp">|</span> Elements with the class <span class="in">`description`</span> <span class="pp">|</span></span>
+<span id="cb21-88"><a href="#cb21-88" aria-label="88"></a><span class="pp">|</span> <span class="in">`"#mainTitle"`</span> <span class="pp">|</span> The element with the ID <span class="in">`mainTitle`</span> <span class="pp">|</span></span>
+<span id="cb21-89"><a href="#cb21-89" aria-label="89"></a></span>
+<span id="cb21-90"><a href="#cb21-90" aria-label="90"></a>For example:</span>
+<span id="cb21-91"><a href="#cb21-91" aria-label="91"></a></span>
+<span id="cb21-92"><a href="#cb21-92" aria-label="92"></a><span class="in">```html</span></span>
+<span id="cb21-93"><a href="#cb21-93" aria-label="93"></a><span class="op">&lt;</span>p class<span class="op">=</span><span class="st">"title"</span><span class="op">&gt;</span>Title of resource <span class="dv">1</span><span class="op">&lt;/</span>p<span class="op">&gt;</span></span>
+<span id="cb21-94"><a href="#cb21-94" aria-label="94"></a><span class="op">&lt;</span>p class<span class="op">=</span><span class="st">"description"</span><span class="op">&gt;</span>Description of resource <span class="dv">1</span><span class="op">&lt;/</span>p<span class="op">&gt;</span></span>
+<span id="cb21-95"><a href="#cb21-95" aria-label="95"></a></span>
+<span id="cb21-96"><a href="#cb21-96" aria-label="96"></a><span class="op">&lt;</span>p class<span class="op">=</span><span class="st">"title"</span><span class="op">&gt;</span>Title of resource <span class="dv">2</span><span class="op">&lt;/</span>p<span class="op">&gt;</span></span>
+<span id="cb21-97"><a href="#cb21-97" aria-label="97"></a><span class="op">&lt;</span>p class<span class="op">=</span><span class="st">"description"</span><span class="op">&gt;</span>Description of resource <span class="dv">2</span><span class="op">&lt;/</span>p<span class="op">&gt;</span></span>
+<span id="cb21-98"><a href="#cb21-98" aria-label="98"></a><span class="in">```</span></span>
+<span id="cb21-99"><a href="#cb21-99" aria-label="99"></a></span>
+<span id="cb21-100"><a href="#cb21-100" aria-label="100"></a>::: {.callout-warning title="Websites Change Often"}</span>
+<span id="cb21-101"><a href="#cb21-101" aria-label="101"></a></span>
+<span id="cb21-102"><a href="#cb21-102" aria-label="102"></a>If you are going to scrape a lot of data, it is worthwhile to save and date a copy of the website.</span>
+<span id="cb21-103"><a href="#cb21-103" aria-label="103"></a></span>
+<span id="cb21-104"><a href="#cb21-104" aria-label="104"></a>Otherwise, you may return later and discover that your code no longer works because the HTML structure or CSS selectors have changed.</span>
+<span id="cb21-105"><a href="#cb21-105" aria-label="105"></a></span>
+<span id="cb21-106"><a href="#cb21-106" aria-label="106"></a>:::</span>
+<span id="cb21-107"><a href="#cb21-107" aria-label="107"></a></span>
+<span id="cb21-108"><a href="#cb21-108" aria-label="108"></a><span class="fu">### Selector Gadget</span></span>
+<span id="cb21-109"><a href="#cb21-109" aria-label="109"></a></span>
+<span id="cb21-110"><a href="#cb21-110" aria-label="110"></a>Although we can learn how to use CSS selectors by hand, we will use a shortcut by installing the <span class="co">[</span><span class="ot">Selector Gadget</span><span class="co">](https://selectorgadget.com/)</span> tool.</span>
+<span id="cb21-111"><a href="#cb21-111" aria-label="111"></a></span>
+<span id="cb21-112"><a href="#cb21-112" aria-label="112"></a><span class="ss">- </span>A version is available through the <span class="co">[</span><span class="ot">Chrome Web Store</span><span class="co">](https://chromewebstore.google.com/detail/selectorgadget/mhjhnkcfbdhnjickkkdbjoemdmbfginb)</span>.</span>
+<span id="cb21-113"><a href="#cb21-113" aria-label="113"></a><span class="ss">- </span>There is also a version that can be saved as a bookmark in the browser.</span>
+<span id="cb21-114"><a href="#cb21-114" aria-label="114"></a><span class="ss">- </span>More information is available in the <span class="co">[</span><span class="ot">rvest Selector Gadget guide</span><span class="co">](https://rvest.tidyverse.org/articles/selectorgadget.html)</span>.</span>
+<span id="cb21-115"><a href="#cb21-115" aria-label="115"></a></span>
+<span id="cb21-116"><a href="#cb21-116" aria-label="116"></a>Let's watch the Selector Gadget tutorial video before proceeding.</span>
+<span id="cb21-117"><a href="#cb21-117" aria-label="117"></a></span>
+<span id="cb21-118"><a href="#cb21-118" aria-label="118"></a><span class="fu">## NIH News Releases</span></span>
+<span id="cb21-119"><a href="#cb21-119" aria-label="119"></a></span>
+<span id="cb21-120"><a href="#cb21-120" aria-label="120"></a>Head over to the <span class="co">[</span><span class="ot">NIH News Releases page</span><span class="co">](https://www.nih.gov/news-events/news-releases)</span>.</span>
+<span id="cb21-121"><a href="#cb21-121" aria-label="121"></a></span>
+<span id="cb21-122"><a href="#cb21-122" aria-label="122"></a>Click the Selector Gadget extension icon or bookmark button.</span>
+<span id="cb21-123"><a href="#cb21-123" aria-label="123"></a></span>
+<span id="cb21-124"><a href="#cb21-124" aria-label="124"></a>As you mouse over the webpage, different parts will be highlighted.</span>
+<span id="cb21-125"><a href="#cb21-125" aria-label="125"></a></span>
+<span id="cb21-126"><a href="#cb21-126" aria-label="126"></a>Click on the title of the first news release.</span>
+<span id="cb21-127"><a href="#cb21-127" aria-label="127"></a></span>
+<span id="cb21-128"><a href="#cb21-128" aria-label="128"></a>Scroll through the page to verify that only the information you intend is selected.</span>
+<span id="cb21-129"><a href="#cb21-129" aria-label="129"></a></span>
+<span id="cb21-130"><a href="#cb21-130" aria-label="130"></a>The CSS selector provided in the original lesson for article titles is:</span>
+<span id="cb21-131"><a href="#cb21-131" aria-label="131"></a></span>
+<span id="cb21-132"><a href="#cb21-132" aria-label="132"></a><span class="in">`.thumbnail-teaser__heading`</span></span>
+<span id="cb21-133"><a href="#cb21-133" aria-label="133"></a></span>
+<span id="cb21-134"><a href="#cb21-134" aria-label="134"></a>The original exercise expects 10 matches per page. However, the number of results and the selectors may change over time.</span>
+<span id="cb21-135"><a href="#cb21-135" aria-label="135"></a></span>
+<span id="cb21-136"><a href="#cb21-136" aria-label="136"></a><span class="fu">## ✏️ Find Selectors</span></span>
+<span id="cb21-137"><a href="#cb21-137" aria-label="137"></a></span>
+<span id="cb21-138"><a href="#cb21-138" aria-label="138"></a>We want to retrieve the following information:</span>
+<span id="cb21-139"><a href="#cb21-139" aria-label="139"></a></span>
+<span id="cb21-140"><a href="#cb21-140" aria-label="140"></a><span class="ss">- </span>Article title.</span>
+<span id="cb21-141"><a href="#cb21-141" aria-label="141"></a><span class="ss">- </span>Publication date.</span>
+<span id="cb21-142"><a href="#cb21-142" aria-label="142"></a><span class="ss">- </span>Article abstract.</span>
+<span id="cb21-143"><a href="#cb21-143" aria-label="143"></a></span>
+<span id="cb21-144"><a href="#cb21-144" aria-label="144"></a><span class="pp">|</span> Information <span class="pp">|</span> Selector or extraction approach <span class="pp">|</span></span>
+<span id="cb21-145"><a href="#cb21-145" aria-label="145"></a><span class="pp">|---|---|</span></span>
+<span id="cb21-146"><a href="#cb21-146" aria-label="146"></a><span class="pp">|</span> Article title <span class="pp">|</span> <span class="in">`.thumbnail-teaser__heading`</span> <span class="pp">|</span></span>
+<span id="cb21-147"><a href="#cb21-147" aria-label="147"></a><span class="pp">|</span> Publication date <span class="pp">|</span> Date element or date extracted from the paragraph <span class="pp">|</span></span>
+<span id="cb21-148"><a href="#cb21-148" aria-label="148"></a><span class="pp">|</span> Article abstract <span class="pp">|</span> <span class="in">`p`</span> within the corresponding article container <span class="pp">|</span></span>
+<span id="cb21-149"><a href="#cb21-149" aria-label="149"></a></span>
+<span id="cb21-150"><a href="#cb21-150" aria-label="150"></a>Possible selectors for publication dates include <span class="in">`time`</span> and <span class="in">`.thumbnail-teaser__date`</span>. These should be checked against the current HTML before scraping.</span>
+<span id="cb21-151"><a href="#cb21-151" aria-label="151"></a></span>
+<span id="cb21-152"><a href="#cb21-152" aria-label="152"></a>For the abstract, we locate the paragraph associated with each article instead of selecting every paragraph on the entire webpage.</span>
+<span id="cb21-153"><a href="#cb21-153" aria-label="153"></a></span>
+<span id="cb21-154"><a href="#cb21-154" aria-label="154"></a>This helps avoid collecting unrelated website information.</span>
+<span id="cb21-155"><a href="#cb21-155" aria-label="155"></a></span>
+<span id="cb21-156"><a href="#cb21-156" aria-label="156"></a><span class="fu">## Retrieve Data with `rvest`</span></span>
+<span id="cb21-157"><a href="#cb21-157" aria-label="157"></a></span>
+<span id="cb21-158"><a href="#cb21-158" aria-label="158"></a>Now that we have identified the information we need, let's fetch the data using the <span class="in">`rvest`</span> package.</span>
+<span id="cb21-159"><a href="#cb21-159" aria-label="159"></a></span>
+<span id="cb21-160"><a href="#cb21-160" aria-label="160"></a><span class="in">```{r read_html}</span></span>
+<span id="cb21-161"><a href="#cb21-161" aria-label="161"></a><span class="co">#| eval: false</span></span>
+<span id="cb21-162"><a href="#cb21-162" aria-label="162"></a></span>
+<span id="cb21-163"><a href="#cb21-163" aria-label="163"></a>nih <span class="ot">&lt;-</span> <span class="fu">read_html</span>(</span>
+<span id="cb21-164"><a href="#cb21-164" aria-label="164"></a>  <span class="st">"https://www.nih.gov/news-events/news-releases"</span></span>
+<span id="cb21-165"><a href="#cb21-165" aria-label="165"></a>)</span>
+<span id="cb21-166"><a href="#cb21-166" aria-label="166"></a><span class="in">```</span></span>
+<span id="cb21-167"><a href="#cb21-167" aria-label="167"></a></span>
+<span id="cb21-168"><a href="#cb21-168" aria-label="168"></a>Once the webpage is loaded, we can retrieve data using CSS selectors.</span>
+<span id="cb21-169"><a href="#cb21-169" aria-label="169"></a></span>
+<span id="cb21-170"><a href="#cb21-170" aria-label="170"></a>The following code retrieves the article titles:</span>
+<span id="cb21-171"><a href="#cb21-171" aria-label="171"></a></span>
+<span id="cb21-172"><a href="#cb21-172" aria-label="172"></a><span class="in">```{r html_elements_text}</span></span>
+<span id="cb21-173"><a href="#cb21-173" aria-label="173"></a><span class="co">#| eval: false</span></span>
+<span id="cb21-174"><a href="#cb21-174" aria-label="174"></a></span>
+<span id="cb21-175"><a href="#cb21-175" aria-label="175"></a>article_titles <span class="ot">&lt;-</span> nih <span class="sc">|&gt;</span></span>
+<span id="cb21-176"><a href="#cb21-176" aria-label="176"></a>  <span class="fu">html_elements</span>(<span class="st">".thumbnail-teaser__heading"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-177"><a href="#cb21-177" aria-label="177"></a>  <span class="fu">html_text2</span>()</span>
+<span id="cb21-178"><a href="#cb21-178" aria-label="178"></a></span>
+<span id="cb21-179"><a href="#cb21-179" aria-label="179"></a><span class="fu">head</span>(article_titles)</span>
+<span id="cb21-180"><a href="#cb21-180" aria-label="180"></a></span>
+<span id="cb21-181"><a href="#cb21-181" aria-label="181"></a><span class="co"># Check the number of matching titles</span></span>
+<span id="cb21-182"><a href="#cb21-182" aria-label="182"></a><span class="fu">length</span>(article_titles)</span>
+<span id="cb21-183"><a href="#cb21-183" aria-label="183"></a><span class="in">```</span></span>
+<span id="cb21-184"><a href="#cb21-184" aria-label="184"></a></span>
+<span id="cb21-185"><a href="#cb21-185" aria-label="185"></a><span class="fu">### Inspect the Publication Dates and Abstracts</span></span>
+<span id="cb21-186"><a href="#cb21-186" aria-label="186"></a></span>
+<span id="cb21-189"><a href="#cb21-189" aria-label="187"></a><span class="in">```{r}</span></span>
+<span id="cb21-190"><a href="#cb21-190" aria-label="188"></a><span class="co">#| eval: false</span></span>
+<span id="cb21-191"><a href="#cb21-191" aria-label="189"></a></span>
+<span id="cb21-192"><a href="#cb21-192" aria-label="190"></a>title_nodes <span class="ot">&lt;-</span> nih <span class="sc">|&gt;</span></span>
+<span id="cb21-193"><a href="#cb21-193" aria-label="191"></a>  <span class="fu">html_elements</span>(<span class="st">".thumbnail-teaser__heading"</span>)</span>
+<span id="cb21-194"><a href="#cb21-194" aria-label="192"></a></span>
+<span id="cb21-195"><a href="#cb21-195" aria-label="193"></a><span class="co"># Find the nearest parent container with a paragraph</span></span>
+<span id="cb21-196"><a href="#cb21-196" aria-label="194"></a>article_containers <span class="ot">&lt;-</span> title_nodes <span class="sc">|&gt;</span></span>
+<span id="cb21-197"><a href="#cb21-197" aria-label="195"></a>  <span class="fu">html_element</span>(</span>
+<span id="cb21-198"><a href="#cb21-198" aria-label="196"></a>    <span class="at">xpath =</span> <span class="st">"ancestor::*[.//p][1]"</span></span>
+<span id="cb21-199"><a href="#cb21-199" aria-label="197"></a>  )</span>
+<span id="cb21-200"><a href="#cb21-200" aria-label="198"></a></span>
+<span id="cb21-201"><a href="#cb21-201" aria-label="199"></a><span class="co"># Retrieve paragraphs within article containers</span></span>
+<span id="cb21-202"><a href="#cb21-202" aria-label="200"></a>article_paragraphs <span class="ot">&lt;-</span> article_containers <span class="sc">|&gt;</span></span>
+<span id="cb21-203"><a href="#cb21-203" aria-label="201"></a>  <span class="fu">html_element</span>(<span class="st">"p"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-204"><a href="#cb21-204" aria-label="202"></a>  <span class="fu">html_text2</span>()</span>
+<span id="cb21-205"><a href="#cb21-205" aria-label="203"></a></span>
+<span id="cb21-206"><a href="#cb21-206" aria-label="204"></a><span class="fu">head</span>(article_paragraphs)</span>
+<span id="cb21-207"><a href="#cb21-207" aria-label="205"></a><span class="in">```</span></span>
+<span id="cb21-208"><a href="#cb21-208" aria-label="206"></a></span>
+<span id="cb21-209"><a href="#cb21-209" aria-label="207"></a><span class="fu">### Extract Publication Dates</span></span>
+<span id="cb21-210"><a href="#cb21-210" aria-label="208"></a></span>
+<span id="cb21-211"><a href="#cb21-211" aria-label="209"></a>The publication date follows a pattern such as "October 24, 2025".</span>
+<span id="cb21-212"><a href="#cb21-212" aria-label="210"></a></span>
+<span id="cb21-213"><a href="#cb21-213" aria-label="211"></a>We can use a regular expression to identify this pattern.</span>
+<span id="cb21-214"><a href="#cb21-214" aria-label="212"></a></span>
+<span id="cb21-217"><a href="#cb21-217" aria-label="213"></a><span class="in">```{r}</span></span>
+<span id="cb21-218"><a href="#cb21-218" aria-label="214"></a>date_pattern <span class="ot">&lt;-</span> <span class="st">"[A-Za-z]+</span><span class="sc">\\</span><span class="st">s+</span><span class="sc">\\</span><span class="st">d{1,2},</span><span class="sc">\\</span><span class="st">s+</span><span class="sc">\\</span><span class="st">d{4}"</span></span>
+<span id="cb21-219"><a href="#cb21-219" aria-label="215"></a><span class="in">```</span></span>
+<span id="cb21-220"><a href="#cb21-220" aria-label="216"></a></span>
+<span id="cb21-223"><a href="#cb21-223" aria-label="217"></a><span class="in">```{r}</span></span>
+<span id="cb21-224"><a href="#cb21-224" aria-label="218"></a><span class="co">#| eval: false</span></span>
+<span id="cb21-225"><a href="#cb21-225" aria-label="219"></a></span>
+<span id="cb21-226"><a href="#cb21-226" aria-label="220"></a>article_dates <span class="ot">&lt;-</span> <span class="fu">str_extract</span>(</span>
+<span id="cb21-227"><a href="#cb21-227" aria-label="221"></a>  article_paragraphs,</span>
+<span id="cb21-228"><a href="#cb21-228" aria-label="222"></a>  date_pattern</span>
+<span id="cb21-229"><a href="#cb21-229" aria-label="223"></a>)</span>
+<span id="cb21-230"><a href="#cb21-230" aria-label="224"></a></span>
+<span id="cb21-231"><a href="#cb21-231" aria-label="225"></a><span class="fu">head</span>(article_dates)</span>
+<span id="cb21-232"><a href="#cb21-232" aria-label="226"></a><span class="in">```</span></span>
+<span id="cb21-233"><a href="#cb21-233" aria-label="227"></a></span>
+<span id="cb21-234"><a href="#cb21-234" aria-label="228"></a><span class="fu">### Remove Dates From Abstracts</span></span>
+<span id="cb21-235"><a href="#cb21-235" aria-label="229"></a></span>
+<span id="cb21-238"><a href="#cb21-238" aria-label="230"></a><span class="in">```{r}</span></span>
+<span id="cb21-239"><a href="#cb21-239" aria-label="231"></a><span class="co">#| eval: false</span></span>
+<span id="cb21-240"><a href="#cb21-240" aria-label="232"></a></span>
+<span id="cb21-241"><a href="#cb21-241" aria-label="233"></a>article_abstracts <span class="ot">&lt;-</span> article_paragraphs <span class="sc">|&gt;</span></span>
+<span id="cb21-242"><a href="#cb21-242" aria-label="234"></a>  <span class="fu">str_squish</span>() <span class="sc">|&gt;</span></span>
+<span id="cb21-243"><a href="#cb21-243" aria-label="235"></a>  <span class="fu">str_remove</span>(</span>
+<span id="cb21-244"><a href="#cb21-244" aria-label="236"></a>    <span class="fu">str_c</span>(<span class="st">"^"</span>, date_pattern, <span class="st">"</span><span class="sc">\\</span><span class="st">s*[-–—]?</span><span class="sc">\\</span><span class="st">s*"</span>)</span>
+<span id="cb21-245"><a href="#cb21-245" aria-label="237"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb21-246"><a href="#cb21-246" aria-label="238"></a>  <span class="fu">str_trim</span>()</span>
+<span id="cb21-247"><a href="#cb21-247" aria-label="239"></a></span>
+<span id="cb21-248"><a href="#cb21-248" aria-label="240"></a><span class="fu">head</span>(article_abstracts)</span>
+<span id="cb21-249"><a href="#cb21-249" aria-label="241"></a><span class="in">```</span></span>
+<span id="cb21-250"><a href="#cb21-250" aria-label="242"></a></span>
+<span id="cb21-251"><a href="#cb21-251" aria-label="243"></a><span class="fu">## ✏️ Plan Scraping</span></span>
+<span id="cb21-252"><a href="#cb21-252" aria-label="244"></a></span>
+<span id="cb21-253"><a href="#cb21-253" aria-label="245"></a>Our goal is to get article titles, publication dates, and abstract text for news releases across several pages of results.</span>
+<span id="cb21-254"><a href="#cb21-254" aria-label="246"></a></span>
+<span id="cb21-255"><a href="#cb21-255" aria-label="247"></a>Before doing any coding, plan your approach.</span>
+<span id="cb21-256"><a href="#cb21-256" aria-label="248"></a></span>
+<span id="cb21-257"><a href="#cb21-257" aria-label="249"></a><span class="fu">### Functions</span></span>
+<span id="cb21-258"><a href="#cb21-258" aria-label="250"></a></span>
+<span id="cb21-259"><a href="#cb21-259" aria-label="251"></a><span class="ss">1. </span><span class="in">`parse_nih_news()`</span> extracts article titles, publication dates, and abstracts from an HTML document.</span>
+<span id="cb21-260"><a href="#cb21-260" aria-label="252"></a><span class="ss">2. </span><span class="in">`scrape_nih_page()`</span> takes a page number, constructs the URL, reads the webpage, and applies <span class="in">`parse_nih_news()`</span>.</span>
+<span id="cb21-261"><a href="#cb21-261" aria-label="253"></a></span>
+<span id="cb21-262"><a href="#cb21-262" aria-label="254"></a><span class="fu">### Arguments</span></span>
+<span id="cb21-263"><a href="#cb21-263" aria-label="255"></a></span>
+<span id="cb21-264"><a href="#cb21-264" aria-label="256"></a><span class="ss">- </span><span class="in">`html_page`</span>: The HTML document to extract data from.</span>
+<span id="cb21-265"><a href="#cb21-265" aria-label="257"></a><span class="ss">- </span><span class="in">`page_num`</span>: The page number of the NIH news release results.</span>
+<span id="cb21-266"><a href="#cb21-266" aria-label="258"></a></span>
+<span id="cb21-267"><a href="#cb21-267" aria-label="259"></a><span class="fu">### Approach</span></span>
+<span id="cb21-268"><a href="#cb21-268" aria-label="260"></a></span>
+<span id="cb21-269"><a href="#cb21-269" aria-label="261"></a><span class="ss">1. </span>Construct the URL for a page.</span>
+<span id="cb21-270"><a href="#cb21-270" aria-label="262"></a><span class="ss">2. </span>Read the HTML using <span class="in">`read_html()`</span>.</span>
+<span id="cb21-271"><a href="#cb21-271" aria-label="263"></a><span class="ss">3. </span>Identify the titles and corresponding article containers.</span>
+<span id="cb21-272"><a href="#cb21-272" aria-label="264"></a><span class="ss">4. </span>Extract the publication dates.</span>
+<span id="cb21-273"><a href="#cb21-273" aria-label="265"></a><span class="ss">5. </span>Remove the dates from the abstract text.</span>
+<span id="cb21-274"><a href="#cb21-274" aria-label="266"></a><span class="ss">6. </span>Combine the information into a tibble.</span>
+<span id="cb21-275"><a href="#cb21-275" aria-label="267"></a><span class="ss">7. </span>Repeat the process across the first five pages using <span class="in">`map()`</span>.</span>
+<span id="cb21-276"><a href="#cb21-276" aria-label="268"></a><span class="ss">8. </span>Combine the results into one data frame.</span>
+<span id="cb21-277"><a href="#cb21-277" aria-label="269"></a></span>
+<span id="cb21-278"><a href="#cb21-278" aria-label="270"></a>::: {.callout-tip title="Stop to Reflect"}</span>
+<span id="cb21-279"><a href="#cb21-279" aria-label="271"></a></span>
+<span id="cb21-280"><a href="#cb21-280" aria-label="272"></a>Breaking the problem into smaller steps makes it easier to understand and troubleshoot.</span>
+<span id="cb21-281"><a href="#cb21-281" aria-label="273"></a></span>
+<span id="cb21-282"><a href="#cb21-282" aria-label="274"></a>One important challenge is making sure that the titles, dates, and abstracts correspond to the same articles. Extracting information from individual article containers helps keep the data organized correctly.</span>
+<span id="cb21-283"><a href="#cb21-283" aria-label="275"></a></span>
+<span id="cb21-284"><a href="#cb21-284" aria-label="276"></a>:::</span>
+<span id="cb21-285"><a href="#cb21-285" aria-label="277"></a></span>
+<span id="cb21-286"><a href="#cb21-286" aria-label="278"></a><span class="fu">## ✏️ Scrape Pages</span></span>
+<span id="cb21-287"><a href="#cb21-287" aria-label="279"></a></span>
+<span id="cb21-288"><a href="#cb21-288" aria-label="280"></a>Carry out the plan to get the article title, publication date, and abstract text for the first five pages of news releases in a single data frame.</span>
+<span id="cb21-289"><a href="#cb21-289" aria-label="281"></a></span>
+<span id="cb21-290"><a href="#cb21-290" aria-label="282"></a>We will use a function and iteration with <span class="in">`purrr`</span>.</span>
+<span id="cb21-291"><a href="#cb21-291" aria-label="283"></a></span>
+<span id="cb21-292"><a href="#cb21-292" aria-label="284"></a><span class="fu">### Step 1: Create an HTML Parsing Function</span></span>
+<span id="cb21-293"><a href="#cb21-293" aria-label="285"></a></span>
+<span id="cb21-296"><a href="#cb21-296" aria-label="286"></a><span class="in">```{r}</span></span>
+<span id="cb21-297"><a href="#cb21-297" aria-label="287"></a>parse_nih_news <span class="ot">&lt;-</span> <span class="cf">function</span>(html_page) {</span>
+<span id="cb21-298"><a href="#cb21-298" aria-label="288"></a></span>
+<span id="cb21-299"><a href="#cb21-299" aria-label="289"></a>  <span class="co"># Find article titles</span></span>
+<span id="cb21-300"><a href="#cb21-300" aria-label="290"></a>  title_nodes <span class="ot">&lt;-</span> html_page <span class="sc">|&gt;</span></span>
+<span id="cb21-301"><a href="#cb21-301" aria-label="291"></a>    <span class="fu">html_elements</span>(<span class="st">".thumbnail-teaser__heading"</span>)</span>
+<span id="cb21-302"><a href="#cb21-302" aria-label="292"></a></span>
+<span id="cb21-303"><a href="#cb21-303" aria-label="293"></a>  titles <span class="ot">&lt;-</span> title_nodes <span class="sc">|&gt;</span></span>
+<span id="cb21-304"><a href="#cb21-304" aria-label="294"></a>    <span class="fu">html_text2</span>()</span>
+<span id="cb21-305"><a href="#cb21-305" aria-label="295"></a></span>
+<span id="cb21-306"><a href="#cb21-306" aria-label="296"></a>  <span class="co"># Find each article's corresponding container</span></span>
+<span id="cb21-307"><a href="#cb21-307" aria-label="297"></a>  containers <span class="ot">&lt;-</span> title_nodes <span class="sc">|&gt;</span></span>
+<span id="cb21-308"><a href="#cb21-308" aria-label="298"></a>    <span class="fu">html_element</span>(</span>
+<span id="cb21-309"><a href="#cb21-309" aria-label="299"></a>      <span class="at">xpath =</span> <span class="st">"ancestor::*[.//p][1]"</span></span>
+<span id="cb21-310"><a href="#cb21-310" aria-label="300"></a>    )</span>
+<span id="cb21-311"><a href="#cb21-311" aria-label="301"></a></span>
+<span id="cb21-312"><a href="#cb21-312" aria-label="302"></a>  <span class="co"># Extract article paragraphs</span></span>
+<span id="cb21-313"><a href="#cb21-313" aria-label="303"></a>  paragraphs <span class="ot">&lt;-</span> containers <span class="sc">|&gt;</span></span>
+<span id="cb21-314"><a href="#cb21-314" aria-label="304"></a>    <span class="fu">html_element</span>(<span class="st">"p"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-315"><a href="#cb21-315" aria-label="305"></a>    <span class="fu">html_text2</span>() <span class="sc">|&gt;</span></span>
+<span id="cb21-316"><a href="#cb21-316" aria-label="306"></a>    <span class="fu">str_squish</span>()</span>
+<span id="cb21-317"><a href="#cb21-317" aria-label="307"></a></span>
+<span id="cb21-318"><a href="#cb21-318" aria-label="308"></a>  <span class="co"># Extract publication dates from paragraphs</span></span>
+<span id="cb21-319"><a href="#cb21-319" aria-label="309"></a>  dates <span class="ot">&lt;-</span> <span class="fu">str_extract</span>(</span>
+<span id="cb21-320"><a href="#cb21-320" aria-label="310"></a>    paragraphs,</span>
+<span id="cb21-321"><a href="#cb21-321" aria-label="311"></a>    date_pattern</span>
+<span id="cb21-322"><a href="#cb21-322" aria-label="312"></a>  )</span>
+<span id="cb21-323"><a href="#cb21-323" aria-label="313"></a></span>
+<span id="cb21-324"><a href="#cb21-324" aria-label="314"></a>  <span class="co"># Try extracting a separate date element when needed</span></span>
+<span id="cb21-325"><a href="#cb21-325" aria-label="315"></a>  separate_dates <span class="ot">&lt;-</span> containers <span class="sc">|&gt;</span></span>
+<span id="cb21-326"><a href="#cb21-326" aria-label="316"></a>    <span class="fu">html_element</span>(</span>
+<span id="cb21-327"><a href="#cb21-327" aria-label="317"></a>      <span class="st">"time, .thumbnail-teaser__date, .date-display-single"</span></span>
+<span id="cb21-328"><a href="#cb21-328" aria-label="318"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb21-329"><a href="#cb21-329" aria-label="319"></a>    <span class="fu">html_text2</span>()</span>
+<span id="cb21-330"><a href="#cb21-330" aria-label="320"></a></span>
+<span id="cb21-331"><a href="#cb21-331" aria-label="321"></a>  dates <span class="ot">&lt;-</span> <span class="fu">coalesce</span>(</span>
+<span id="cb21-332"><a href="#cb21-332" aria-label="322"></a>    dates,</span>
+<span id="cb21-333"><a href="#cb21-333" aria-label="323"></a>    <span class="fu">str_extract</span>(separate_dates, date_pattern)</span>
+<span id="cb21-334"><a href="#cb21-334" aria-label="324"></a>  )</span>
+<span id="cb21-335"><a href="#cb21-335" aria-label="325"></a></span>
+<span id="cb21-336"><a href="#cb21-336" aria-label="326"></a>  <span class="co"># Remove publication dates from the abstract</span></span>
+<span id="cb21-337"><a href="#cb21-337" aria-label="327"></a>  abstracts <span class="ot">&lt;-</span> paragraphs <span class="sc">|&gt;</span></span>
+<span id="cb21-338"><a href="#cb21-338" aria-label="328"></a>    <span class="fu">str_remove</span>(</span>
+<span id="cb21-339"><a href="#cb21-339" aria-label="329"></a>      <span class="fu">str_c</span>(<span class="st">"^"</span>, date_pattern, <span class="st">"</span><span class="sc">\\</span><span class="st">s*[-–—]?</span><span class="sc">\\</span><span class="st">s*"</span>)</span>
+<span id="cb21-340"><a href="#cb21-340" aria-label="330"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb21-341"><a href="#cb21-341" aria-label="331"></a>    <span class="fu">str_trim</span>()</span>
+<span id="cb21-342"><a href="#cb21-342" aria-label="332"></a></span>
+<span id="cb21-343"><a href="#cb21-343" aria-label="333"></a>  <span class="co"># Check whether extraction succeeded</span></span>
+<span id="cb21-344"><a href="#cb21-344" aria-label="334"></a>  <span class="cf">if</span> (<span class="fu">length</span>(titles) <span class="sc">==</span> <span class="dv">0</span>) {</span>
+<span id="cb21-345"><a href="#cb21-345" aria-label="335"></a>    <span class="fu">stop</span>(<span class="st">"No article titles found. Check the CSS selectors."</span>)</span>
+<span id="cb21-346"><a href="#cb21-346" aria-label="336"></a>  }</span>
+<span id="cb21-347"><a href="#cb21-347" aria-label="337"></a></span>
+<span id="cb21-348"><a href="#cb21-348" aria-label="338"></a>  <span class="cf">if</span> (<span class="fu">any</span>(<span class="fu">is.na</span>(dates)) <span class="sc">||</span> <span class="fu">any</span>(<span class="fu">is.na</span>(abstracts))) {</span>
+<span id="cb21-349"><a href="#cb21-349" aria-label="339"></a>    <span class="fu">stop</span>(<span class="st">"Some dates or abstracts are missing. Check the article structure."</span>)</span>
+<span id="cb21-350"><a href="#cb21-350" aria-label="340"></a>  }</span>
+<span id="cb21-351"><a href="#cb21-351" aria-label="341"></a></span>
+<span id="cb21-352"><a href="#cb21-352" aria-label="342"></a>  <span class="co"># Combine extracted information</span></span>
+<span id="cb21-353"><a href="#cb21-353" aria-label="343"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb21-354"><a href="#cb21-354" aria-label="344"></a>    <span class="at">title =</span> titles,</span>
+<span id="cb21-355"><a href="#cb21-355" aria-label="345"></a>    <span class="at">date =</span> dates,</span>
+<span id="cb21-356"><a href="#cb21-356" aria-label="346"></a>    <span class="at">abstract =</span> abstracts</span>
+<span id="cb21-357"><a href="#cb21-357" aria-label="347"></a>  )</span>
+<span id="cb21-358"><a href="#cb21-358" aria-label="348"></a>}</span>
+<span id="cb21-359"><a href="#cb21-359" aria-label="349"></a><span class="in">```</span></span>
+<span id="cb21-360"><a href="#cb21-360" aria-label="350"></a></span>
+<span id="cb21-361"><a href="#cb21-361" aria-label="351"></a><span class="fu">### Step 2: Test the Parsing Function</span></span>
+<span id="cb21-362"><a href="#cb21-362" aria-label="352"></a></span>
+<span id="cb21-363"><a href="#cb21-363" aria-label="353"></a>Before sending multiple requests, we can test our function using a small HTML example.</span>
+<span id="cb21-364"><a href="#cb21-364" aria-label="354"></a></span>
+<span id="cb21-365"><a href="#cb21-365" aria-label="355"></a>This example is fictional and is only used to demonstrate how the extraction works.</span>
+<span id="cb21-366"><a href="#cb21-366" aria-label="356"></a></span>
+<span id="cb21-369"><a href="#cb21-369" aria-label="357"></a><span class="in">```{r}</span></span>
+<span id="cb21-370"><a href="#cb21-370" aria-label="358"></a>sample_html <span class="ot">&lt;-</span> <span class="fu">read_html</span>(<span class="st">'</span></span>
+<span id="cb21-371"><a href="#cb21-371" aria-label="359"></a><span class="st">&lt;div class="thumbnail-teaser"&gt;</span></span>
+<span id="cb21-372"><a href="#cb21-372" aria-label="360"></a><span class="st">  &lt;h3 class="thumbnail-teaser__heading"&gt;</span></span>
+<span id="cb21-373"><a href="#cb21-373" aria-label="361"></a><span class="st">    New Research on Exercise</span></span>
+<span id="cb21-374"><a href="#cb21-374" aria-label="362"></a><span class="st">  &lt;/h3&gt;</span></span>
+<span id="cb21-375"><a href="#cb21-375" aria-label="363"></a><span class="st">  &lt;p&gt;</span></span>
+<span id="cb21-376"><a href="#cb21-376" aria-label="364"></a><span class="st">    October 24, 2025 — Researchers explore exercise habits.</span></span>
+<span id="cb21-377"><a href="#cb21-377" aria-label="365"></a><span class="st">  &lt;/p&gt;</span></span>
+<span id="cb21-378"><a href="#cb21-378" aria-label="366"></a><span class="st">&lt;/div&gt;</span></span>
+<span id="cb21-379"><a href="#cb21-379" aria-label="367"></a></span>
+<span id="cb21-380"><a href="#cb21-380" aria-label="368"></a><span class="st">&lt;div class="thumbnail-teaser"&gt;</span></span>
+<span id="cb21-381"><a href="#cb21-381" aria-label="369"></a><span class="st">  &lt;h3 class="thumbnail-teaser__heading"&gt;</span></span>
+<span id="cb21-382"><a href="#cb21-382" aria-label="370"></a><span class="st">    Understanding Sleep Patterns</span></span>
+<span id="cb21-383"><a href="#cb21-383" aria-label="371"></a><span class="st">  &lt;/h3&gt;</span></span>
+<span id="cb21-384"><a href="#cb21-384" aria-label="372"></a><span class="st">  &lt;p&gt;</span></span>
+<span id="cb21-385"><a href="#cb21-385" aria-label="373"></a><span class="st">    October 25, 2025 — A study explores daily sleep patterns.</span></span>
+<span id="cb21-386"><a href="#cb21-386" aria-label="374"></a><span class="st">  &lt;/p&gt;</span></span>
+<span id="cb21-387"><a href="#cb21-387" aria-label="375"></a><span class="st">&lt;/div&gt;</span></span>
+<span id="cb21-388"><a href="#cb21-388" aria-label="376"></a><span class="st">'</span>)</span>
+<span id="cb21-389"><a href="#cb21-389" aria-label="377"></a></span>
+<span id="cb21-390"><a href="#cb21-390" aria-label="378"></a>sample_news <span class="ot">&lt;-</span> <span class="fu">parse_nih_news</span>(sample_html)</span>
+<span id="cb21-391"><a href="#cb21-391" aria-label="379"></a></span>
+<span id="cb21-392"><a href="#cb21-392" aria-label="380"></a>sample_news</span>
+<span id="cb21-393"><a href="#cb21-393" aria-label="381"></a><span class="in">```</span></span>
+<span id="cb21-394"><a href="#cb21-394" aria-label="382"></a></span>
+<span id="cb21-395"><a href="#cb21-395" aria-label="383"></a><span class="fu">### Step 3: Create a Function to Scrape One Page</span></span>
+<span id="cb21-396"><a href="#cb21-396" aria-label="384"></a></span>
+<span id="cb21-399"><a href="#cb21-399" aria-label="385"></a><span class="in">```{r}</span></span>
+<span id="cb21-400"><a href="#cb21-400" aria-label="386"></a>scrape_nih_page <span class="ot">&lt;-</span> <span class="cf">function</span>(page_num) {</span>
+<span id="cb21-401"><a href="#cb21-401" aria-label="387"></a></span>
+<span id="cb21-402"><a href="#cb21-402" aria-label="388"></a>  <span class="co"># Construct page URL</span></span>
+<span id="cb21-403"><a href="#cb21-403" aria-label="389"></a>  url <span class="ot">&lt;-</span> <span class="fu">str_c</span>(</span>
+<span id="cb21-404"><a href="#cb21-404" aria-label="390"></a>    <span class="st">"https://www.nih.gov/news-events/news-releases?page="</span>,</span>
+<span id="cb21-405"><a href="#cb21-405" aria-label="391"></a>    page_num</span>
+<span id="cb21-406"><a href="#cb21-406" aria-label="392"></a>  )</span>
+<span id="cb21-407"><a href="#cb21-407" aria-label="393"></a></span>
+<span id="cb21-408"><a href="#cb21-408" aria-label="394"></a>  <span class="co"># Pause between requests</span></span>
+<span id="cb21-409"><a href="#cb21-409" aria-label="395"></a>  <span class="fu">Sys.sleep</span>(<span class="dv">2</span>)</span>
+<span id="cb21-410"><a href="#cb21-410" aria-label="396"></a></span>
+<span id="cb21-411"><a href="#cb21-411" aria-label="397"></a>  <span class="co"># Read the webpage</span></span>
+<span id="cb21-412"><a href="#cb21-412" aria-label="398"></a>  html_page <span class="ot">&lt;-</span> <span class="fu">read_html</span>(url)</span>
+<span id="cb21-413"><a href="#cb21-413" aria-label="399"></a></span>
+<span id="cb21-414"><a href="#cb21-414" aria-label="400"></a>  <span class="co"># Extract and organize article information</span></span>
+<span id="cb21-415"><a href="#cb21-415" aria-label="401"></a>  news_data <span class="ot">&lt;-</span> <span class="fu">parse_nih_news</span>(html_page)</span>
+<span id="cb21-416"><a href="#cb21-416" aria-label="402"></a></span>
+<span id="cb21-417"><a href="#cb21-417" aria-label="403"></a>  news_data <span class="sc">|&gt;</span></span>
+<span id="cb21-418"><a href="#cb21-418" aria-label="404"></a>    <span class="fu">mutate</span>(<span class="at">page =</span> page_num <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb21-419"><a href="#cb21-419" aria-label="405"></a>}</span>
+<span id="cb21-420"><a href="#cb21-420" aria-label="406"></a><span class="in">```</span></span>
+<span id="cb21-421"><a href="#cb21-421" aria-label="407"></a></span>
+<span id="cb21-422"><a href="#cb21-422" aria-label="408"></a><span class="fu">### Step 4: Scrape the First Five Pages</span></span>
+<span id="cb21-423"><a href="#cb21-423" aria-label="409"></a></span>
+<span id="cb21-424"><a href="#cb21-424" aria-label="410"></a>The first page is represented by <span class="in">`page=0`</span>.</span>
+<span id="cb21-425"><a href="#cb21-425" aria-label="411"></a></span>
+<span id="cb21-426"><a href="#cb21-426" aria-label="412"></a>Therefore, we iterate over page numbers 0 through 4.</span>
+<span id="cb21-427"><a href="#cb21-427" aria-label="413"></a></span>
+<span id="cb21-428"><a href="#cb21-428" aria-label="414"></a>Before running this code, verify the current website rules and confirm the selectors using the first page.</span>
+<span id="cb21-429"><a href="#cb21-429" aria-label="415"></a></span>
+<span id="cb21-432"><a href="#cb21-432" aria-label="416"></a><span class="in">```{r}</span></span>
+<span id="cb21-433"><a href="#cb21-433" aria-label="417"></a><span class="co">#| eval: false</span></span>
+<span id="cb21-434"><a href="#cb21-434" aria-label="418"></a></span>
+<span id="cb21-435"><a href="#cb21-435" aria-label="419"></a><span class="co"># Test the function on the first page</span></span>
+<span id="cb21-436"><a href="#cb21-436" aria-label="420"></a>first_page <span class="ot">&lt;-</span> <span class="fu">scrape_nih_page</span>(<span class="dv">0</span>)</span>
+<span id="cb21-437"><a href="#cb21-437" aria-label="421"></a></span>
+<span id="cb21-438"><a href="#cb21-438" aria-label="422"></a>first_page</span>
+<span id="cb21-439"><a href="#cb21-439" aria-label="423"></a></span>
+<span id="cb21-440"><a href="#cb21-440" aria-label="424"></a><span class="co"># Check number of articles retrieved</span></span>
+<span id="cb21-441"><a href="#cb21-441" aria-label="425"></a><span class="fu">nrow</span>(first_page)</span>
+<span id="cb21-442"><a href="#cb21-442" aria-label="426"></a><span class="in">```</span></span>
+<span id="cb21-443"><a href="#cb21-443" aria-label="427"></a></span>
+<span id="cb21-446"><a href="#cb21-446" aria-label="428"></a><span class="in">```{r}</span></span>
+<span id="cb21-447"><a href="#cb21-447" aria-label="429"></a><span class="co">#| eval: false</span></span>
+<span id="cb21-448"><a href="#cb21-448" aria-label="430"></a></span>
+<span id="cb21-449"><a href="#cb21-449" aria-label="431"></a><span class="co"># Reuse the first page and scrape the remaining four</span></span>
+<span id="cb21-450"><a href="#cb21-450" aria-label="432"></a>nih_news <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb21-451"><a href="#cb21-451" aria-label="433"></a>  first_page,</span>
+<span id="cb21-452"><a href="#cb21-452" aria-label="434"></a>  <span class="fu">map</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, scrape_nih_page) <span class="sc">|&gt;</span></span>
+<span id="cb21-453"><a href="#cb21-453" aria-label="435"></a>    <span class="fu">list_rbind</span>()</span>
+<span id="cb21-454"><a href="#cb21-454" aria-label="436"></a>)</span>
+<span id="cb21-455"><a href="#cb21-455" aria-label="437"></a></span>
+<span id="cb21-456"><a href="#cb21-456" aria-label="438"></a><span class="fu">head</span>(nih_news)</span>
+<span id="cb21-457"><a href="#cb21-457" aria-label="439"></a><span class="in">```</span></span>
+<span id="cb21-458"><a href="#cb21-458" aria-label="440"></a></span>
+<span id="cb21-459"><a href="#cb21-459" aria-label="441"></a><span class="fu">### Step 5: Check the Scraped Data</span></span>
+<span id="cb21-460"><a href="#cb21-460" aria-label="442"></a></span>
+<span id="cb21-463"><a href="#cb21-463" aria-label="443"></a><span class="in">```{r}</span></span>
+<span id="cb21-464"><a href="#cb21-464" aria-label="444"></a><span class="co">#| eval: false</span></span>
+<span id="cb21-465"><a href="#cb21-465" aria-label="445"></a></span>
+<span id="cb21-466"><a href="#cb21-466" aria-label="446"></a><span class="co"># Check the size of the dataset</span></span>
+<span id="cb21-467"><a href="#cb21-467" aria-label="447"></a><span class="fu">dim</span>(nih_news)</span>
+<span id="cb21-468"><a href="#cb21-468" aria-label="448"></a></span>
+<span id="cb21-469"><a href="#cb21-469" aria-label="449"></a><span class="co"># Count articles from each page</span></span>
+<span id="cb21-470"><a href="#cb21-470" aria-label="450"></a>nih_news <span class="sc">|&gt;</span></span>
+<span id="cb21-471"><a href="#cb21-471" aria-label="451"></a>  <span class="fu">count</span>(page)</span>
+<span id="cb21-472"><a href="#cb21-472" aria-label="452"></a></span>
+<span id="cb21-473"><a href="#cb21-473" aria-label="453"></a><span class="co"># Check missing values</span></span>
+<span id="cb21-474"><a href="#cb21-474" aria-label="454"></a>nih_news <span class="sc">|&gt;</span></span>
+<span id="cb21-475"><a href="#cb21-475" aria-label="455"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb21-476"><a href="#cb21-476" aria-label="456"></a>    <span class="at">missing_titles =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(title)),</span>
+<span id="cb21-477"><a href="#cb21-477" aria-label="457"></a>    <span class="at">missing_dates =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(date)),</span>
+<span id="cb21-478"><a href="#cb21-478" aria-label="458"></a>    <span class="at">missing_abstracts =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(abstract))</span>
+<span id="cb21-479"><a href="#cb21-479" aria-label="459"></a>  )</span>
+<span id="cb21-480"><a href="#cb21-480" aria-label="460"></a></span>
+<span id="cb21-481"><a href="#cb21-481" aria-label="461"></a><span class="co"># Check for duplicate titles</span></span>
+<span id="cb21-482"><a href="#cb21-482" aria-label="462"></a>nih_news <span class="sc">|&gt;</span></span>
+<span id="cb21-483"><a href="#cb21-483" aria-label="463"></a>  <span class="fu">count</span>(title) <span class="sc">|&gt;</span></span>
+<span id="cb21-484"><a href="#cb21-484" aria-label="464"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
+<span id="cb21-485"><a href="#cb21-485" aria-label="465"></a><span class="in">```</span></span>
+<span id="cb21-486"><a href="#cb21-486" aria-label="466"></a></span>
+<span id="cb21-487"><a href="#cb21-487" aria-label="467"></a><span class="fu">### Step 6: Convert Dates and Save the Data</span></span>
+<span id="cb21-488"><a href="#cb21-488" aria-label="468"></a></span>
+<span id="cb21-491"><a href="#cb21-491" aria-label="469"></a><span class="in">```{r}</span></span>
+<span id="cb21-492"><a href="#cb21-492" aria-label="470"></a><span class="co">#| eval: false</span></span>
+<span id="cb21-493"><a href="#cb21-493" aria-label="471"></a></span>
+<span id="cb21-494"><a href="#cb21-494" aria-label="472"></a>nih_news <span class="ot">&lt;-</span> nih_news <span class="sc">|&gt;</span></span>
+<span id="cb21-495"><a href="#cb21-495" aria-label="473"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb21-496"><a href="#cb21-496" aria-label="474"></a>    <span class="at">date =</span> lubridate<span class="sc">::</span><span class="fu">mdy</span>(date)</span>
+<span id="cb21-497"><a href="#cb21-497" aria-label="475"></a>  )</span>
+<span id="cb21-498"><a href="#cb21-498" aria-label="476"></a></span>
+<span id="cb21-499"><a href="#cb21-499" aria-label="477"></a><span class="co"># Check the converted date column</span></span>
+<span id="cb21-500"><a href="#cb21-500" aria-label="478"></a><span class="fu">summary</span>(nih_news<span class="sc">$</span>date)</span>
+<span id="cb21-501"><a href="#cb21-501" aria-label="479"></a></span>
+<span id="cb21-502"><a href="#cb21-502" aria-label="480"></a><span class="co"># Save the dataset for future use</span></span>
+<span id="cb21-503"><a href="#cb21-503" aria-label="481"></a><span class="fu">write_csv</span>(</span>
+<span id="cb21-504"><a href="#cb21-504" aria-label="482"></a>  nih_news,</span>
+<span id="cb21-505"><a href="#cb21-505" aria-label="483"></a>  <span class="st">"nih_news_releases.csv"</span></span>
+<span id="cb21-506"><a href="#cb21-506" aria-label="484"></a>)</span>
+<span id="cb21-507"><a href="#cb21-507" aria-label="485"></a><span class="in">```</span></span>
+<span id="cb21-508"><a href="#cb21-508" aria-label="486"></a></span>
+<span id="cb21-509"><a href="#cb21-509" aria-label="487"></a>Saving the data locally allows us to use the results without sending another request to the website every time we render the portfolio.</span>
+<span id="cb21-510"><a href="#cb21-510" aria-label="488"></a></span>
+<span id="cb21-511"><a href="#cb21-511" aria-label="489"></a><span class="fu">### Display the Saved Results</span></span>
+<span id="cb21-512"><a href="#cb21-512" aria-label="490"></a></span>
+<span id="cb21-515"><a href="#cb21-515" aria-label="491"></a><span class="in">```{r}</span></span>
+<span id="cb21-516"><a href="#cb21-516" aria-label="492"></a><span class="co">#| message: false</span></span>
+<span id="cb21-517"><a href="#cb21-517" aria-label="493"></a></span>
+<span id="cb21-518"><a href="#cb21-518" aria-label="494"></a><span class="cf">if</span> (<span class="fu">file.exists</span>(<span class="st">"nih_news_releases.csv"</span>)) {</span>
+<span id="cb21-519"><a href="#cb21-519" aria-label="495"></a></span>
+<span id="cb21-520"><a href="#cb21-520" aria-label="496"></a>  saved_news <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb21-521"><a href="#cb21-521" aria-label="497"></a>    <span class="st">"nih_news_releases.csv"</span>,</span>
+<span id="cb21-522"><a href="#cb21-522" aria-label="498"></a>    <span class="at">show_col_types =</span> <span class="cn">FALSE</span></span>
+<span id="cb21-523"><a href="#cb21-523" aria-label="499"></a>  )</span>
+<span id="cb21-524"><a href="#cb21-524" aria-label="500"></a></span>
+<span id="cb21-525"><a href="#cb21-525" aria-label="501"></a>  <span class="fu">print</span>(<span class="fu">head</span>(saved_news))</span>
+<span id="cb21-526"><a href="#cb21-526" aria-label="502"></a></span>
+<span id="cb21-527"><a href="#cb21-527" aria-label="503"></a>} <span class="cf">else</span> {</span>
+<span id="cb21-528"><a href="#cb21-528" aria-label="504"></a></span>
+<span id="cb21-529"><a href="#cb21-529" aria-label="505"></a>  <span class="fu">cat</span>(<span class="st">"Live scraped results have not been saved yet."</span>)</span>
+<span id="cb21-530"><a href="#cb21-530" aria-label="506"></a></span>
+<span id="cb21-531"><a href="#cb21-531" aria-label="507"></a>}</span>
+<span id="cb21-532"><a href="#cb21-532" aria-label="508"></a><span class="in">```</span></span>
+<span id="cb21-533"><a href="#cb21-533" aria-label="509"></a></span>
+<span id="cb21-534"><a href="#cb21-534" aria-label="510"></a><span class="fu">## Alternative Approach: Using a `for` Loop</span></span>
+<span id="cb21-535"><a href="#cb21-535" aria-label="511"></a></span>
+<span id="cb21-536"><a href="#cb21-536" aria-label="512"></a>Instead of using <span class="in">`map()`</span>, we can use a <span class="in">`for`</span> loop to achieve the same result.</span>
+<span id="cb21-537"><a href="#cb21-537" aria-label="513"></a></span>
+<span id="cb21-538"><a href="#cb21-538" aria-label="514"></a>This is an alternative approach, so we do not need to run both approaches against the website.</span>
+<span id="cb21-539"><a href="#cb21-539" aria-label="515"></a></span>
+<span id="cb21-542"><a href="#cb21-542" aria-label="516"></a><span class="in">```{r}</span></span>
+<span id="cb21-543"><a href="#cb21-543" aria-label="517"></a><span class="co">#| eval: false</span></span>
+<span id="cb21-544"><a href="#cb21-544" aria-label="518"></a></span>
+<span id="cb21-545"><a href="#cb21-545" aria-label="519"></a>page_results <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, <span class="at">length =</span> <span class="dv">5</span>)</span>
+<span id="cb21-546"><a href="#cb21-546" aria-label="520"></a></span>
+<span id="cb21-547"><a href="#cb21-547" aria-label="521"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>) {</span>
+<span id="cb21-548"><a href="#cb21-548" aria-label="522"></a>  page_results[[i]] <span class="ot">&lt;-</span> <span class="fu">scrape_nih_page</span>(i <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb21-549"><a href="#cb21-549" aria-label="523"></a>}</span>
+<span id="cb21-550"><a href="#cb21-550" aria-label="524"></a></span>
+<span id="cb21-551"><a href="#cb21-551" aria-label="525"></a>nih_news_loop <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(page_results)</span>
+<span id="cb21-552"><a href="#cb21-552" aria-label="526"></a></span>
+<span id="cb21-553"><a href="#cb21-553" aria-label="527"></a><span class="fu">head</span>(nih_news_loop)</span>
+<span id="cb21-554"><a href="#cb21-554" aria-label="528"></a><span class="in">```</span></span>
+<span id="cb21-555"><a href="#cb21-555" aria-label="529"></a></span>
+<span id="cb21-556"><a href="#cb21-556" aria-label="530"></a>::: {.callout-note title="Comparing map() and for Loops"}</span>
+<span id="cb21-557"><a href="#cb21-557" aria-label="531"></a></span>
+<span id="cb21-558"><a href="#cb21-558" aria-label="532"></a>Both approaches repeat the same operation across multiple pages.</span>
+<span id="cb21-559"><a href="#cb21-559" aria-label="533"></a></span>
+<span id="cb21-560"><a href="#cb21-560" aria-label="534"></a>The <span class="in">`map()`</span> approach is more concise because it does not require us to manually create a storage container or specify where each result should be saved.</span>
+<span id="cb21-561"><a href="#cb21-561" aria-label="535"></a></span>
+<span id="cb21-562"><a href="#cb21-562" aria-label="536"></a>:::</span>
+<span id="cb21-563"><a href="#cb21-563" aria-label="537"></a></span>
+<span id="cb21-564"><a href="#cb21-564" aria-label="538"></a><span class="fu">## NIH STEM Teaching Resources</span></span>
+<span id="cb21-565"><a href="#cb21-565" aria-label="539"></a></span>
+<span id="cb21-566"><a href="#cb21-566" aria-label="540"></a>Let's look at a more complex example with the <span class="co">[</span><span class="ot">NIH STEM Teaching Resources webpage</span><span class="co">](https://science.education.nih.gov/)</span>.</span>
+<span id="cb21-567"><a href="#cb21-567" aria-label="541"></a></span>
+<span id="cb21-568"><a href="#cb21-568" aria-label="542"></a>Using Selector Gadget to select resource titles can be tricky if we can only get one resource title at a time.</span>
+<span id="cb21-569"><a href="#cb21-569" aria-label="543"></a></span>
+<span id="cb21-570"><a href="#cb21-570" aria-label="544"></a>In Chrome, we can:</span>
+<span id="cb21-571"><a href="#cb21-571" aria-label="545"></a></span>
+<span id="cb21-572"><a href="#cb21-572" aria-label="546"></a><span class="ss">1. </span>Right-click part of the webpage.</span>
+<span id="cb21-573"><a href="#cb21-573" aria-label="547"></a><span class="ss">2. </span>Click "Inspect".</span>
+<span id="cb21-574"><a href="#cb21-574" aria-label="548"></a><span class="ss">3. </span>Examine the HTML in the Developer Tools.</span>
+<span id="cb21-575"><a href="#cb21-575" aria-label="549"></a><span class="ss">4. </span>Identify the relevant HTML tag and CSS class.</span>
+<span id="cb21-576"><a href="#cb21-576" aria-label="550"></a></span>
+<span id="cb21-577"><a href="#cb21-577" aria-label="551"></a>The underlying HTML used to create a webpage is also called the page source code.</span>
+<span id="cb21-578"><a href="#cb21-578" aria-label="552"></a></span>
+<span id="cb21-579"><a href="#cb21-579" aria-label="553"></a>In the original lesson, the resource titles are identified as <span class="in">`h4`</span> headings with the class <span class="in">`resource-title`</span>.</span>
+<span id="cb21-580"><a href="#cb21-580" aria-label="554"></a></span>
+<span id="cb21-581"><a href="#cb21-581" aria-label="555"></a>We can infer that <span class="in">`.resource-title`</span> would be the CSS selector for these resource titles if the website structure has not changed.</span>
+<span id="cb21-582"><a href="#cb21-582" aria-label="556"></a></span>
+<span id="cb21-585"><a href="#cb21-585" aria-label="557"></a><span class="in">```{r}</span></span>
+<span id="cb21-586"><a href="#cb21-586" aria-label="558"></a><span class="co">#| eval: false</span></span>
+<span id="cb21-587"><a href="#cb21-587" aria-label="559"></a></span>
+<span id="cb21-588"><a href="#cb21-588" aria-label="560"></a><span class="co"># Review the website's current scraping policies first</span></span>
+<span id="cb21-589"><a href="#cb21-589" aria-label="561"></a>stem_page <span class="ot">&lt;-</span> <span class="fu">read_html</span>(</span>
+<span id="cb21-590"><a href="#cb21-590" aria-label="562"></a>  <span class="st">"https://science.education.nih.gov/"</span></span>
+<span id="cb21-591"><a href="#cb21-591" aria-label="563"></a>)</span>
+<span id="cb21-592"><a href="#cb21-592" aria-label="564"></a></span>
+<span id="cb21-593"><a href="#cb21-593" aria-label="565"></a>resource_titles <span class="ot">&lt;-</span> stem_page <span class="sc">|&gt;</span></span>
+<span id="cb21-594"><a href="#cb21-594" aria-label="566"></a>  <span class="fu">html_elements</span>(<span class="st">".resource-title"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-595"><a href="#cb21-595" aria-label="567"></a>  <span class="fu">html_text2</span>()</span>
+<span id="cb21-596"><a href="#cb21-596" aria-label="568"></a></span>
+<span id="cb21-597"><a href="#cb21-597" aria-label="569"></a><span class="fu">head</span>(resource_titles)</span>
+<span id="cb21-598"><a href="#cb21-598" aria-label="570"></a><span class="in">```</span></span>
+<span id="cb21-599"><a href="#cb21-599" aria-label="571"></a></span>
+<span id="cb21-600"><a href="#cb21-600" aria-label="572"></a><span class="fu">## 💡 Key Takeaways</span></span>
+<span id="cb21-601"><a href="#cb21-601" aria-label="573"></a></span>
+<span id="cb21-602"><a href="#cb21-602" aria-label="574"></a><span class="pp">|</span> Concept <span class="pp">|</span> Purpose <span class="pp">|</span></span>
+<span id="cb21-603"><a href="#cb21-603" aria-label="575"></a><span class="pp">|---|---|</span></span>
+<span id="cb21-604"><a href="#cb21-604" aria-label="576"></a><span class="pp">|</span> CSS selectors <span class="pp">|</span> Identify specific webpage elements <span class="pp">|</span></span>
+<span id="cb21-605"><a href="#cb21-605" aria-label="577"></a><span class="pp">|</span> <span class="in">`read_html()`</span> <span class="pp">|</span> Read the HTML structure of a webpage <span class="pp">|</span></span>
+<span id="cb21-606"><a href="#cb21-606" aria-label="578"></a><span class="pp">|</span> <span class="in">`html_elements()`</span> <span class="pp">|</span> Retrieve matching HTML elements <span class="pp">|</span></span>
+<span id="cb21-607"><a href="#cb21-607" aria-label="579"></a><span class="pp">|</span> <span class="in">`html_element()`</span> <span class="pp">|</span> Retrieve the first matching element within each input node <span class="pp">|</span></span>
+<span id="cb21-608"><a href="#cb21-608" aria-label="580"></a><span class="pp">|</span> <span class="in">`html_text2()`</span> <span class="pp">|</span> Extract readable text from HTML elements <span class="pp">|</span></span>
+<span id="cb21-609"><a href="#cb21-609" aria-label="581"></a><span class="pp">|</span> <span class="in">`html_attr()`</span> <span class="pp">|</span> Extract HTML attributes <span class="pp">|</span></span>
+<span id="cb21-610"><a href="#cb21-610" aria-label="582"></a><span class="pp">|</span> <span class="in">`str_remove()`</span> <span class="pp">|</span> Remove unwanted patterns from text <span class="pp">|</span></span>
+<span id="cb21-611"><a href="#cb21-611" aria-label="583"></a><span class="pp">|</span> <span class="in">`map()`</span> <span class="pp">|</span> Repeat scraping across multiple pages <span class="pp">|</span></span>
+<span id="cb21-612"><a href="#cb21-612" aria-label="584"></a><span class="pp">|</span> <span class="in">`list_rbind()`</span> <span class="pp">|</span> Combine multiple data frames <span class="pp">|</span></span>
+<span id="cb21-613"><a href="#cb21-613" aria-label="585"></a></span>
+<span id="cb21-614"><a href="#cb21-614" aria-label="586"></a>Web scraping allows us to collect information from webpages when an API is not available. Combining scraping with functions, iteration, and data cleaning makes the process more efficient and reproducible.</span>
+<span id="cb21-615"><a href="#cb21-615" aria-label="587"></a></span>
+<span id="cb21-616"><a href="#cb21-616" aria-label="588"></a><span class="fu">## Done!</span></span>
+<span id="cb21-617"><a href="#cb21-617" aria-label="589"></a></span>
+<span id="cb21-618"><a href="#cb21-618" aria-label="590"></a><span class="ss">- </span>Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website.</span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+
+<div class="cookie-consent-footer"><a href="#" id="open_preferences_center">Cookie Preferences</a></div></div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

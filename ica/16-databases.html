@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>16 Databases and SQL – COMP/STAT212 Portfolio</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../ica/18-interactive-viz.html" rel="next">
+<link href="../ica/15-scraping.html" rel="prev">
+<script src="../site_libs/cookie-consent/cookie-consent.js"></script>
+<link href="../site_libs/cookie-consent/cookie-consent.css" rel="stylesheet">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-4d19aefb48ad38ff2cab56a9aaa2cf90.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-5fd28e32898afb2497d041a01aebff7a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-4d19aefb48ad38ff2cab56a9aaa2cf90.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+<script type="text/javascript" charset="UTF-8">
+document.addEventListener('DOMContentLoaded', function () {
+cookieconsent.run({
+  "notice_banner_type":"simple",
+  "consent_type":"implied",
+  "palette":"light",
+  "language":"en",
+  "page_load_consent_levels":["strictly-necessary","functionality","tracking","targeting"],
+  "notice_banner_reject_button_hide":false,
+  "preferences_center_close_button_hide":false,
+  "website_name":""
+  ,
+"language":"en"
+  });
+});
+</script> 
+  
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<link rel="stylesheet" href="../style/custom.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../ica/03-adv-ggplot-notes.html">In-Class Activities</a></li><li class="breadcrumb-item"><a href="../ica/16-databases.html"><span class="chapter-title">16 Databases and SQL</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/sidebar-logo.png" alt="Portfolio sidebar illustration" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/sidebar-logo.png" alt="Portfolio sidebar illustration" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Joseph Saputra</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">TidyTuesday</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/hw1-Cappuccino Index -Joseph-Saputra.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Homework 1: TidyTuesday - Cappuccino Index Analysis</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/hw1-many-penguin.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Homework 1: TidyTuesday - Many Penguins Analysis</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/2026-09-22-urban-green-spaces.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: Urban Green Spaces</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/2026-10-20-ai-exposure-and-salaries.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: College Majors, AI Exposure, and Salaries</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/2026-10-27-ikea-furniture-prices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: IKEA Furniture Prices Around the World</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/2026-12-08-animal-shelter-lifesaving.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: Animal Shelter Lifesaving in the United States</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">In-Class Activities</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/03-adv-ggplot-notes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3 Adv Data Viz</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/04_adv_maps/code/04-adv-maps-1-notes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4 Adv Spatial Viz</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/06-wrangling-1-notes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">6 Adv Data wrangling I</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/07-wrangling-2.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">7 Adv Data wrangling II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/08-missing-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">8 Missing Data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/09-functions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">9 Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/10-base-r.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">10 Base R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/11-iteration-1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">11 Iteration I</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/12-iteration-2.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">12 Iteration II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/14-apis-2.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">14 APIs II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/15-scraping.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">15 Web Scraping</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/16-databases.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">16 Databases and SQL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/18-interactive-viz.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">18 Interactive Viz</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#learning-goals" id="toc-learning-goals" class="nav-link active" data-scroll-target="#learning-goals">🧩 Learning Goals</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#connect-to-a-database-with-dbi" id="toc-connect-to-a-database-with-dbi" class="nav-link" data-scroll-target="#connect-to-a-database-with-dbi">Connect to a Database with <code>DBI</code></a></li>
+  <li><a href="#what-is-sql" id="toc-what-is-sql" class="nav-link" data-scroll-target="#what-is-sql">What is SQL?</a></li>
+  <li><a href="#sql-with-dplyr" id="toc-sql-with-dplyr" class="nav-link" data-scroll-target="#sql-with-dplyr">SQL with <code>dplyr</code></a></li>
+  <li><a href="#build-translation-guide" id="toc-build-translation-guide" class="nav-link" data-scroll-target="#build-translation-guide">✏️ Build Translation Guide</a>
+  <ul class="collapse">
+  <li><a href="#main-sql-clauses" id="toc-main-sql-clauses" class="nav-link" data-scroll-target="#main-sql-clauses">Main SQL Clauses</a></li>
+  <li><a href="#logical-operators" id="toc-logical-operators" class="nav-link" data-scroll-target="#logical-operators">Logical Operators</a></li>
+  <li><a href="#filter-and-arrange" id="toc-filter-and-arrange" class="nav-link" data-scroll-target="#filter-and-arrange">Filter and Arrange</a></li>
+  <li><a href="#match-values-and-handle-missing-data" id="toc-match-values-and-handle-missing-data" class="nav-link" data-scroll-target="#match-values-and-handle-missing-data">Match Values and Handle Missing Data</a></li>
+  <li><a href="#select-and-rename-columns" id="toc-select-and-rename-columns" class="nav-link" data-scroll-target="#select-and-rename-columns">Select and Rename Columns</a></li>
+  <li><a href="#create-new-columns" id="toc-create-new-columns" class="nav-link" data-scroll-target="#create-new-columns">Create New Columns</a></li>
+  <li><a href="#join-tables" id="toc-join-tables" class="nav-link" data-scroll-target="#join-tables">Join Tables</a></li>
+  </ul></li>
+  <li><a href="#stack-exchange-data-explorer" id="toc-stack-exchange-data-explorer" class="nav-link" data-scroll-target="#stack-exchange-data-explorer">Stack Exchange Data Explorer</a>
+  <ul class="collapse">
+  <li><a href="#instructions" id="toc-instructions" class="nav-link" data-scroll-target="#instructions">Instructions</a></li>
+  </ul></li>
+  <li><a href="#select-queries" id="toc-select-queries" class="nav-link" data-scroll-target="#select-queries">Select Queries</a>
+  <ul class="collapse">
+  <li><a href="#filter" id="toc-filter" class="nav-link" data-scroll-target="#filter">Filter</a></li>
+  </ul></li>
+  <li><a href="#find-high-scores" id="toc-find-high-scores" class="nav-link" data-scroll-target="#find-high-scores">✏️ Find High Scores</a></li>
+  <li><a href="#search-titles-by-place" id="toc-search-titles-by-place" class="nav-link" data-scroll-target="#search-titles-by-place">✏️ Search Titles by Place</a></li>
+  <li><a href="#arrange" id="toc-arrange" class="nav-link" data-scroll-target="#arrange">Arrange</a></li>
+  <li><a href="#combine-two-tags" id="toc-combine-two-tags" class="nav-link" data-scroll-target="#combine-two-tags">✏️ Combine Two Tags</a></li>
+  <li><a href="#sql-summarization" id="toc-sql-summarization" class="nav-link" data-scroll-target="#sql-summarization">SQL Summarization</a></li>
+  <li><a href="#order-by-count" id="toc-order-by-count" class="nav-link" data-scroll-target="#order-by-count">✏️ Order by Count</a></li>
+  <li><a href="#find-common-tagsets" id="toc-find-common-tagsets" class="nav-link" data-scroll-target="#find-common-tagsets">✏️ Find Common Tagsets</a></li>
+  <li><a href="#sql-joins" id="toc-sql-joins" class="nav-link" data-scroll-target="#sql-joins">SQL Joins</a></li>
+  <li><a href="#find-top-commenters" id="toc-find-top-commenters" class="nav-link" data-scroll-target="#find-top-commenters">✏️ Find Top Commenters</a></li>
+  <li><a href="#additional-practice-where-vs.-having" id="toc-additional-practice-where-vs.-having" class="nav-link" data-scroll-target="#additional-practice-where-vs.-having">💡 Additional Practice: WHERE vs.&nbsp;HAVING</a></li>
+  <li><a href="#going-beyond" id="toc-going-beyond" class="nav-link" data-scroll-target="#going-beyond">Going Beyond</a>
+  <ul class="collapse">
+  <li><a href="#explore-cloud-database-management-systems" id="toc-explore-cloud-database-management-systems" class="nav-link" data-scroll-target="#explore-cloud-database-management-systems">Explore Cloud Database Management Systems</a></li>
+  </ul></li>
+  <li><a href="#key-takeaways" id="toc-key-takeaways" class="nav-link" data-scroll-target="#key-takeaways">💡 Key Takeaways</a></li>
+  <li><a href="#close-the-database-connection" id="toc-close-the-database-connection" class="nav-link" data-scroll-target="#close-the-database-connection">Close the Database Connection</a></li>
+  <li><a href="#done" id="toc-done" class="nav-link" data-scroll-target="#done">Done!</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content column-body" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../ica/03-adv-ggplot-notes.html">In-Class Activities</a></li><li class="breadcrumb-item"><a href="../ica/16-databases.html"><span class="chapter-title">16 Databases and SQL</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-title">16 Databases and SQL</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta column-body">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="learning-goals" class="level2">
+<h2 class="anchored" data-anchor-id="learning-goals">🧩 Learning Goals</h2>
+<p>By the end of this lesson, you should be able to:</p>
+<ul>
+<li>Develop comfort in composing SQL queries.</li>
+<li>See the connections between <code>tidyverse</code> verbs and SQL clauses.</li>
+</ul>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-label="2"></a><span class="fu">library</span>(DBI)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-label="3"></a><span class="fu">library</span>(duckdb)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-label="4"></a><span class="fu">library</span>(dbplyr)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-label="5"></a><span class="fu">library</span>(nycflights13)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>If you find yourself analyzing data within a medium or large organization, you will probably draw on data stored within a centralized <a href="https://en.wikipedia.org/wiki/Data_warehouse">data warehouse</a>.</p>
+<p>Data warehouses can contain vast collections of information, sometimes far more than a desktop or laptop computer can easily analyze.</p>
+<p>These warehouses often rely on structured data repositories called <strong>relational databases</strong>.</p>
+<p>Relational databases store data in tables, which are structured with rows and columns. Tables can be joined using related columns called keys.</p>
+</section>
+<section id="connect-to-a-database-with-dbi" class="level2">
+<h2 class="anchored" data-anchor-id="connect-to-a-database-with-dbi">Connect to a Database with <code>DBI</code></h2>
+<p>The <code>DBI</code> package (<strong>D</strong>ata<strong>b</strong>ase <strong>I</strong>nterface) provides general tools for interacting with databases from R.</p>
+<ul>
+<li>It is common for data scientists to interact with databases directly by writing SQL queries.</li>
+<li>For now, we’ll use <code>DBI</code> to connect with an in-process database, DuckDB, that runs locally on your computer.</li>
+<li>DuckDB is designed for efficient analytical queries.</li>
+</ul>
+<p>We can set up a database connection with <code>dbConnect()</code> and initialize a temporary database with <code>duckdb()</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a>con <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>())</span>
+<span id="cb2-2"><a href="#cb2-2" aria-label="2"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-label="3"></a><span class="fu">class</span>(con)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "duckdb_connection"
+attr(,"package")
+[1] "duckdb"</code></pre>
+</div>
+</div>
+<p>In a real project, we could use <code>duckdb_read_csv()</code> to store data directly into the DuckDB database without first having to read it into R.</p>
+<p>In the example below, we have a dataset on Spotify songs and store it in a database table called <code>songs</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a><span class="fu">duckdb_read_csv</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-label="2"></a>  con,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-label="3"></a>  <span class="st">"songs"</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-label="4"></a>  <span class="st">"all_spotify_songs.csv"</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-label="5"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Here, we’ll use datasets from the <code>nycflights13</code> package.</p>
+<p>The <code>DBI</code> package provides the <code>dbWriteTable()</code> function to write dataset objects to a database.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-label="1"></a><span class="fu">dbWriteTable</span>(con, <span class="st">"flights"</span>, nycflights13<span class="sc">::</span>flights)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-label="2"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-label="3"></a><span class="fu">dbWriteTable</span>(con, <span class="st">"planes"</span>, nycflights13<span class="sc">::</span>planes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We can use <code>tbl()</code>, short for table, to create connections individually to the <code>flights</code> and <code>planes</code> datasets.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-label="1"></a>flights <span class="ot">&lt;-</span> <span class="fu">tbl</span>(con, <span class="st">"flights"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-label="2"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-label="3"></a>planes <span class="ot">&lt;-</span> <span class="fu">tbl</span>(con, <span class="st">"planes"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Note that the results of <code>tbl()</code> are not quite the same as our normal data frames.</p>
+<p>Although they have class <code>tbl</code>, note that the number of rows is <code>NA</code>.</p>
+<p>The full dataset isn’t loaded into R’s memory when we use <code>tbl()</code>, so the number of rows is unknown.</p>
+<p>This behavior reduces unnecessary data transfer and allows access to parts of the data only when needed.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-label="1"></a><span class="fu">class</span>(flights)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "tbl_duckdb_connection" "tbl_dbi"               "tbl_sql"              
+[4] "tbl_lazy"              "tbl"                  </code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-label="1"></a><span class="fu">dim</span>(flights)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] NA 19</code></pre>
+</div>
+</div>
+</section>
+<section id="what-is-sql" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-sql">What is SQL?</h2>
+<p>SQL stands for Structured Query Language.</p>
+<p>It is a programming language used to query and manage data stored in a relational database.</p>
+</section>
+<section id="sql-with-dplyr" class="level2">
+<h2 class="anchored" data-anchor-id="sql-with-dplyr">SQL with <code>dplyr</code></h2>
+<p>A really nice feature of <code>dplyr</code> is that we can write R code for wrangling data and use <code>show_query()</code> to translate that code into SQL.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-label="1"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-label="2"></a>  <span class="fu">show_query</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT *
+FROM flights</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-label="1"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-label="2"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" aria-label="3"></a>    <span class="at">full_date =</span> <span class="fu">str_c</span>(</span>
+<span id="cb13-4"><a href="#cb13-4" aria-label="4"></a>      year, month, day,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-label="5"></a>      <span class="at">sep =</span> <span class="st">"-"</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-label="6"></a>    )</span>
+<span id="cb13-7"><a href="#cb13-7" aria-label="7"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-label="8"></a>  <span class="fu">show_query</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT *, CONCAT_WS('-', "year", "month", "day") AS full_date
+FROM flights</code></pre>
+</div>
+</div>
+</section>
+<section id="build-translation-guide" class="level2">
+<h2 class="anchored" data-anchor-id="build-translation-guide">✏️ Build Translation Guide</h2>
+<p>Using the code examples below, we can create a <code>dplyr</code> and SQL translation guide.</p>
+<section id="main-sql-clauses" class="level3">
+<h3 class="anchored" data-anchor-id="main-sql-clauses">Main SQL Clauses</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>R / dplyr</th>
+<th>SQL</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>select()</code></td>
+<td><code>SELECT</code></td>
+<td>Choose columns</td>
+</tr>
+<tr class="even">
+<td><code>tbl()</code></td>
+<td><code>FROM</code></td>
+<td>Choose the source table</td>
+</tr>
+<tr class="odd">
+<td><code>filter()</code></td>
+<td><code>WHERE</code></td>
+<td>Filter individual rows</td>
+</tr>
+<tr class="even">
+<td><code>arrange()</code></td>
+<td><code>ORDER BY</code></td>
+<td>Sort the results</td>
+</tr>
+<tr class="odd">
+<td><code>group_by()</code></td>
+<td><code>GROUP BY</code></td>
+<td>Organize rows into groups</td>
+</tr>
+<tr class="even">
+<td><code>summarize()</code></td>
+<td><code>SELECT</code> with aggregate functions</td>
+<td>Calculate summary statistics</td>
+</tr>
+<tr class="odd">
+<td><code>mutate()</code></td>
+<td>Expression in <code>SELECT</code></td>
+<td>Create or modify a column</td>
+</tr>
+<tr class="even">
+<td><code>rename()</code></td>
+<td><code>AS</code></td>
+<td>Rename a column</td>
+</tr>
+<tr class="odd">
+<td><code>head()</code></td>
+<td><code>LIMIT</code> or <code>TOP</code></td>
+<td>Limit the number of rows</td>
+</tr>
+<tr class="even">
+<td><code>left_join()</code></td>
+<td><code>LEFT JOIN</code></td>
+<td>Keep all rows from the left table</td>
+</tr>
+<tr class="odd">
+<td><code>inner_join()</code></td>
+<td><code>INNER JOIN</code></td>
+<td>Keep matching rows</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="logical-operators" class="level3">
+<h3 class="anchored" data-anchor-id="logical-operators">Logical Operators</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>R</th>
+<th>SQL</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>==</code></td>
+<td><code>=</code></td>
+<td>Equal to</td>
+</tr>
+<tr class="even">
+<td><code>!=</code></td>
+<td><code>&lt;&gt;</code></td>
+<td>Not equal to</td>
+</tr>
+<tr class="odd">
+<td><code>&amp;</code></td>
+<td><code>AND</code></td>
+<td>Both conditions must be true</td>
+</tr>
+<tr class="even">
+<td><code>\|</code></td>
+<td><code>OR</code></td>
+<td>At least one condition is true</td>
+</tr>
+<tr class="odd">
+<td><code>!</code></td>
+<td><code>NOT</code></td>
+<td>Reverse a condition</td>
+</tr>
+<tr class="even">
+<td><code>%in%</code></td>
+<td><code>IN</code></td>
+<td>Match one of several values</td>
+</tr>
+<tr class="odd">
+<td><code>is.na()</code></td>
+<td><code>IS NULL</code></td>
+<td>Identify missing values</td>
+</tr>
+<tr class="even">
+<td><code>!is.na()</code></td>
+<td><code>IS NOT NULL</code></td>
+<td>Identify non-missing values</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="filter-and-arrange" class="level3">
+<h3 class="anchored" data-anchor-id="filter-and-arrange">Filter and Arrange</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-label="1"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-label="2"></a>  <span class="fu">filter</span>(dest <span class="sc">==</span> <span class="st">"IAH"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-label="3"></a>  <span class="fu">arrange</span>(dep_delay) <span class="sc">|&gt;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-label="4"></a>  <span class="fu">show_query</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT *
+FROM flights
+WHERE (dest = 'IAH')
+ORDER BY dep_delay</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-label="1"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-label="2"></a>  <span class="fu">filter</span>(dest <span class="sc">==</span> <span class="st">"IAH"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-label="3"></a>  <span class="fu">arrange</span>(dep_delay) <span class="sc">|&gt;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-label="4"></a>  <span class="fu">head</span>(<span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-label="5"></a>  <span class="fu">show_query</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT *
+FROM flights
+WHERE (dest = 'IAH')
+ORDER BY dep_delay
+LIMIT 10</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-label="1"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-label="2"></a>  <span class="fu">filter</span>(dest <span class="sc">==</span> <span class="st">"IAH"</span> <span class="sc">&amp;</span> origin <span class="sc">==</span> <span class="st">"JFK"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-label="3"></a>  <span class="fu">arrange</span>(dep_delay) <span class="sc">|&gt;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-label="4"></a>  <span class="fu">show_query</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT *
+FROM flights
+WHERE (dest = 'IAH' AND origin = 'JFK')
+ORDER BY dep_delay</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-label="1"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-label="2"></a>  <span class="fu">filter</span>(dest <span class="sc">==</span> <span class="st">"IAH"</span> <span class="sc">|</span> origin <span class="sc">==</span> <span class="st">"JFK"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-label="3"></a>  <span class="fu">arrange</span>(year, month, day, <span class="fu">desc</span>(dep_delay)) <span class="sc">|&gt;</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-label="4"></a>  <span class="fu">show_query</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT *
+FROM flights
+WHERE (dest = 'IAH' OR origin = 'JFK')
+ORDER BY "year", "month", "day", dep_delay DESC</code></pre>
+</div>
+</div>
+</section>
+<section id="match-values-and-handle-missing-data" class="level3">
+<h3 class="anchored" data-anchor-id="match-values-and-handle-missing-data">Match Values and Handle Missing Data</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-label="1"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-label="2"></a>  <span class="fu">filter</span>(dest <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"IAH"</span>, <span class="st">"HOU"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-label="3"></a>  <span class="fu">show_query</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT *
+FROM flights
+WHERE (dest IN ('IAH', 'HOU'))</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-label="1"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-label="2"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(dep_delay)) <span class="sc">|&gt;</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-label="3"></a>  <span class="fu">show_query</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT *
+FROM flights
+WHERE (NOT((dep_delay IS NULL)))</code></pre>
+</div>
+</div>
+</section>
+<section id="select-and-rename-columns" class="level3">
+<h3 class="anchored" data-anchor-id="select-and-rename-columns">Select and Rename Columns</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-label="1"></a>planes <span class="sc">|&gt;</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-label="2"></a>  <span class="fu">select</span>(tailnum, type, manufacturer, model, year) <span class="sc">|&gt;</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-label="3"></a>  <span class="fu">show_query</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT tailnum, "type", manufacturer, model, "year"
+FROM planes</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-label="1"></a>planes <span class="sc">|&gt;</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-label="2"></a>  <span class="fu">select</span>(tailnum, type, manufacturer, model, year) <span class="sc">|&gt;</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-label="3"></a>  <span class="fu">rename</span>(<span class="at">year_built =</span> year) <span class="sc">|&gt;</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-label="4"></a>  <span class="fu">show_query</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT tailnum, "type", manufacturer, model, "year" AS year_built
+FROM planes</code></pre>
+</div>
+</div>
+</section>
+<section id="create-new-columns" class="level3">
+<h3 class="anchored" data-anchor-id="create-new-columns">Create New Columns</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-label="1"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-label="2"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb31-3"><a href="#cb31-3" aria-label="3"></a>    <span class="at">speed =</span> distance <span class="sc">/</span> (air_time <span class="sc">/</span> <span class="dv">60</span>)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-label="4"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-label="5"></a>  <span class="fu">show_query</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT *, "distance" / (air_time / 60.0) AS speed
+FROM flights</code></pre>
+</div>
+</div>
+<p>In SQL, creating a new column is done by placing an expression inside <code>SELECT</code> and giving it a name with <code>AS</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb33-1"><a href="#cb33-1" aria-label="1"></a><span class="kw">SELECT</span> <span class="op">*</span>,</span>
+<span id="cb33-2"><a href="#cb33-2" aria-label="2"></a>       distance <span class="op">/</span> (air_time <span class="op">/</span> <span class="fl">60.0</span>) <span class="kw">AS</span> speed</span>
+<span id="cb33-3"><a href="#cb33-3" aria-label="3"></a><span class="kw">FROM</span> flights;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="join-tables" class="level3">
+<h3 class="anchored" data-anchor-id="join-tables">Join Tables</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-label="1"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-label="2"></a>  <span class="fu">left_join</span>(planes, <span class="at">by =</span> <span class="st">"tailnum"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-label="3"></a>  <span class="fu">show_query</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;SQL&gt;
+SELECT
+  flights."year" AS "year.x",
+  "month",
+  "day",
+  dep_time,
+  sched_dep_time,
+  dep_delay,
+  arr_time,
+  sched_arr_time,
+  arr_delay,
+  carrier,
+  flight,
+  flights.tailnum AS tailnum,
+  origin,
+  dest,
+  air_time,
+  "distance",
+  "hour",
+  "minute",
+  time_hour,
+  planes."year" AS "year.y",
+  "type",
+  manufacturer,
+  model,
+  engines,
+  seats,
+  speed,
+  engine
+FROM flights
+LEFT JOIN planes
+  ON (flights.tailnum = planes.tailnum)</code></pre>
+</div>
+</div>
+<p>In SQL, we use <code>JOIN</code> to combine tables and <code>ON</code> to specify the matching columns.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb36-1"><a href="#cb36-1" aria-label="1"></a><span class="kw">SELECT</span> f.<span class="op">*</span>, p.manufacturer</span>
+<span id="cb36-2"><a href="#cb36-2" aria-label="2"></a><span class="kw">FROM</span> flights <span class="kw">AS</span> f</span>
+<span id="cb36-3"><a href="#cb36-3" aria-label="3"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> planes <span class="kw">AS</span> p</span>
+<span id="cb36-4"><a href="#cb36-4" aria-label="4"></a><span class="kw">ON</span> f.tailnum <span class="op">=</span> p.tailnum;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-note callout-titled" title="R and SQL">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>R and SQL
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Many operations we perform in R have equivalent SQL operations.</p>
+<p>Using <code>show_query()</code> helps us understand how familiar data wrangling functions are translated into SQL.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="stack-exchange-data-explorer" class="level2">
+<h2 class="anchored" data-anchor-id="stack-exchange-data-explorer">Stack Exchange Data Explorer</h2>
+<p>We will experiment with the <a href="https://data.stackexchange.com/">Stack Exchange Data Explorer</a>, a website that provides a SQL interface for Stack Exchange data.</p>
+<p>Stack Exchange powers the Stack Overflow programming question and answer site, as well as question and answer sites related to topics such as English, Travel, Bicycles, and Parenting.</p>
+<p>Stack Exchange provides an in-depth <a href="https://data.stackexchange.com/help">Data Explorer Tutorial</a>.</p>
+<p>We start with this interface to construct SQL queries on the <a href="https://data.stackexchange.com/travel/queries">Travel Data Explorer</a>.</p>
+<section id="instructions" class="level3">
+<h3 class="anchored" data-anchor-id="instructions">Instructions</h3>
+<p>Head to the Stack Exchange Data Explorer for Travel.</p>
+<p>You will see a list of queries other users have created in the past.</p>
+<p>Click on one of them to see the SQL code for the query. Then click the “Run Query” button to get results.</p>
+<p>For example, we can look at the number of <a href="https://data.stackexchange.com/travel/query/1718/up-vs-down-votes-by-day-of-week-of-question-or-answer">upvotes and downvotes for questions and answers by weekday</a>.</p>
+</section>
+</section>
+<section id="select-queries" class="level2">
+<h2 class="anchored" data-anchor-id="select-queries">Select Queries</h2>
+<p>Let’s experiment with our own queries.</p>
+<p>Click on “Compose Query” and look at the available tables.</p>
+<p>As a reminder, a table is similar to a data frame.</p>
+<ul>
+<li>Each table lists the columns stored within the table and their data types.</li>
+<li>Look through the tables for Posts, Users, and Comments.</li>
+</ul>
+<p>There’s a <a href="https://meta.stackexchange.com/a/2678">description of the tables and columns</a>, called a schema, available on Stack Exchange’s Meta Q&amp;A site.</p>
+<p>Now enter your first query in the text box and click the “Run Query” button.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb37-1"><a href="#cb37-1" aria-label="1"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-label="2"></a>    <span class="kw">Id</span>,</span>
+<span id="cb37-3"><a href="#cb37-3" aria-label="3"></a>    Title,</span>
+<span id="cb37-4"><a href="#cb37-4" aria-label="4"></a>    Score,</span>
+<span id="cb37-5"><a href="#cb37-5" aria-label="5"></a>    <span class="kw">Body</span>,</span>
+<span id="cb37-6"><a href="#cb37-6" aria-label="6"></a>    Tags</span>
+<span id="cb37-7"><a href="#cb37-7" aria-label="7"></a><span class="kw">FROM</span> Posts;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>In this query, we already see several important features of SQL:</p>
+<ul>
+<li><code>SELECT</code> determines which columns are included in the result.</li>
+<li><code>TOP (100)</code> returns a maximum of 100 rows.</li>
+<li><code>FROM Posts</code> determines the source table.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Stack Exchange Data Explorer uses Microsoft’s Transact-SQL, which supports <code>TOP</code>.</p>
+<p>In DuckDB, we can use <code>LIMIT</code> at the end of the query instead.</p>
+</div>
+</div>
+<section id="filter" class="level3">
+<h3 class="anchored" data-anchor-id="filter">Filter</h3>
+<p>From glancing at the results, it appears that this table contains both questions and answers.</p>
+<p>Let’s focus on questions.</p>
+<p>Looking at the schema description, notice that there is a <code>PostTypeId</code> column in <code>Posts</code>, and a value of <code>1</code> corresponds to questions.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb38-1"><a href="#cb38-1" aria-label="1"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-label="2"></a>    <span class="kw">Id</span>,</span>
+<span id="cb38-3"><a href="#cb38-3" aria-label="3"></a>    Title,</span>
+<span id="cb38-4"><a href="#cb38-4" aria-label="4"></a>    Score,</span>
+<span id="cb38-5"><a href="#cb38-5" aria-label="5"></a>    <span class="kw">Body</span>,</span>
+<span id="cb38-6"><a href="#cb38-6" aria-label="6"></a>    Tags</span>
+<span id="cb38-7"><a href="#cb38-7" aria-label="7"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb38-8"><a href="#cb38-8" aria-label="8"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The SQL command <code>WHERE</code> is like the <code>filter()</code> command we have been using in <code>dplyr</code>.</p>
+<p>Note that whereas we use <code>==</code> for comparison in R, SQL uses a single <code>=</code>.</p>
+</section>
+</section>
+<section id="find-high-scores" class="level2">
+<h2 class="anchored" data-anchor-id="find-high-scores">✏️ Find High Scores</h2>
+<p>Find the title and score of posts that have a score of at least 110.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb39-1"><a href="#cb39-1" aria-label="1"></a><span class="kw">SELECT</span> Title, Score</span>
+<span id="cb39-2"><a href="#cb39-2" aria-label="2"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb39-3"><a href="#cb39-3" aria-label="3"></a><span class="kw">WHERE</span> Score <span class="op">&gt;=</span> <span class="dv">110</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-label="4"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Score <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This query retrieves posts with scores of 110 or higher and sorts them from highest to lowest.</p>
+<p>Because answers may not have titles, we can also limit the results to questions.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb40-1"><a href="#cb40-1" aria-label="1"></a><span class="kw">SELECT</span> Title, Score</span>
+<span id="cb40-2"><a href="#cb40-2" aria-label="2"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb40-3"><a href="#cb40-3" aria-label="3"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-label="4"></a>    <span class="kw">AND</span> Score <span class="op">&gt;=</span> <span class="dv">110</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-label="5"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Score <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="search-titles-by-place" class="level2">
+<h2 class="anchored" data-anchor-id="search-titles-by-place">✏️ Search Titles by Place</h2>
+<p>Find posts whose title contains a place you are interested in.</p>
+<p>I chose Indonesia.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb41-1"><a href="#cb41-1" aria-label="1"></a><span class="kw">SELECT</span> <span class="kw">Id</span>, Title, Score</span>
+<span id="cb41-2"><a href="#cb41-2" aria-label="2"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb41-3"><a href="#cb41-3" aria-label="3"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-label="4"></a>    <span class="kw">AND</span> Title <span class="kw">LIKE</span> <span class="st">'%Indonesia%'</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-label="5"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Score <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>%</code> wildcard allows any number of characters to appear before or after the word “Indonesia”.</p>
+<p>This makes it possible to find questions that contain the word anywhere in their titles.</p>
+<p>We can look up an original question by adding its <code>Id</code> to the following URL:</p>
+<p><code>https://travel.stackexchange.com/questions/</code></p>
+<p>To count the number of questions, we can use <code>COUNT(*)</code> in SQL.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb42-1"><a href="#cb42-1" aria-label="1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> numQuestions</span>
+<span id="cb42-2"><a href="#cb42-2" aria-label="2"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb42-3"><a href="#cb42-3" aria-label="3"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="arrange" class="level2">
+<h2 class="anchored" data-anchor-id="arrange">Arrange</h2>
+<p>Let’s try to arrange the posts by score.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb43-1"><a href="#cb43-1" aria-label="1"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-label="2"></a>    <span class="kw">Id</span>,</span>
+<span id="cb43-3"><a href="#cb43-3" aria-label="3"></a>    Title,</span>
+<span id="cb43-4"><a href="#cb43-4" aria-label="4"></a>    Score,</span>
+<span id="cb43-5"><a href="#cb43-5" aria-label="5"></a>    <span class="kw">Body</span>,</span>
+<span id="cb43-6"><a href="#cb43-6" aria-label="6"></a>    Tags</span>
+<span id="cb43-7"><a href="#cb43-7" aria-label="7"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb43-8"><a href="#cb43-8" aria-label="8"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb43-9"><a href="#cb43-9" aria-label="9"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Score <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>ORDER BY</code> syntax is similar to R’s <code>arrange()</code>.</p>
+<ul>
+<li><code>ASC</code> means ascending order.</li>
+<li><code>DESC</code> means descending order.</li>
+</ul>
+<p>We could also find the highest-rated questions tagged “italy”.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb44-1"><a href="#cb44-1" aria-label="1"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-label="2"></a>    <span class="kw">Id</span>,</span>
+<span id="cb44-3"><a href="#cb44-3" aria-label="3"></a>    Title,</span>
+<span id="cb44-4"><a href="#cb44-4" aria-label="4"></a>    Score,</span>
+<span id="cb44-5"><a href="#cb44-5" aria-label="5"></a>    <span class="kw">Body</span>,</span>
+<span id="cb44-6"><a href="#cb44-6" aria-label="6"></a>    Tags</span>
+<span id="cb44-7"><a href="#cb44-7" aria-label="7"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb44-8"><a href="#cb44-8" aria-label="8"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb44-9"><a href="#cb44-9" aria-label="9"></a>    <span class="kw">AND</span> Tags <span class="kw">LIKE</span> <span class="st">'%&lt;italy&gt;%'</span></span>
+<span id="cb44-10"><a href="#cb44-10" aria-label="10"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Score <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="combine-two-tags" class="level2">
+<h2 class="anchored" data-anchor-id="combine-two-tags">✏️ Combine Two Tags</h2>
+<p>Pick two tags that interest you and find the top-voted posts that contain both.</p>
+<p>I chose travel questions about Indonesia and visas.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb45-1"><a href="#cb45-1" aria-label="1"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb45-2"><a href="#cb45-2" aria-label="2"></a>    <span class="kw">Id</span>,</span>
+<span id="cb45-3"><a href="#cb45-3" aria-label="3"></a>    Title,</span>
+<span id="cb45-4"><a href="#cb45-4" aria-label="4"></a>    Score,</span>
+<span id="cb45-5"><a href="#cb45-5" aria-label="5"></a>    Tags</span>
+<span id="cb45-6"><a href="#cb45-6" aria-label="6"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb45-7"><a href="#cb45-7" aria-label="7"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb45-8"><a href="#cb45-8" aria-label="8"></a>    <span class="kw">AND</span> Tags <span class="kw">LIKE</span> <span class="st">'%&lt;indonesia&gt;%'</span></span>
+<span id="cb45-9"><a href="#cb45-9" aria-label="9"></a>    <span class="kw">AND</span> Tags <span class="kw">LIKE</span> <span class="st">'%&lt;visas&gt;%'</span></span>
+<span id="cb45-10"><a href="#cb45-10" aria-label="10"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Score <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Using <code>AND</code> ensures that both tags must be present in the same post.</p>
+<p>The angle brackets help us match complete tags rather than parts of other tags.</p>
+</section>
+<section id="sql-summarization" class="level2">
+<h2 class="anchored" data-anchor-id="sql-summarization">SQL Summarization</h2>
+<p>So far, we have covered the equivalent of R’s selecting, filtering, and arranging.</p>
+<p>Let’s take a look at grouping and summarizing, which have similar structures in both R and SQL.</p>
+<p>Imagine we want to see how many posts of each type there are.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb46-1"><a href="#cb46-1" aria-label="1"></a><span class="kw">SELECT</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-label="2"></a>    PostTypeId,</span>
+<span id="cb46-3"><a href="#cb46-3" aria-label="3"></a>    <span class="fu">COUNT</span>(<span class="kw">Id</span>) <span class="kw">AS</span> numPosts</span>
+<span id="cb46-4"><a href="#cb46-4" aria-label="4"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb46-5"><a href="#cb46-5" aria-label="5"></a><span class="kw">GROUP</span> <span class="kw">BY</span> PostTypeId</span>
+<span id="cb46-6"><a href="#cb46-6" aria-label="6"></a><span class="kw">ORDER</span> <span class="kw">BY</span> PostTypeId;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Note the following characteristics of SQL summarization:</p>
+<ul>
+<li>The <code>GROUP BY</code> clause indicates the column used for grouping, much like R’s <code>group_by()</code>.</li>
+<li>Aggregate functions such as <code>COUNT()</code>, <code>SUM()</code>, and <code>AVG()</code> calculate summary statistics.</li>
+<li><code>AS</code> allows us to name the resulting column.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>SQL Aggregate Function</th>
+<th>R Equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>COUNT(*)</code></td>
+<td><code>n()</code></td>
+</tr>
+<tr class="even">
+<td><code>SUM(column)</code></td>
+<td><code>sum(column)</code></td>
+</tr>
+<tr class="odd">
+<td><code>AVG(column)</code></td>
+<td><code>mean(column)</code></td>
+</tr>
+<tr class="even">
+<td><code>MAX(column)</code></td>
+<td><code>max(column)</code></td>
+</tr>
+<tr class="odd">
+<td><code>MIN(column)</code></td>
+<td><code>min(column)</code></td>
+</tr>
+</tbody>
+</table>
+<p>SQL aggregate functions applied to a column generally ignore <code>NULL</code> values.</p>
+</section>
+<section id="order-by-count" class="level2">
+<h2 class="anchored" data-anchor-id="order-by-count">✏️ Order by Count</h2>
+<p>Change the previous query so it orders the result rows by the number of posts of that type.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb47-1"><a href="#cb47-1" aria-label="1"></a><span class="kw">SELECT</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-label="2"></a>    PostTypeId,</span>
+<span id="cb47-3"><a href="#cb47-3" aria-label="3"></a>    <span class="fu">COUNT</span>(<span class="kw">Id</span>) <span class="kw">AS</span> numPosts</span>
+<span id="cb47-4"><a href="#cb47-4" aria-label="4"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb47-5"><a href="#cb47-5" aria-label="5"></a><span class="kw">GROUP</span> <span class="kw">BY</span> PostTypeId</span>
+<span id="cb47-6"><a href="#cb47-6" aria-label="6"></a><span class="kw">ORDER</span> <span class="kw">BY</span> numPosts <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Instead of ordering by the post type, we now order by the number of posts in each group.</p>
+</section>
+<section id="find-common-tagsets" class="level2">
+<h2 class="anchored" data-anchor-id="find-common-tagsets">✏️ Find Common Tagsets</h2>
+<p>Find the most commonly used tagsets, or combinations of tags, applied to posts.</p>
+<p>This is different from finding the most common individual tags.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb48-1"><a href="#cb48-1" aria-label="1"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb48-2"><a href="#cb48-2" aria-label="2"></a>    Tags,</span>
+<span id="cb48-3"><a href="#cb48-3" aria-label="3"></a>    <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> numPosts</span>
+<span id="cb48-4"><a href="#cb48-4" aria-label="4"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb48-5"><a href="#cb48-5" aria-label="5"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb48-6"><a href="#cb48-6" aria-label="6"></a>    <span class="kw">AND</span> Tags <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb48-7"><a href="#cb48-7" aria-label="7"></a><span class="kw">GROUP</span> <span class="kw">BY</span> Tags</span>
+<span id="cb48-8"><a href="#cb48-8" aria-label="8"></a><span class="kw">ORDER</span> <span class="kw">BY</span> numPosts <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>GROUP BY Tags</code> clause groups questions with identical stored combinations of tags.</p>
+<p>The <code>COUNT(*)</code> function then counts how many questions belong to each combination.</p>
+</section>
+<section id="sql-joins" class="level2">
+<h2 class="anchored" data-anchor-id="sql-joins">SQL Joins</h2>
+<p>Finally, as with R, we often want to join data from two or more tables.</p>
+<p>The types of joins in SQL are similar to the ones we saw in R.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Join</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>INNER JOIN</code></td>
+<td>Keeps matching rows from both tables</td>
+</tr>
+<tr class="even">
+<td><code>LEFT JOIN</code></td>
+<td>Keeps all rows from the left table</td>
+</tr>
+<tr class="odd">
+<td><code>RIGHT JOIN</code></td>
+<td>Keeps all rows from the right table</td>
+</tr>
+<tr class="even">
+<td><code>FULL OUTER JOIN</code></td>
+<td>Keeps all rows from both tables</td>
+</tr>
+</tbody>
+</table>
+<p>An <code>INNER JOIN</code> requires matching information from both tables.</p>
+<p>Let’s say we wanted to enhance the earlier query to find the highest-scoring questions with additional information about each user.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb49-1"><a href="#cb49-1" aria-label="1"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb49-2"><a href="#cb49-2" aria-label="2"></a>    p.Title,</span>
+<span id="cb49-3"><a href="#cb49-3" aria-label="3"></a>    p.Score,</span>
+<span id="cb49-4"><a href="#cb49-4" aria-label="4"></a>    u.DisplayName,</span>
+<span id="cb49-5"><a href="#cb49-5" aria-label="5"></a>    u.Reputation</span>
+<span id="cb49-6"><a href="#cb49-6" aria-label="6"></a><span class="kw">FROM</span> Posts <span class="kw">AS</span> p</span>
+<span id="cb49-7"><a href="#cb49-7" aria-label="7"></a><span class="kw">JOIN</span> Users <span class="kw">AS</span> u</span>
+<span id="cb49-8"><a href="#cb49-8" aria-label="8"></a>    <span class="kw">ON</span> p.OwnerUserId <span class="op">=</span> u.<span class="kw">Id</span></span>
+<span id="cb49-9"><a href="#cb49-9" aria-label="9"></a><span class="kw">WHERE</span> p.PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb49-10"><a href="#cb49-10" aria-label="10"></a><span class="kw">ORDER</span> <span class="kw">BY</span> p.Score <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>We see a few notable items here:</p>
+<ul>
+<li>The <code>JOIN</code> keyword connects the two tables.</li>
+<li>We give the tables short names, <code>p</code> and <code>u</code>.</li>
+<li>The <code>ON</code> clause specifies the relationship between the two tables.</li>
+</ul>
+<p>In this case, <code>Posts.OwnerUserId</code> refers to <code>Users.Id</code>.</p>
+</section>
+<section id="find-top-commenters" class="level2">
+<h2 class="anchored" data-anchor-id="find-top-commenters">✏️ Find Top Commenters</h2>
+<p>Create a query similar to the one above that identifies the authors of the top-rated comments instead of posts.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb50-1"><a href="#cb50-1" aria-label="1"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb50-2"><a href="#cb50-2" aria-label="2"></a>    c.<span class="kw">Id</span> <span class="kw">AS</span> CommentId,</span>
+<span id="cb50-3"><a href="#cb50-3" aria-label="3"></a>    c.Text <span class="kw">AS</span> CommentText,</span>
+<span id="cb50-4"><a href="#cb50-4" aria-label="4"></a>    c.Score,</span>
+<span id="cb50-5"><a href="#cb50-5" aria-label="5"></a>    u.DisplayName,</span>
+<span id="cb50-6"><a href="#cb50-6" aria-label="6"></a>    u.Reputation</span>
+<span id="cb50-7"><a href="#cb50-7" aria-label="7"></a><span class="kw">FROM</span> Comments <span class="kw">AS</span> c</span>
+<span id="cb50-8"><a href="#cb50-8" aria-label="8"></a><span class="kw">JOIN</span> Users <span class="kw">AS</span> u</span>
+<span id="cb50-9"><a href="#cb50-9" aria-label="9"></a>    <span class="kw">ON</span> c.UserId <span class="op">=</span> u.<span class="kw">Id</span></span>
+<span id="cb50-10"><a href="#cb50-10" aria-label="10"></a><span class="kw">ORDER</span> <span class="kw">BY</span> c.Score <span class="kw">DESC</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Here, we join the <code>Comments</code> and <code>Users</code> tables using the user ID.</p>
+<p>This allows us to retrieve both the score of a comment and information about the person who wrote it.</p>
+<p>Because it is an inner join, comments without a matching user record are excluded.</p>
+</section>
+<section id="additional-practice-where-vs.-having" class="level2">
+<h2 class="anchored" data-anchor-id="additional-practice-where-vs.-having">💡 Additional Practice: WHERE vs.&nbsp;HAVING</h2>
+<p>One important difference in SQL is knowing when to use <code>WHERE</code> and when to use <code>HAVING</code>.</p>
+<p>This connects to the concept covered in my Exam 3 video.</p>
+<ul>
+<li><code>WHERE</code> filters individual rows before grouping.</li>
+<li><code>HAVING</code> filters grouped results after aggregation.</li>
+</ul>
+<p>Let’s use the flights database to identify airports with at least 10,000 flights from JFK.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-label="1"></a><span class="fu">dbGetQuery</span>(con, <span class="st">"</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-label="2"></a><span class="st">  SELECT</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-label="3"></a><span class="st">      dest,</span></span>
+<span id="cb51-4"><a href="#cb51-4" aria-label="4"></a><span class="st">      COUNT(*) AS numFlights</span></span>
+<span id="cb51-5"><a href="#cb51-5" aria-label="5"></a><span class="st">  FROM flights</span></span>
+<span id="cb51-6"><a href="#cb51-6" aria-label="6"></a><span class="st">  WHERE origin = 'JFK'</span></span>
+<span id="cb51-7"><a href="#cb51-7" aria-label="7"></a><span class="st">  GROUP BY dest</span></span>
+<span id="cb51-8"><a href="#cb51-8" aria-label="8"></a><span class="st">  HAVING COUNT(*) &gt;= 10000</span></span>
+<span id="cb51-9"><a href="#cb51-9" aria-label="9"></a><span class="st">  ORDER BY numFlights DESC</span></span>
+<span id="cb51-10"><a href="#cb51-10" aria-label="10"></a><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  dest numFlights
+1  LAX      11262</code></pre>
+</div>
+</div>
+<p>In this example:</p>
+<ol type="1">
+<li><code>WHERE</code> keeps only flights departing from JFK.</li>
+<li><code>GROUP BY</code> groups the flights by destination.</li>
+<li><code>COUNT(*)</code> counts the flights in each group.</li>
+<li><code>HAVING</code> keeps destinations with at least 10,000 flights.</li>
+<li><code>ORDER BY</code> sorts destinations by their flight counts.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Why the Difference Matters">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Why the Difference Matters
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If we want to filter a condition involving individual rows, use <code>WHERE</code>.</p>
+<p>If we want to filter a condition involving grouped results, such as a total, count, or average, use <code>HAVING</code>.</p>
+</div>
+</div>
+</section>
+<section id="going-beyond" class="level2">
+<h2 class="anchored" data-anchor-id="going-beyond">Going Beyond</h2>
+<section id="explore-cloud-database-management-systems" class="level3">
+<h3 class="anchored" data-anchor-id="explore-cloud-database-management-systems">Explore Cloud Database Management Systems</h3>
+<p>Relational databases can also be hosted in the cloud.</p>
+<p>Two examples are:</p>
+<ul>
+<li><a href="https://aws.amazon.com/redshift/">Amazon Redshift</a></li>
+<li><a href="https://cloud.google.com/bigquery/">Google BigQuery</a></li>
+</ul>
+<p>These tools allow organizations to store and analyze large datasets without requiring all the data to be stored locally on one computer.</p>
+<p>For additional practice with SQL, the <a href="https://mystery.knightlab.com/">SQL Murder Mystery</a> provides an interactive problem-solving exercise.</p>
+</section>
+</section>
+<section id="key-takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="key-takeaways">💡 Key Takeaways</h2>
+<ul>
+<li>Relational databases organize information into tables.</li>
+<li>SQL allows us to retrieve, filter, summarize, and join data.</li>
+<li>Many SQL operations have equivalents in <code>dplyr</code>.</li>
+<li>Aggregation creates summaries of groups of observations.</li>
+<li>Joining tables allows us to combine related information.</li>
+<li><code>WHERE</code> and <code>HAVING</code> filter at different stages of a query.</li>
+</ul>
+</section>
+<section id="close-the-database-connection" class="level2">
+<h2 class="anchored" data-anchor-id="close-the-database-connection">Close the Database Connection</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-label="1"></a><span class="fu">dbDisconnect</span>(con)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="done" class="level2">
+<h2 class="anchored" data-anchor-id="done">Done!</h2>
+<ul>
+<li>Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website.</li>
+</ul>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation column-body">
+  <div class="nav-page nav-page-previous">
+      <a href="../ica/15-scraping.html" class="pagination-link" aria-label="15 Web Scraping">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">15 Web Scraping</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../ica/18-interactive-viz.html" class="pagination-link" aria-label="18 Interactive Viz">
+        <span class="nav-page-text"><span class="chapter-title">18 Interactive Viz</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb54-1"><a href="#cb54-1" aria-label="1"></a><span class="co">---</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-label="2"></a><span class="an">title:</span><span class="co"> "16 Databases and SQL"</span></span>
+<span id="cb54-3"><a href="#cb54-3" aria-label="3"></a><span class="co">---</span></span>
+<span id="cb54-4"><a href="#cb54-4" aria-label="4"></a></span>
+<span id="cb54-5"><a href="#cb54-5" aria-label="5"></a><span class="fu">## 🧩 Learning Goals</span></span>
+<span id="cb54-6"><a href="#cb54-6" aria-label="6"></a></span>
+<span id="cb54-7"><a href="#cb54-7" aria-label="7"></a>By the end of this lesson, you should be able to:</span>
+<span id="cb54-8"><a href="#cb54-8" aria-label="8"></a></span>
+<span id="cb54-9"><a href="#cb54-9" aria-label="9"></a><span class="ss">- </span>Develop comfort in composing SQL queries.</span>
+<span id="cb54-10"><a href="#cb54-10" aria-label="10"></a><span class="ss">- </span>See the connections between <span class="in">`tidyverse`</span> verbs and SQL clauses.</span>
+<span id="cb54-11"><a href="#cb54-11" aria-label="11"></a></span>
+<span id="cb54-12"><a href="#cb54-12" aria-label="12"></a><span class="in">```{r setup_16}</span></span>
+<span id="cb54-13"><a href="#cb54-13" aria-label="13"></a><span class="co">#| message: false</span></span>
+<span id="cb54-14"><a href="#cb54-14" aria-label="14"></a></span>
+<span id="cb54-15"><a href="#cb54-15" aria-label="15"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb54-16"><a href="#cb54-16" aria-label="16"></a><span class="fu">library</span>(DBI)</span>
+<span id="cb54-17"><a href="#cb54-17" aria-label="17"></a><span class="fu">library</span>(duckdb)</span>
+<span id="cb54-18"><a href="#cb54-18" aria-label="18"></a><span class="fu">library</span>(dbplyr)</span>
+<span id="cb54-19"><a href="#cb54-19" aria-label="19"></a><span class="fu">library</span>(nycflights13)</span>
+<span id="cb54-20"><a href="#cb54-20" aria-label="20"></a><span class="in">```</span></span>
+<span id="cb54-21"><a href="#cb54-21" aria-label="21"></a></span>
+<span id="cb54-22"><a href="#cb54-22" aria-label="22"></a><span class="fu">## Introduction</span></span>
+<span id="cb54-23"><a href="#cb54-23" aria-label="23"></a></span>
+<span id="cb54-24"><a href="#cb54-24" aria-label="24"></a>If you find yourself analyzing data within a medium or large organization, you will probably draw on data stored within a centralized <span class="co">[</span><span class="ot">data warehouse</span><span class="co">](https://en.wikipedia.org/wiki/Data_warehouse)</span>.</span>
+<span id="cb54-25"><a href="#cb54-25" aria-label="25"></a></span>
+<span id="cb54-26"><a href="#cb54-26" aria-label="26"></a>Data warehouses can contain vast collections of information, sometimes far more than a desktop or laptop computer can easily analyze.</span>
+<span id="cb54-27"><a href="#cb54-27" aria-label="27"></a></span>
+<span id="cb54-28"><a href="#cb54-28" aria-label="28"></a>These warehouses often rely on structured data repositories called **relational databases**.</span>
+<span id="cb54-29"><a href="#cb54-29" aria-label="29"></a></span>
+<span id="cb54-30"><a href="#cb54-30" aria-label="30"></a>Relational databases store data in tables, which are structured with rows and columns. Tables can be joined using related columns called keys.</span>
+<span id="cb54-31"><a href="#cb54-31" aria-label="31"></a></span>
+<span id="cb54-32"><a href="#cb54-32" aria-label="32"></a><span class="fu">## Connect to a Database with `DBI`</span></span>
+<span id="cb54-33"><a href="#cb54-33" aria-label="33"></a></span>
+<span id="cb54-34"><a href="#cb54-34" aria-label="34"></a>The <span class="in">`DBI`</span> package (**D**ata**b**ase **I**nterface) provides general tools for interacting with databases from R.</span>
+<span id="cb54-35"><a href="#cb54-35" aria-label="35"></a></span>
+<span id="cb54-36"><a href="#cb54-36" aria-label="36"></a><span class="ss">- </span>It is common for data scientists to interact with databases directly by writing SQL queries.</span>
+<span id="cb54-37"><a href="#cb54-37" aria-label="37"></a><span class="ss">- </span>For now, we'll use <span class="in">`DBI`</span> to connect with an in-process database, DuckDB, that runs locally on your computer.</span>
+<span id="cb54-38"><a href="#cb54-38" aria-label="38"></a><span class="ss">- </span>DuckDB is designed for efficient analytical queries.</span>
+<span id="cb54-39"><a href="#cb54-39" aria-label="39"></a></span>
+<span id="cb54-40"><a href="#cb54-40" aria-label="40"></a>We can set up a database connection with <span class="in">`dbConnect()`</span> and initialize a temporary database with <span class="in">`duckdb()`</span>.</span>
+<span id="cb54-41"><a href="#cb54-41" aria-label="41"></a></span>
+<span id="cb54-44"><a href="#cb54-44" aria-label="42"></a><span class="in">```{r}</span></span>
+<span id="cb54-45"><a href="#cb54-45" aria-label="43"></a>con <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(duckdb<span class="sc">::</span><span class="fu">duckdb</span>())</span>
+<span id="cb54-46"><a href="#cb54-46" aria-label="44"></a></span>
+<span id="cb54-47"><a href="#cb54-47" aria-label="45"></a><span class="fu">class</span>(con)</span>
+<span id="cb54-48"><a href="#cb54-48" aria-label="46"></a><span class="in">```</span></span>
+<span id="cb54-49"><a href="#cb54-49" aria-label="47"></a></span>
+<span id="cb54-50"><a href="#cb54-50" aria-label="48"></a>In a real project, we could use <span class="in">`duckdb_read_csv()`</span> to store data directly into the DuckDB database without first having to read it into R.</span>
+<span id="cb54-51"><a href="#cb54-51" aria-label="49"></a></span>
+<span id="cb54-52"><a href="#cb54-52" aria-label="50"></a>In the example below, we have a dataset on Spotify songs and store it in a database table called <span class="in">`songs`</span>.</span>
+<span id="cb54-53"><a href="#cb54-53" aria-label="51"></a></span>
+<span id="cb54-56"><a href="#cb54-56" aria-label="52"></a><span class="in">```{r}</span></span>
+<span id="cb54-57"><a href="#cb54-57" aria-label="53"></a><span class="co">#| eval: false</span></span>
+<span id="cb54-58"><a href="#cb54-58" aria-label="54"></a></span>
+<span id="cb54-59"><a href="#cb54-59" aria-label="55"></a><span class="fu">duckdb_read_csv</span>(</span>
+<span id="cb54-60"><a href="#cb54-60" aria-label="56"></a>  con,</span>
+<span id="cb54-61"><a href="#cb54-61" aria-label="57"></a>  <span class="st">"songs"</span>,</span>
+<span id="cb54-62"><a href="#cb54-62" aria-label="58"></a>  <span class="st">"all_spotify_songs.csv"</span></span>
+<span id="cb54-63"><a href="#cb54-63" aria-label="59"></a>)</span>
+<span id="cb54-64"><a href="#cb54-64" aria-label="60"></a><span class="in">```</span></span>
+<span id="cb54-65"><a href="#cb54-65" aria-label="61"></a></span>
+<span id="cb54-66"><a href="#cb54-66" aria-label="62"></a>Here, we'll use datasets from the <span class="in">`nycflights13`</span> package.</span>
+<span id="cb54-67"><a href="#cb54-67" aria-label="63"></a></span>
+<span id="cb54-68"><a href="#cb54-68" aria-label="64"></a>The <span class="in">`DBI`</span> package provides the <span class="in">`dbWriteTable()`</span> function to write dataset objects to a database.</span>
+<span id="cb54-69"><a href="#cb54-69" aria-label="65"></a></span>
+<span id="cb54-72"><a href="#cb54-72" aria-label="66"></a><span class="in">```{r}</span></span>
+<span id="cb54-73"><a href="#cb54-73" aria-label="67"></a><span class="fu">dbWriteTable</span>(con, <span class="st">"flights"</span>, nycflights13<span class="sc">::</span>flights)</span>
+<span id="cb54-74"><a href="#cb54-74" aria-label="68"></a></span>
+<span id="cb54-75"><a href="#cb54-75" aria-label="69"></a><span class="fu">dbWriteTable</span>(con, <span class="st">"planes"</span>, nycflights13<span class="sc">::</span>planes)</span>
+<span id="cb54-76"><a href="#cb54-76" aria-label="70"></a><span class="in">```</span></span>
+<span id="cb54-77"><a href="#cb54-77" aria-label="71"></a></span>
+<span id="cb54-78"><a href="#cb54-78" aria-label="72"></a>We can use <span class="in">`tbl()`</span>, short for table, to create connections individually to the <span class="in">`flights`</span> and <span class="in">`planes`</span> datasets.</span>
+<span id="cb54-79"><a href="#cb54-79" aria-label="73"></a></span>
+<span id="cb54-82"><a href="#cb54-82" aria-label="74"></a><span class="in">```{r}</span></span>
+<span id="cb54-83"><a href="#cb54-83" aria-label="75"></a>flights <span class="ot">&lt;-</span> <span class="fu">tbl</span>(con, <span class="st">"flights"</span>)</span>
+<span id="cb54-84"><a href="#cb54-84" aria-label="76"></a></span>
+<span id="cb54-85"><a href="#cb54-85" aria-label="77"></a>planes <span class="ot">&lt;-</span> <span class="fu">tbl</span>(con, <span class="st">"planes"</span>)</span>
+<span id="cb54-86"><a href="#cb54-86" aria-label="78"></a><span class="in">```</span></span>
+<span id="cb54-87"><a href="#cb54-87" aria-label="79"></a></span>
+<span id="cb54-88"><a href="#cb54-88" aria-label="80"></a>Note that the results of <span class="in">`tbl()`</span> are not quite the same as our normal data frames.</span>
+<span id="cb54-89"><a href="#cb54-89" aria-label="81"></a></span>
+<span id="cb54-90"><a href="#cb54-90" aria-label="82"></a>Although they have class <span class="in">`tbl`</span>, note that the number of rows is <span class="in">`NA`</span>.</span>
+<span id="cb54-91"><a href="#cb54-91" aria-label="83"></a></span>
+<span id="cb54-92"><a href="#cb54-92" aria-label="84"></a>The full dataset isn't loaded into R's memory when we use <span class="in">`tbl()`</span>, so the number of rows is unknown.</span>
+<span id="cb54-93"><a href="#cb54-93" aria-label="85"></a></span>
+<span id="cb54-94"><a href="#cb54-94" aria-label="86"></a>This behavior reduces unnecessary data transfer and allows access to parts of the data only when needed.</span>
+<span id="cb54-95"><a href="#cb54-95" aria-label="87"></a></span>
+<span id="cb54-98"><a href="#cb54-98" aria-label="88"></a><span class="in">```{r}</span></span>
+<span id="cb54-99"><a href="#cb54-99" aria-label="89"></a><span class="fu">class</span>(flights)</span>
+<span id="cb54-100"><a href="#cb54-100" aria-label="90"></a></span>
+<span id="cb54-101"><a href="#cb54-101" aria-label="91"></a><span class="fu">dim</span>(flights)</span>
+<span id="cb54-102"><a href="#cb54-102" aria-label="92"></a><span class="in">```</span></span>
+<span id="cb54-103"><a href="#cb54-103" aria-label="93"></a></span>
+<span id="cb54-104"><a href="#cb54-104" aria-label="94"></a><span class="fu">## What is SQL?</span></span>
+<span id="cb54-105"><a href="#cb54-105" aria-label="95"></a></span>
+<span id="cb54-106"><a href="#cb54-106" aria-label="96"></a>SQL stands for Structured Query Language.</span>
+<span id="cb54-107"><a href="#cb54-107" aria-label="97"></a></span>
+<span id="cb54-108"><a href="#cb54-108" aria-label="98"></a>It is a programming language used to query and manage data stored in a relational database.</span>
+<span id="cb54-109"><a href="#cb54-109" aria-label="99"></a></span>
+<span id="cb54-110"><a href="#cb54-110" aria-label="100"></a><span class="fu">## SQL with `dplyr`</span></span>
+<span id="cb54-111"><a href="#cb54-111" aria-label="101"></a></span>
+<span id="cb54-112"><a href="#cb54-112" aria-label="102"></a>A really nice feature of <span class="in">`dplyr`</span> is that we can write R code for wrangling data and use <span class="in">`show_query()`</span> to translate that code into SQL.</span>
+<span id="cb54-113"><a href="#cb54-113" aria-label="103"></a></span>
+<span id="cb54-116"><a href="#cb54-116" aria-label="104"></a><span class="in">```{r}</span></span>
+<span id="cb54-117"><a href="#cb54-117" aria-label="105"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb54-118"><a href="#cb54-118" aria-label="106"></a>  <span class="fu">show_query</span>()</span>
+<span id="cb54-119"><a href="#cb54-119" aria-label="107"></a></span>
+<span id="cb54-120"><a href="#cb54-120" aria-label="108"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb54-121"><a href="#cb54-121" aria-label="109"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb54-122"><a href="#cb54-122" aria-label="110"></a>    <span class="at">full_date =</span> <span class="fu">str_c</span>(</span>
+<span id="cb54-123"><a href="#cb54-123" aria-label="111"></a>      year, month, day,</span>
+<span id="cb54-124"><a href="#cb54-124" aria-label="112"></a>      <span class="at">sep =</span> <span class="st">"-"</span></span>
+<span id="cb54-125"><a href="#cb54-125" aria-label="113"></a>    )</span>
+<span id="cb54-126"><a href="#cb54-126" aria-label="114"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb54-127"><a href="#cb54-127" aria-label="115"></a>  <span class="fu">show_query</span>()</span>
+<span id="cb54-128"><a href="#cb54-128" aria-label="116"></a><span class="in">```</span></span>
+<span id="cb54-129"><a href="#cb54-129" aria-label="117"></a></span>
+<span id="cb54-130"><a href="#cb54-130" aria-label="118"></a><span class="fu">## ✏️ Build Translation Guide</span></span>
+<span id="cb54-131"><a href="#cb54-131" aria-label="119"></a></span>
+<span id="cb54-132"><a href="#cb54-132" aria-label="120"></a>Using the code examples below, we can create a <span class="in">`dplyr`</span> and SQL translation guide.</span>
+<span id="cb54-133"><a href="#cb54-133" aria-label="121"></a></span>
+<span id="cb54-134"><a href="#cb54-134" aria-label="122"></a><span class="fu">### Main SQL Clauses</span></span>
+<span id="cb54-135"><a href="#cb54-135" aria-label="123"></a></span>
+<span id="cb54-136"><a href="#cb54-136" aria-label="124"></a><span class="pp">|</span> R / dplyr <span class="pp">|</span> SQL <span class="pp">|</span> Purpose <span class="pp">|</span></span>
+<span id="cb54-137"><a href="#cb54-137" aria-label="125"></a><span class="pp">|---|---|---|</span></span>
+<span id="cb54-138"><a href="#cb54-138" aria-label="126"></a><span class="pp">|</span> <span class="in">`select()`</span> <span class="pp">|</span> <span class="in">`SELECT`</span> <span class="pp">|</span> Choose columns <span class="pp">|</span></span>
+<span id="cb54-139"><a href="#cb54-139" aria-label="127"></a><span class="pp">|</span> <span class="in">`tbl()`</span> <span class="pp">|</span> <span class="in">`FROM`</span> <span class="pp">|</span> Choose the source table <span class="pp">|</span></span>
+<span id="cb54-140"><a href="#cb54-140" aria-label="128"></a><span class="pp">|</span> <span class="in">`filter()`</span> <span class="pp">|</span> <span class="in">`WHERE`</span> <span class="pp">|</span> Filter individual rows <span class="pp">|</span></span>
+<span id="cb54-141"><a href="#cb54-141" aria-label="129"></a><span class="pp">|</span> <span class="in">`arrange()`</span> <span class="pp">|</span> <span class="in">`ORDER BY`</span> <span class="pp">|</span> Sort the results <span class="pp">|</span></span>
+<span id="cb54-142"><a href="#cb54-142" aria-label="130"></a><span class="pp">|</span> <span class="in">`group_by()`</span> <span class="pp">|</span> <span class="in">`GROUP BY`</span> <span class="pp">|</span> Organize rows into groups <span class="pp">|</span></span>
+<span id="cb54-143"><a href="#cb54-143" aria-label="131"></a><span class="pp">|</span> <span class="in">`summarize()`</span> <span class="pp">|</span> <span class="in">`SELECT`</span> with aggregate functions <span class="pp">|</span> Calculate summary statistics <span class="pp">|</span></span>
+<span id="cb54-144"><a href="#cb54-144" aria-label="132"></a><span class="pp">|</span> <span class="in">`mutate()`</span> <span class="pp">|</span> Expression in <span class="in">`SELECT`</span> <span class="pp">|</span> Create or modify a column <span class="pp">|</span></span>
+<span id="cb54-145"><a href="#cb54-145" aria-label="133"></a><span class="pp">|</span> <span class="in">`rename()`</span> <span class="pp">|</span> <span class="in">`AS`</span> <span class="pp">|</span> Rename a column <span class="pp">|</span></span>
+<span id="cb54-146"><a href="#cb54-146" aria-label="134"></a><span class="pp">|</span> <span class="in">`head()`</span> <span class="pp">|</span> <span class="in">`LIMIT`</span> or <span class="in">`TOP`</span> <span class="pp">|</span> Limit the number of rows <span class="pp">|</span></span>
+<span id="cb54-147"><a href="#cb54-147" aria-label="135"></a><span class="pp">|</span> <span class="in">`left_join()`</span> <span class="pp">|</span> <span class="in">`LEFT JOIN`</span> <span class="pp">|</span> Keep all rows from the left table <span class="pp">|</span></span>
+<span id="cb54-148"><a href="#cb54-148" aria-label="136"></a><span class="pp">|</span> <span class="in">`inner_join()`</span> <span class="pp">|</span> <span class="in">`INNER JOIN`</span> <span class="pp">|</span> Keep matching rows <span class="pp">|</span></span>
+<span id="cb54-149"><a href="#cb54-149" aria-label="137"></a></span>
+<span id="cb54-150"><a href="#cb54-150" aria-label="138"></a><span class="fu">### Logical Operators</span></span>
+<span id="cb54-151"><a href="#cb54-151" aria-label="139"></a></span>
+<span id="cb54-152"><a href="#cb54-152" aria-label="140"></a><span class="pp">|</span> R <span class="pp">|</span> SQL <span class="pp">|</span> Meaning <span class="pp">|</span></span>
+<span id="cb54-153"><a href="#cb54-153" aria-label="141"></a><span class="pp">|---|---|---|</span></span>
+<span id="cb54-154"><a href="#cb54-154" aria-label="142"></a><span class="pp">|</span> <span class="in">`==`</span> <span class="pp">|</span> <span class="in">`=`</span> <span class="pp">|</span> Equal to <span class="pp">|</span></span>
+<span id="cb54-155"><a href="#cb54-155" aria-label="143"></a><span class="pp">|</span> <span class="in">`!=`</span> <span class="pp">|</span> <span class="in">`&lt;&gt;`</span> <span class="pp">|</span> Not equal to <span class="pp">|</span></span>
+<span id="cb54-156"><a href="#cb54-156" aria-label="144"></a><span class="pp">|</span> <span class="in">`&amp;`</span> <span class="pp">|</span> <span class="in">`AND`</span> <span class="pp">|</span> Both conditions must be true <span class="pp">|</span></span>
+<span id="cb54-157"><a href="#cb54-157" aria-label="145"></a><span class="pp">|</span> <span class="in">`\|`</span> <span class="pp">|</span> <span class="in">`OR`</span> <span class="pp">|</span> At least one condition is true <span class="pp">|</span></span>
+<span id="cb54-158"><a href="#cb54-158" aria-label="146"></a><span class="pp">|</span> <span class="in">`!`</span> <span class="pp">|</span> <span class="in">`NOT`</span> <span class="pp">|</span> Reverse a condition <span class="pp">|</span></span>
+<span id="cb54-159"><a href="#cb54-159" aria-label="147"></a><span class="pp">|</span> <span class="in">`%in%`</span> <span class="pp">|</span> <span class="in">`IN`</span> <span class="pp">|</span> Match one of several values <span class="pp">|</span></span>
+<span id="cb54-160"><a href="#cb54-160" aria-label="148"></a><span class="pp">|</span> <span class="in">`is.na()`</span> <span class="pp">|</span> <span class="in">`IS NULL`</span> <span class="pp">|</span> Identify missing values <span class="pp">|</span></span>
+<span id="cb54-161"><a href="#cb54-161" aria-label="149"></a><span class="pp">|</span> <span class="in">`!is.na()`</span> <span class="pp">|</span> <span class="in">`IS NOT NULL`</span> <span class="pp">|</span> Identify non-missing values <span class="pp">|</span></span>
+<span id="cb54-162"><a href="#cb54-162" aria-label="150"></a></span>
+<span id="cb54-163"><a href="#cb54-163" aria-label="151"></a><span class="fu">### Filter and Arrange</span></span>
+<span id="cb54-164"><a href="#cb54-164" aria-label="152"></a></span>
+<span id="cb54-167"><a href="#cb54-167" aria-label="153"></a><span class="in">```{r}</span></span>
+<span id="cb54-168"><a href="#cb54-168" aria-label="154"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb54-169"><a href="#cb54-169" aria-label="155"></a>  <span class="fu">filter</span>(dest <span class="sc">==</span> <span class="st">"IAH"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb54-170"><a href="#cb54-170" aria-label="156"></a>  <span class="fu">arrange</span>(dep_delay) <span class="sc">|&gt;</span></span>
+<span id="cb54-171"><a href="#cb54-171" aria-label="157"></a>  <span class="fu">show_query</span>()</span>
+<span id="cb54-172"><a href="#cb54-172" aria-label="158"></a></span>
+<span id="cb54-173"><a href="#cb54-173" aria-label="159"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb54-174"><a href="#cb54-174" aria-label="160"></a>  <span class="fu">filter</span>(dest <span class="sc">==</span> <span class="st">"IAH"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb54-175"><a href="#cb54-175" aria-label="161"></a>  <span class="fu">arrange</span>(dep_delay) <span class="sc">|&gt;</span></span>
+<span id="cb54-176"><a href="#cb54-176" aria-label="162"></a>  <span class="fu">head</span>(<span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb54-177"><a href="#cb54-177" aria-label="163"></a>  <span class="fu">show_query</span>()</span>
+<span id="cb54-178"><a href="#cb54-178" aria-label="164"></a></span>
+<span id="cb54-179"><a href="#cb54-179" aria-label="165"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb54-180"><a href="#cb54-180" aria-label="166"></a>  <span class="fu">filter</span>(dest <span class="sc">==</span> <span class="st">"IAH"</span> <span class="sc">&amp;</span> origin <span class="sc">==</span> <span class="st">"JFK"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb54-181"><a href="#cb54-181" aria-label="167"></a>  <span class="fu">arrange</span>(dep_delay) <span class="sc">|&gt;</span></span>
+<span id="cb54-182"><a href="#cb54-182" aria-label="168"></a>  <span class="fu">show_query</span>()</span>
+<span id="cb54-183"><a href="#cb54-183" aria-label="169"></a></span>
+<span id="cb54-184"><a href="#cb54-184" aria-label="170"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb54-185"><a href="#cb54-185" aria-label="171"></a>  <span class="fu">filter</span>(dest <span class="sc">==</span> <span class="st">"IAH"</span> <span class="sc">|</span> origin <span class="sc">==</span> <span class="st">"JFK"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb54-186"><a href="#cb54-186" aria-label="172"></a>  <span class="fu">arrange</span>(year, month, day, <span class="fu">desc</span>(dep_delay)) <span class="sc">|&gt;</span></span>
+<span id="cb54-187"><a href="#cb54-187" aria-label="173"></a>  <span class="fu">show_query</span>()</span>
+<span id="cb54-188"><a href="#cb54-188" aria-label="174"></a><span class="in">```</span></span>
+<span id="cb54-189"><a href="#cb54-189" aria-label="175"></a></span>
+<span id="cb54-190"><a href="#cb54-190" aria-label="176"></a><span class="fu">### Match Values and Handle Missing Data</span></span>
+<span id="cb54-191"><a href="#cb54-191" aria-label="177"></a></span>
+<span id="cb54-194"><a href="#cb54-194" aria-label="178"></a><span class="in">```{r}</span></span>
+<span id="cb54-195"><a href="#cb54-195" aria-label="179"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb54-196"><a href="#cb54-196" aria-label="180"></a>  <span class="fu">filter</span>(dest <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"IAH"</span>, <span class="st">"HOU"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb54-197"><a href="#cb54-197" aria-label="181"></a>  <span class="fu">show_query</span>()</span>
+<span id="cb54-198"><a href="#cb54-198" aria-label="182"></a></span>
+<span id="cb54-199"><a href="#cb54-199" aria-label="183"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb54-200"><a href="#cb54-200" aria-label="184"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(dep_delay)) <span class="sc">|&gt;</span></span>
+<span id="cb54-201"><a href="#cb54-201" aria-label="185"></a>  <span class="fu">show_query</span>()</span>
+<span id="cb54-202"><a href="#cb54-202" aria-label="186"></a><span class="in">```</span></span>
+<span id="cb54-203"><a href="#cb54-203" aria-label="187"></a></span>
+<span id="cb54-204"><a href="#cb54-204" aria-label="188"></a><span class="fu">### Select and Rename Columns</span></span>
+<span id="cb54-205"><a href="#cb54-205" aria-label="189"></a></span>
+<span id="cb54-208"><a href="#cb54-208" aria-label="190"></a><span class="in">```{r}</span></span>
+<span id="cb54-209"><a href="#cb54-209" aria-label="191"></a>planes <span class="sc">|&gt;</span></span>
+<span id="cb54-210"><a href="#cb54-210" aria-label="192"></a>  <span class="fu">select</span>(tailnum, type, manufacturer, model, year) <span class="sc">|&gt;</span></span>
+<span id="cb54-211"><a href="#cb54-211" aria-label="193"></a>  <span class="fu">show_query</span>()</span>
+<span id="cb54-212"><a href="#cb54-212" aria-label="194"></a></span>
+<span id="cb54-213"><a href="#cb54-213" aria-label="195"></a>planes <span class="sc">|&gt;</span></span>
+<span id="cb54-214"><a href="#cb54-214" aria-label="196"></a>  <span class="fu">select</span>(tailnum, type, manufacturer, model, year) <span class="sc">|&gt;</span></span>
+<span id="cb54-215"><a href="#cb54-215" aria-label="197"></a>  <span class="fu">rename</span>(<span class="at">year_built =</span> year) <span class="sc">|&gt;</span></span>
+<span id="cb54-216"><a href="#cb54-216" aria-label="198"></a>  <span class="fu">show_query</span>()</span>
+<span id="cb54-217"><a href="#cb54-217" aria-label="199"></a><span class="in">```</span></span>
+<span id="cb54-218"><a href="#cb54-218" aria-label="200"></a></span>
+<span id="cb54-219"><a href="#cb54-219" aria-label="201"></a><span class="fu">### Create New Columns</span></span>
+<span id="cb54-220"><a href="#cb54-220" aria-label="202"></a></span>
+<span id="cb54-223"><a href="#cb54-223" aria-label="203"></a><span class="in">```{r}</span></span>
+<span id="cb54-224"><a href="#cb54-224" aria-label="204"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb54-225"><a href="#cb54-225" aria-label="205"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb54-226"><a href="#cb54-226" aria-label="206"></a>    <span class="at">speed =</span> distance <span class="sc">/</span> (air_time <span class="sc">/</span> <span class="dv">60</span>)</span>
+<span id="cb54-227"><a href="#cb54-227" aria-label="207"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb54-228"><a href="#cb54-228" aria-label="208"></a>  <span class="fu">show_query</span>()</span>
+<span id="cb54-229"><a href="#cb54-229" aria-label="209"></a><span class="in">```</span></span>
+<span id="cb54-230"><a href="#cb54-230" aria-label="210"></a></span>
+<span id="cb54-231"><a href="#cb54-231" aria-label="211"></a>In SQL, creating a new column is done by placing an expression inside <span class="in">`SELECT`</span> and giving it a name with <span class="in">`AS`</span>.</span>
+<span id="cb54-232"><a href="#cb54-232" aria-label="212"></a></span>
+<span id="cb54-233"><a href="#cb54-233" aria-label="213"></a><span class="in">```sql</span></span>
+<span id="cb54-234"><a href="#cb54-234" aria-label="214"></a><span class="kw">SELECT</span> <span class="op">*</span>,</span>
+<span id="cb54-235"><a href="#cb54-235" aria-label="215"></a>       distance <span class="op">/</span> (air_time <span class="op">/</span> <span class="fl">60.0</span>) <span class="kw">AS</span> speed</span>
+<span id="cb54-236"><a href="#cb54-236" aria-label="216"></a><span class="kw">FROM</span> flights;</span>
+<span id="cb54-237"><a href="#cb54-237" aria-label="217"></a><span class="in">```</span></span>
+<span id="cb54-238"><a href="#cb54-238" aria-label="218"></a></span>
+<span id="cb54-239"><a href="#cb54-239" aria-label="219"></a><span class="fu">### Join Tables</span></span>
+<span id="cb54-240"><a href="#cb54-240" aria-label="220"></a></span>
+<span id="cb54-243"><a href="#cb54-243" aria-label="221"></a><span class="in">```{r}</span></span>
+<span id="cb54-244"><a href="#cb54-244" aria-label="222"></a>flights <span class="sc">|&gt;</span></span>
+<span id="cb54-245"><a href="#cb54-245" aria-label="223"></a>  <span class="fu">left_join</span>(planes, <span class="at">by =</span> <span class="st">"tailnum"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb54-246"><a href="#cb54-246" aria-label="224"></a>  <span class="fu">show_query</span>()</span>
+<span id="cb54-247"><a href="#cb54-247" aria-label="225"></a><span class="in">```</span></span>
+<span id="cb54-248"><a href="#cb54-248" aria-label="226"></a></span>
+<span id="cb54-249"><a href="#cb54-249" aria-label="227"></a>In SQL, we use <span class="in">`JOIN`</span> to combine tables and <span class="in">`ON`</span> to specify the matching columns.</span>
+<span id="cb54-250"><a href="#cb54-250" aria-label="228"></a></span>
+<span id="cb54-251"><a href="#cb54-251" aria-label="229"></a><span class="in">```sql</span></span>
+<span id="cb54-252"><a href="#cb54-252" aria-label="230"></a><span class="kw">SELECT</span> f<span class="ch">.</span><span class="op">*</span>, p<span class="ch">.</span>manufacturer</span>
+<span id="cb54-253"><a href="#cb54-253" aria-label="231"></a><span class="kw">FROM</span> flights <span class="kw">AS</span> f</span>
+<span id="cb54-254"><a href="#cb54-254" aria-label="232"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> planes <span class="kw">AS</span> p</span>
+<span id="cb54-255"><a href="#cb54-255" aria-label="233"></a><span class="kw">ON</span> f<span class="ch">.</span>tailnum <span class="op">=</span> p<span class="ch">.</span>tailnum;</span>
+<span id="cb54-256"><a href="#cb54-256" aria-label="234"></a><span class="in">```</span></span>
+<span id="cb54-257"><a href="#cb54-257" aria-label="235"></a></span>
+<span id="cb54-258"><a href="#cb54-258" aria-label="236"></a>::: {.callout-note title="R and SQL"}</span>
+<span id="cb54-259"><a href="#cb54-259" aria-label="237"></a></span>
+<span id="cb54-260"><a href="#cb54-260" aria-label="238"></a>Many operations we perform in R have equivalent SQL operations.</span>
+<span id="cb54-261"><a href="#cb54-261" aria-label="239"></a></span>
+<span id="cb54-262"><a href="#cb54-262" aria-label="240"></a>Using <span class="in">`show_query()`</span> helps us understand how familiar data wrangling functions are translated into SQL.</span>
+<span id="cb54-263"><a href="#cb54-263" aria-label="241"></a></span>
+<span id="cb54-264"><a href="#cb54-264" aria-label="242"></a>:::</span>
+<span id="cb54-265"><a href="#cb54-265" aria-label="243"></a></span>
+<span id="cb54-266"><a href="#cb54-266" aria-label="244"></a><span class="fu">## Stack Exchange Data Explorer</span></span>
+<span id="cb54-267"><a href="#cb54-267" aria-label="245"></a></span>
+<span id="cb54-268"><a href="#cb54-268" aria-label="246"></a>We will experiment with the <span class="co">[</span><span class="ot">Stack Exchange Data Explorer</span><span class="co">](https://data.stackexchange.com/)</span>, a website that provides a SQL interface for Stack Exchange data.</span>
+<span id="cb54-269"><a href="#cb54-269" aria-label="247"></a></span>
+<span id="cb54-270"><a href="#cb54-270" aria-label="248"></a>Stack Exchange powers the Stack Overflow programming question and answer site, as well as question and answer sites related to topics such as English, Travel, Bicycles, and Parenting.</span>
+<span id="cb54-271"><a href="#cb54-271" aria-label="249"></a></span>
+<span id="cb54-272"><a href="#cb54-272" aria-label="250"></a>Stack Exchange provides an in-depth <span class="co">[</span><span class="ot">Data Explorer Tutorial</span><span class="co">](https://data.stackexchange.com/help)</span>.</span>
+<span id="cb54-273"><a href="#cb54-273" aria-label="251"></a></span>
+<span id="cb54-274"><a href="#cb54-274" aria-label="252"></a>We start with this interface to construct SQL queries on the <span class="co">[</span><span class="ot">Travel Data Explorer</span><span class="co">](https://data.stackexchange.com/travel/queries)</span>.</span>
+<span id="cb54-275"><a href="#cb54-275" aria-label="253"></a></span>
+<span id="cb54-276"><a href="#cb54-276" aria-label="254"></a><span class="fu">### Instructions</span></span>
+<span id="cb54-277"><a href="#cb54-277" aria-label="255"></a></span>
+<span id="cb54-278"><a href="#cb54-278" aria-label="256"></a>Head to the Stack Exchange Data Explorer for Travel.</span>
+<span id="cb54-279"><a href="#cb54-279" aria-label="257"></a></span>
+<span id="cb54-280"><a href="#cb54-280" aria-label="258"></a>You will see a list of queries other users have created in the past.</span>
+<span id="cb54-281"><a href="#cb54-281" aria-label="259"></a></span>
+<span id="cb54-282"><a href="#cb54-282" aria-label="260"></a>Click on one of them to see the SQL code for the query. Then click the "Run Query" button to get results.</span>
+<span id="cb54-283"><a href="#cb54-283" aria-label="261"></a></span>
+<span id="cb54-284"><a href="#cb54-284" aria-label="262"></a>For example, we can look at the number of <span class="co">[</span><span class="ot">upvotes and downvotes for questions and answers by weekday</span><span class="co">](https://data.stackexchange.com/travel/query/1718/up-vs-down-votes-by-day-of-week-of-question-or-answer)</span>.</span>
+<span id="cb54-285"><a href="#cb54-285" aria-label="263"></a></span>
+<span id="cb54-286"><a href="#cb54-286" aria-label="264"></a><span class="fu">## Select Queries</span></span>
+<span id="cb54-287"><a href="#cb54-287" aria-label="265"></a></span>
+<span id="cb54-288"><a href="#cb54-288" aria-label="266"></a>Let's experiment with our own queries.</span>
+<span id="cb54-289"><a href="#cb54-289" aria-label="267"></a></span>
+<span id="cb54-290"><a href="#cb54-290" aria-label="268"></a>Click on "Compose Query" and look at the available tables.</span>
+<span id="cb54-291"><a href="#cb54-291" aria-label="269"></a></span>
+<span id="cb54-292"><a href="#cb54-292" aria-label="270"></a>As a reminder, a table is similar to a data frame.</span>
+<span id="cb54-293"><a href="#cb54-293" aria-label="271"></a></span>
+<span id="cb54-294"><a href="#cb54-294" aria-label="272"></a><span class="ss">- </span>Each table lists the columns stored within the table and their data types.</span>
+<span id="cb54-295"><a href="#cb54-295" aria-label="273"></a><span class="ss">- </span>Look through the tables for Posts, Users, and Comments.</span>
+<span id="cb54-296"><a href="#cb54-296" aria-label="274"></a></span>
+<span id="cb54-297"><a href="#cb54-297" aria-label="275"></a>There's a <span class="co">[</span><span class="ot">description of the tables and columns</span><span class="co">](https://meta.stackexchange.com/a/2678)</span>, called a schema, available on Stack Exchange's Meta Q&amp;A site.</span>
+<span id="cb54-298"><a href="#cb54-298" aria-label="276"></a></span>
+<span id="cb54-299"><a href="#cb54-299" aria-label="277"></a>Now enter your first query in the text box and click the "Run Query" button.</span>
+<span id="cb54-300"><a href="#cb54-300" aria-label="278"></a></span>
+<span id="cb54-301"><a href="#cb54-301" aria-label="279"></a><span class="in">```sql</span></span>
+<span id="cb54-302"><a href="#cb54-302" aria-label="280"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb54-303"><a href="#cb54-303" aria-label="281"></a>    Id,</span>
+<span id="cb54-304"><a href="#cb54-304" aria-label="282"></a>    Title,</span>
+<span id="cb54-305"><a href="#cb54-305" aria-label="283"></a>    Score,</span>
+<span id="cb54-306"><a href="#cb54-306" aria-label="284"></a>    Body,</span>
+<span id="cb54-307"><a href="#cb54-307" aria-label="285"></a>    Tags</span>
+<span id="cb54-308"><a href="#cb54-308" aria-label="286"></a><span class="kw">FROM</span> Posts;</span>
+<span id="cb54-309"><a href="#cb54-309" aria-label="287"></a><span class="in">```</span></span>
+<span id="cb54-310"><a href="#cb54-310" aria-label="288"></a></span>
+<span id="cb54-311"><a href="#cb54-311" aria-label="289"></a>In this query, we already see several important features of SQL:</span>
+<span id="cb54-312"><a href="#cb54-312" aria-label="290"></a></span>
+<span id="cb54-313"><a href="#cb54-313" aria-label="291"></a><span class="ss">- </span><span class="in">`SELECT`</span> determines which columns are included in the result.</span>
+<span id="cb54-314"><a href="#cb54-314" aria-label="292"></a><span class="ss">- </span><span class="in">`TOP (100)`</span> returns a maximum of 100 rows.</span>
+<span id="cb54-315"><a href="#cb54-315" aria-label="293"></a><span class="ss">- </span><span class="in">`FROM Posts`</span> determines the source table.</span>
+<span id="cb54-316"><a href="#cb54-316" aria-label="294"></a></span>
+<span id="cb54-317"><a href="#cb54-317" aria-label="295"></a>::: {.callout-note}</span>
+<span id="cb54-318"><a href="#cb54-318" aria-label="296"></a></span>
+<span id="cb54-319"><a href="#cb54-319" aria-label="297"></a>Stack Exchange Data Explorer uses Microsoft's Transact-SQL, which supports <span class="in">`TOP`</span>.</span>
+<span id="cb54-320"><a href="#cb54-320" aria-label="298"></a></span>
+<span id="cb54-321"><a href="#cb54-321" aria-label="299"></a>In DuckDB, we can use <span class="in">`LIMIT`</span> at the end of the query instead.</span>
+<span id="cb54-322"><a href="#cb54-322" aria-label="300"></a></span>
+<span id="cb54-323"><a href="#cb54-323" aria-label="301"></a>:::</span>
+<span id="cb54-324"><a href="#cb54-324" aria-label="302"></a></span>
+<span id="cb54-325"><a href="#cb54-325" aria-label="303"></a><span class="fu">### Filter</span></span>
+<span id="cb54-326"><a href="#cb54-326" aria-label="304"></a></span>
+<span id="cb54-327"><a href="#cb54-327" aria-label="305"></a>From glancing at the results, it appears that this table contains both questions and answers.</span>
+<span id="cb54-328"><a href="#cb54-328" aria-label="306"></a></span>
+<span id="cb54-329"><a href="#cb54-329" aria-label="307"></a>Let's focus on questions.</span>
+<span id="cb54-330"><a href="#cb54-330" aria-label="308"></a></span>
+<span id="cb54-331"><a href="#cb54-331" aria-label="309"></a>Looking at the schema description, notice that there is a <span class="in">`PostTypeId`</span> column in <span class="in">`Posts`</span>, and a value of <span class="in">`1`</span> corresponds to questions.</span>
+<span id="cb54-332"><a href="#cb54-332" aria-label="310"></a></span>
+<span id="cb54-333"><a href="#cb54-333" aria-label="311"></a><span class="in">```sql</span></span>
+<span id="cb54-334"><a href="#cb54-334" aria-label="312"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb54-335"><a href="#cb54-335" aria-label="313"></a>    Id,</span>
+<span id="cb54-336"><a href="#cb54-336" aria-label="314"></a>    Title,</span>
+<span id="cb54-337"><a href="#cb54-337" aria-label="315"></a>    Score,</span>
+<span id="cb54-338"><a href="#cb54-338" aria-label="316"></a>    Body,</span>
+<span id="cb54-339"><a href="#cb54-339" aria-label="317"></a>    Tags</span>
+<span id="cb54-340"><a href="#cb54-340" aria-label="318"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb54-341"><a href="#cb54-341" aria-label="319"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span>;</span>
+<span id="cb54-342"><a href="#cb54-342" aria-label="320"></a><span class="in">```</span></span>
+<span id="cb54-343"><a href="#cb54-343" aria-label="321"></a></span>
+<span id="cb54-344"><a href="#cb54-344" aria-label="322"></a>The SQL command <span class="in">`WHERE`</span> is like the <span class="in">`filter()`</span> command we have been using in <span class="in">`dplyr`</span>.</span>
+<span id="cb54-345"><a href="#cb54-345" aria-label="323"></a></span>
+<span id="cb54-346"><a href="#cb54-346" aria-label="324"></a>Note that whereas we use <span class="in">`==`</span> for comparison in R, SQL uses a single <span class="in">`=`</span>.</span>
+<span id="cb54-347"><a href="#cb54-347" aria-label="325"></a></span>
+<span id="cb54-348"><a href="#cb54-348" aria-label="326"></a><span class="fu">## ✏️ Find High Scores</span></span>
+<span id="cb54-349"><a href="#cb54-349" aria-label="327"></a></span>
+<span id="cb54-350"><a href="#cb54-350" aria-label="328"></a>Find the title and score of posts that have a score of at least 110.</span>
+<span id="cb54-351"><a href="#cb54-351" aria-label="329"></a></span>
+<span id="cb54-352"><a href="#cb54-352" aria-label="330"></a><span class="in">```sql</span></span>
+<span id="cb54-353"><a href="#cb54-353" aria-label="331"></a><span class="kw">SELECT</span> Title, Score</span>
+<span id="cb54-354"><a href="#cb54-354" aria-label="332"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb54-355"><a href="#cb54-355" aria-label="333"></a><span class="kw">WHERE</span> Score <span class="op">&gt;=</span> <span class="dv">110</span></span>
+<span id="cb54-356"><a href="#cb54-356" aria-label="334"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Score <span class="kw">DESC</span>;</span>
+<span id="cb54-357"><a href="#cb54-357" aria-label="335"></a><span class="in">```</span></span>
+<span id="cb54-358"><a href="#cb54-358" aria-label="336"></a></span>
+<span id="cb54-359"><a href="#cb54-359" aria-label="337"></a>This query retrieves posts with scores of 110 or higher and sorts them from highest to lowest.</span>
+<span id="cb54-360"><a href="#cb54-360" aria-label="338"></a></span>
+<span id="cb54-361"><a href="#cb54-361" aria-label="339"></a>Because answers may not have titles, we can also limit the results to questions.</span>
+<span id="cb54-362"><a href="#cb54-362" aria-label="340"></a></span>
+<span id="cb54-363"><a href="#cb54-363" aria-label="341"></a><span class="in">```sql</span></span>
+<span id="cb54-364"><a href="#cb54-364" aria-label="342"></a><span class="kw">SELECT</span> Title, Score</span>
+<span id="cb54-365"><a href="#cb54-365" aria-label="343"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb54-366"><a href="#cb54-366" aria-label="344"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb54-367"><a href="#cb54-367" aria-label="345"></a>    <span class="kw">AND</span> Score <span class="op">&gt;=</span> <span class="dv">110</span></span>
+<span id="cb54-368"><a href="#cb54-368" aria-label="346"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Score <span class="kw">DESC</span>;</span>
+<span id="cb54-369"><a href="#cb54-369" aria-label="347"></a><span class="in">```</span></span>
+<span id="cb54-370"><a href="#cb54-370" aria-label="348"></a></span>
+<span id="cb54-371"><a href="#cb54-371" aria-label="349"></a><span class="fu">## ✏️ Search Titles by Place</span></span>
+<span id="cb54-372"><a href="#cb54-372" aria-label="350"></a></span>
+<span id="cb54-373"><a href="#cb54-373" aria-label="351"></a>Find posts whose title contains a place you are interested in.</span>
+<span id="cb54-374"><a href="#cb54-374" aria-label="352"></a></span>
+<span id="cb54-375"><a href="#cb54-375" aria-label="353"></a>I chose Indonesia.</span>
+<span id="cb54-376"><a href="#cb54-376" aria-label="354"></a></span>
+<span id="cb54-377"><a href="#cb54-377" aria-label="355"></a><span class="in">```sql</span></span>
+<span id="cb54-378"><a href="#cb54-378" aria-label="356"></a><span class="kw">SELECT</span> Id, Title, Score</span>
+<span id="cb54-379"><a href="#cb54-379" aria-label="357"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb54-380"><a href="#cb54-380" aria-label="358"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb54-381"><a href="#cb54-381" aria-label="359"></a>    <span class="kw">AND</span> Title <span class="kw">LIKE</span> <span class="st">'%Indonesia%'</span></span>
+<span id="cb54-382"><a href="#cb54-382" aria-label="360"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Score <span class="kw">DESC</span>;</span>
+<span id="cb54-383"><a href="#cb54-383" aria-label="361"></a><span class="in">```</span></span>
+<span id="cb54-384"><a href="#cb54-384" aria-label="362"></a></span>
+<span id="cb54-385"><a href="#cb54-385" aria-label="363"></a>The <span class="in">`%`</span> wildcard allows any number of characters to appear before or after the word "Indonesia".</span>
+<span id="cb54-386"><a href="#cb54-386" aria-label="364"></a></span>
+<span id="cb54-387"><a href="#cb54-387" aria-label="365"></a>This makes it possible to find questions that contain the word anywhere in their titles.</span>
+<span id="cb54-388"><a href="#cb54-388" aria-label="366"></a></span>
+<span id="cb54-389"><a href="#cb54-389" aria-label="367"></a>We can look up an original question by adding its <span class="in">`Id`</span> to the following URL:</span>
+<span id="cb54-390"><a href="#cb54-390" aria-label="368"></a></span>
+<span id="cb54-391"><a href="#cb54-391" aria-label="369"></a><span class="in">`https://travel.stackexchange.com/questions/`</span></span>
+<span id="cb54-392"><a href="#cb54-392" aria-label="370"></a></span>
+<span id="cb54-393"><a href="#cb54-393" aria-label="371"></a>To count the number of questions, we can use <span class="in">`COUNT(*)`</span> in SQL.</span>
+<span id="cb54-394"><a href="#cb54-394" aria-label="372"></a></span>
+<span id="cb54-395"><a href="#cb54-395" aria-label="373"></a><span class="in">```sql</span></span>
+<span id="cb54-396"><a href="#cb54-396" aria-label="374"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> numQuestions</span>
+<span id="cb54-397"><a href="#cb54-397" aria-label="375"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb54-398"><a href="#cb54-398" aria-label="376"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span>;</span>
+<span id="cb54-399"><a href="#cb54-399" aria-label="377"></a><span class="in">```</span></span>
+<span id="cb54-400"><a href="#cb54-400" aria-label="378"></a></span>
+<span id="cb54-401"><a href="#cb54-401" aria-label="379"></a><span class="fu">## Arrange</span></span>
+<span id="cb54-402"><a href="#cb54-402" aria-label="380"></a></span>
+<span id="cb54-403"><a href="#cb54-403" aria-label="381"></a>Let's try to arrange the posts by score.</span>
+<span id="cb54-404"><a href="#cb54-404" aria-label="382"></a></span>
+<span id="cb54-405"><a href="#cb54-405" aria-label="383"></a><span class="in">```sql</span></span>
+<span id="cb54-406"><a href="#cb54-406" aria-label="384"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb54-407"><a href="#cb54-407" aria-label="385"></a>    Id,</span>
+<span id="cb54-408"><a href="#cb54-408" aria-label="386"></a>    Title,</span>
+<span id="cb54-409"><a href="#cb54-409" aria-label="387"></a>    Score,</span>
+<span id="cb54-410"><a href="#cb54-410" aria-label="388"></a>    Body,</span>
+<span id="cb54-411"><a href="#cb54-411" aria-label="389"></a>    Tags</span>
+<span id="cb54-412"><a href="#cb54-412" aria-label="390"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb54-413"><a href="#cb54-413" aria-label="391"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb54-414"><a href="#cb54-414" aria-label="392"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Score <span class="kw">DESC</span>;</span>
+<span id="cb54-415"><a href="#cb54-415" aria-label="393"></a><span class="in">```</span></span>
+<span id="cb54-416"><a href="#cb54-416" aria-label="394"></a></span>
+<span id="cb54-417"><a href="#cb54-417" aria-label="395"></a>The <span class="in">`ORDER BY`</span> syntax is similar to R's <span class="in">`arrange()`</span>.</span>
+<span id="cb54-418"><a href="#cb54-418" aria-label="396"></a></span>
+<span id="cb54-419"><a href="#cb54-419" aria-label="397"></a><span class="ss">- </span><span class="in">`ASC`</span> means ascending order.</span>
+<span id="cb54-420"><a href="#cb54-420" aria-label="398"></a><span class="ss">- </span><span class="in">`DESC`</span> means descending order.</span>
+<span id="cb54-421"><a href="#cb54-421" aria-label="399"></a></span>
+<span id="cb54-422"><a href="#cb54-422" aria-label="400"></a>We could also find the highest-rated questions tagged "italy".</span>
+<span id="cb54-423"><a href="#cb54-423" aria-label="401"></a></span>
+<span id="cb54-424"><a href="#cb54-424" aria-label="402"></a><span class="in">```sql</span></span>
+<span id="cb54-425"><a href="#cb54-425" aria-label="403"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb54-426"><a href="#cb54-426" aria-label="404"></a>    Id,</span>
+<span id="cb54-427"><a href="#cb54-427" aria-label="405"></a>    Title,</span>
+<span id="cb54-428"><a href="#cb54-428" aria-label="406"></a>    Score,</span>
+<span id="cb54-429"><a href="#cb54-429" aria-label="407"></a>    Body,</span>
+<span id="cb54-430"><a href="#cb54-430" aria-label="408"></a>    Tags</span>
+<span id="cb54-431"><a href="#cb54-431" aria-label="409"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb54-432"><a href="#cb54-432" aria-label="410"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb54-433"><a href="#cb54-433" aria-label="411"></a>    <span class="kw">AND</span> Tags <span class="kw">LIKE</span> <span class="st">'%&lt;italy&gt;%'</span></span>
+<span id="cb54-434"><a href="#cb54-434" aria-label="412"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Score <span class="kw">DESC</span>;</span>
+<span id="cb54-435"><a href="#cb54-435" aria-label="413"></a><span class="in">```</span></span>
+<span id="cb54-436"><a href="#cb54-436" aria-label="414"></a></span>
+<span id="cb54-437"><a href="#cb54-437" aria-label="415"></a><span class="fu">## ✏️ Combine Two Tags</span></span>
+<span id="cb54-438"><a href="#cb54-438" aria-label="416"></a></span>
+<span id="cb54-439"><a href="#cb54-439" aria-label="417"></a>Pick two tags that interest you and find the top-voted posts that contain both.</span>
+<span id="cb54-440"><a href="#cb54-440" aria-label="418"></a></span>
+<span id="cb54-441"><a href="#cb54-441" aria-label="419"></a>I chose travel questions about Indonesia and visas.</span>
+<span id="cb54-442"><a href="#cb54-442" aria-label="420"></a></span>
+<span id="cb54-443"><a href="#cb54-443" aria-label="421"></a><span class="in">```sql</span></span>
+<span id="cb54-444"><a href="#cb54-444" aria-label="422"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb54-445"><a href="#cb54-445" aria-label="423"></a>    Id,</span>
+<span id="cb54-446"><a href="#cb54-446" aria-label="424"></a>    Title,</span>
+<span id="cb54-447"><a href="#cb54-447" aria-label="425"></a>    Score,</span>
+<span id="cb54-448"><a href="#cb54-448" aria-label="426"></a>    Tags</span>
+<span id="cb54-449"><a href="#cb54-449" aria-label="427"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb54-450"><a href="#cb54-450" aria-label="428"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb54-451"><a href="#cb54-451" aria-label="429"></a>    <span class="kw">AND</span> Tags <span class="kw">LIKE</span> <span class="st">'%&lt;indonesia&gt;%'</span></span>
+<span id="cb54-452"><a href="#cb54-452" aria-label="430"></a>    <span class="kw">AND</span> Tags <span class="kw">LIKE</span> <span class="st">'%&lt;visas&gt;%'</span></span>
+<span id="cb54-453"><a href="#cb54-453" aria-label="431"></a><span class="kw">ORDER</span> <span class="kw">BY</span> Score <span class="kw">DESC</span>;</span>
+<span id="cb54-454"><a href="#cb54-454" aria-label="432"></a><span class="in">```</span></span>
+<span id="cb54-455"><a href="#cb54-455" aria-label="433"></a></span>
+<span id="cb54-456"><a href="#cb54-456" aria-label="434"></a>Using <span class="in">`AND`</span> ensures that both tags must be present in the same post.</span>
+<span id="cb54-457"><a href="#cb54-457" aria-label="435"></a></span>
+<span id="cb54-458"><a href="#cb54-458" aria-label="436"></a>The angle brackets help us match complete tags rather than parts of other tags.</span>
+<span id="cb54-459"><a href="#cb54-459" aria-label="437"></a></span>
+<span id="cb54-460"><a href="#cb54-460" aria-label="438"></a><span class="fu">## SQL Summarization</span></span>
+<span id="cb54-461"><a href="#cb54-461" aria-label="439"></a></span>
+<span id="cb54-462"><a href="#cb54-462" aria-label="440"></a>So far, we have covered the equivalent of R's selecting, filtering, and arranging.</span>
+<span id="cb54-463"><a href="#cb54-463" aria-label="441"></a></span>
+<span id="cb54-464"><a href="#cb54-464" aria-label="442"></a>Let's take a look at grouping and summarizing, which have similar structures in both R and SQL.</span>
+<span id="cb54-465"><a href="#cb54-465" aria-label="443"></a></span>
+<span id="cb54-466"><a href="#cb54-466" aria-label="444"></a>Imagine we want to see how many posts of each type there are.</span>
+<span id="cb54-467"><a href="#cb54-467" aria-label="445"></a></span>
+<span id="cb54-468"><a href="#cb54-468" aria-label="446"></a><span class="in">```sql</span></span>
+<span id="cb54-469"><a href="#cb54-469" aria-label="447"></a><span class="kw">SELECT</span></span>
+<span id="cb54-470"><a href="#cb54-470" aria-label="448"></a>    PostTypeId,</span>
+<span id="cb54-471"><a href="#cb54-471" aria-label="449"></a>    <span class="fu">COUNT</span>(Id) <span class="kw">AS</span> numPosts</span>
+<span id="cb54-472"><a href="#cb54-472" aria-label="450"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb54-473"><a href="#cb54-473" aria-label="451"></a><span class="kw">GROUP</span> <span class="kw">BY</span> PostTypeId</span>
+<span id="cb54-474"><a href="#cb54-474" aria-label="452"></a><span class="kw">ORDER</span> <span class="kw">BY</span> PostTypeId;</span>
+<span id="cb54-475"><a href="#cb54-475" aria-label="453"></a><span class="in">```</span></span>
+<span id="cb54-476"><a href="#cb54-476" aria-label="454"></a></span>
+<span id="cb54-477"><a href="#cb54-477" aria-label="455"></a>Note the following characteristics of SQL summarization:</span>
+<span id="cb54-478"><a href="#cb54-478" aria-label="456"></a></span>
+<span id="cb54-479"><a href="#cb54-479" aria-label="457"></a><span class="ss">- </span>The <span class="in">`GROUP BY`</span> clause indicates the column used for grouping, much like R's <span class="in">`group_by()`</span>.</span>
+<span id="cb54-480"><a href="#cb54-480" aria-label="458"></a><span class="ss">- </span>Aggregate functions such as <span class="in">`COUNT()`</span>, <span class="in">`SUM()`</span>, and <span class="in">`AVG()`</span> calculate summary statistics.</span>
+<span id="cb54-481"><a href="#cb54-481" aria-label="459"></a><span class="ss">- </span><span class="in">`AS`</span> allows us to name the resulting column.</span>
+<span id="cb54-482"><a href="#cb54-482" aria-label="460"></a></span>
+<span id="cb54-483"><a href="#cb54-483" aria-label="461"></a><span class="pp">|</span> SQL Aggregate Function <span class="pp">|</span> R Equivalent <span class="pp">|</span></span>
+<span id="cb54-484"><a href="#cb54-484" aria-label="462"></a><span class="pp">|---|---|</span></span>
+<span id="cb54-485"><a href="#cb54-485" aria-label="463"></a><span class="pp">|</span> <span class="in">`COUNT(*)`</span> <span class="pp">|</span> <span class="in">`n()`</span> <span class="pp">|</span></span>
+<span id="cb54-486"><a href="#cb54-486" aria-label="464"></a><span class="pp">|</span> <span class="in">`SUM(column)`</span> <span class="pp">|</span> <span class="in">`sum(column)`</span> <span class="pp">|</span></span>
+<span id="cb54-487"><a href="#cb54-487" aria-label="465"></a><span class="pp">|</span> <span class="in">`AVG(column)`</span> <span class="pp">|</span> <span class="in">`mean(column)`</span> <span class="pp">|</span></span>
+<span id="cb54-488"><a href="#cb54-488" aria-label="466"></a><span class="pp">|</span> <span class="in">`MAX(column)`</span> <span class="pp">|</span> <span class="in">`max(column)`</span> <span class="pp">|</span></span>
+<span id="cb54-489"><a href="#cb54-489" aria-label="467"></a><span class="pp">|</span> <span class="in">`MIN(column)`</span> <span class="pp">|</span> <span class="in">`min(column)`</span> <span class="pp">|</span></span>
+<span id="cb54-490"><a href="#cb54-490" aria-label="468"></a></span>
+<span id="cb54-491"><a href="#cb54-491" aria-label="469"></a>SQL aggregate functions applied to a column generally ignore <span class="in">`NULL`</span> values.</span>
+<span id="cb54-492"><a href="#cb54-492" aria-label="470"></a></span>
+<span id="cb54-493"><a href="#cb54-493" aria-label="471"></a><span class="fu">## ✏️ Order by Count</span></span>
+<span id="cb54-494"><a href="#cb54-494" aria-label="472"></a></span>
+<span id="cb54-495"><a href="#cb54-495" aria-label="473"></a>Change the previous query so it orders the result rows by the number of posts of that type.</span>
+<span id="cb54-496"><a href="#cb54-496" aria-label="474"></a></span>
+<span id="cb54-497"><a href="#cb54-497" aria-label="475"></a><span class="in">```sql</span></span>
+<span id="cb54-498"><a href="#cb54-498" aria-label="476"></a><span class="kw">SELECT</span></span>
+<span id="cb54-499"><a href="#cb54-499" aria-label="477"></a>    PostTypeId,</span>
+<span id="cb54-500"><a href="#cb54-500" aria-label="478"></a>    <span class="fu">COUNT</span>(Id) <span class="kw">AS</span> numPosts</span>
+<span id="cb54-501"><a href="#cb54-501" aria-label="479"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb54-502"><a href="#cb54-502" aria-label="480"></a><span class="kw">GROUP</span> <span class="kw">BY</span> PostTypeId</span>
+<span id="cb54-503"><a href="#cb54-503" aria-label="481"></a><span class="kw">ORDER</span> <span class="kw">BY</span> numPosts <span class="kw">DESC</span>;</span>
+<span id="cb54-504"><a href="#cb54-504" aria-label="482"></a><span class="in">```</span></span>
+<span id="cb54-505"><a href="#cb54-505" aria-label="483"></a></span>
+<span id="cb54-506"><a href="#cb54-506" aria-label="484"></a>Instead of ordering by the post type, we now order by the number of posts in each group.</span>
+<span id="cb54-507"><a href="#cb54-507" aria-label="485"></a></span>
+<span id="cb54-508"><a href="#cb54-508" aria-label="486"></a><span class="fu">## ✏️ Find Common Tagsets</span></span>
+<span id="cb54-509"><a href="#cb54-509" aria-label="487"></a></span>
+<span id="cb54-510"><a href="#cb54-510" aria-label="488"></a>Find the most commonly used tagsets, or combinations of tags, applied to posts.</span>
+<span id="cb54-511"><a href="#cb54-511" aria-label="489"></a></span>
+<span id="cb54-512"><a href="#cb54-512" aria-label="490"></a>This is different from finding the most common individual tags.</span>
+<span id="cb54-513"><a href="#cb54-513" aria-label="491"></a></span>
+<span id="cb54-514"><a href="#cb54-514" aria-label="492"></a><span class="in">```sql</span></span>
+<span id="cb54-515"><a href="#cb54-515" aria-label="493"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb54-516"><a href="#cb54-516" aria-label="494"></a>    Tags,</span>
+<span id="cb54-517"><a href="#cb54-517" aria-label="495"></a>    <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> numPosts</span>
+<span id="cb54-518"><a href="#cb54-518" aria-label="496"></a><span class="kw">FROM</span> Posts</span>
+<span id="cb54-519"><a href="#cb54-519" aria-label="497"></a><span class="kw">WHERE</span> PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb54-520"><a href="#cb54-520" aria-label="498"></a>    <span class="kw">AND</span> Tags <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb54-521"><a href="#cb54-521" aria-label="499"></a><span class="kw">GROUP</span> <span class="kw">BY</span> Tags</span>
+<span id="cb54-522"><a href="#cb54-522" aria-label="500"></a><span class="kw">ORDER</span> <span class="kw">BY</span> numPosts <span class="kw">DESC</span>;</span>
+<span id="cb54-523"><a href="#cb54-523" aria-label="501"></a><span class="in">```</span></span>
+<span id="cb54-524"><a href="#cb54-524" aria-label="502"></a></span>
+<span id="cb54-525"><a href="#cb54-525" aria-label="503"></a>The <span class="in">`GROUP BY Tags`</span> clause groups questions with identical stored combinations of tags.</span>
+<span id="cb54-526"><a href="#cb54-526" aria-label="504"></a></span>
+<span id="cb54-527"><a href="#cb54-527" aria-label="505"></a>The <span class="in">`COUNT(*)`</span> function then counts how many questions belong to each combination.</span>
+<span id="cb54-528"><a href="#cb54-528" aria-label="506"></a></span>
+<span id="cb54-529"><a href="#cb54-529" aria-label="507"></a><span class="fu">## SQL Joins</span></span>
+<span id="cb54-530"><a href="#cb54-530" aria-label="508"></a></span>
+<span id="cb54-531"><a href="#cb54-531" aria-label="509"></a>Finally, as with R, we often want to join data from two or more tables.</span>
+<span id="cb54-532"><a href="#cb54-532" aria-label="510"></a></span>
+<span id="cb54-533"><a href="#cb54-533" aria-label="511"></a>The types of joins in SQL are similar to the ones we saw in R.</span>
+<span id="cb54-534"><a href="#cb54-534" aria-label="512"></a></span>
+<span id="cb54-535"><a href="#cb54-535" aria-label="513"></a><span class="pp">|</span> Join <span class="pp">|</span> Description <span class="pp">|</span></span>
+<span id="cb54-536"><a href="#cb54-536" aria-label="514"></a><span class="pp">|---|---|</span></span>
+<span id="cb54-537"><a href="#cb54-537" aria-label="515"></a><span class="pp">|</span> <span class="in">`INNER JOIN`</span> <span class="pp">|</span> Keeps matching rows from both tables <span class="pp">|</span></span>
+<span id="cb54-538"><a href="#cb54-538" aria-label="516"></a><span class="pp">|</span> <span class="in">`LEFT JOIN`</span> <span class="pp">|</span> Keeps all rows from the left table <span class="pp">|</span></span>
+<span id="cb54-539"><a href="#cb54-539" aria-label="517"></a><span class="pp">|</span> <span class="in">`RIGHT JOIN`</span> <span class="pp">|</span> Keeps all rows from the right table <span class="pp">|</span></span>
+<span id="cb54-540"><a href="#cb54-540" aria-label="518"></a><span class="pp">|</span> <span class="in">`FULL OUTER JOIN`</span> <span class="pp">|</span> Keeps all rows from both tables <span class="pp">|</span></span>
+<span id="cb54-541"><a href="#cb54-541" aria-label="519"></a></span>
+<span id="cb54-542"><a href="#cb54-542" aria-label="520"></a>An <span class="in">`INNER JOIN`</span> requires matching information from both tables.</span>
+<span id="cb54-543"><a href="#cb54-543" aria-label="521"></a></span>
+<span id="cb54-544"><a href="#cb54-544" aria-label="522"></a>Let's say we wanted to enhance the earlier query to find the highest-scoring questions with additional information about each user.</span>
+<span id="cb54-545"><a href="#cb54-545" aria-label="523"></a></span>
+<span id="cb54-546"><a href="#cb54-546" aria-label="524"></a><span class="in">```sql</span></span>
+<span id="cb54-547"><a href="#cb54-547" aria-label="525"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb54-548"><a href="#cb54-548" aria-label="526"></a>    p<span class="ch">.</span>Title,</span>
+<span id="cb54-549"><a href="#cb54-549" aria-label="527"></a>    p<span class="ch">.</span>Score,</span>
+<span id="cb54-550"><a href="#cb54-550" aria-label="528"></a>    u<span class="ch">.</span>DisplayName,</span>
+<span id="cb54-551"><a href="#cb54-551" aria-label="529"></a>    u<span class="ch">.</span>Reputation</span>
+<span id="cb54-552"><a href="#cb54-552" aria-label="530"></a><span class="kw">FROM</span> Posts <span class="kw">AS</span> p</span>
+<span id="cb54-553"><a href="#cb54-553" aria-label="531"></a><span class="kw">JOIN</span> Users <span class="kw">AS</span> u</span>
+<span id="cb54-554"><a href="#cb54-554" aria-label="532"></a>    <span class="kw">ON</span> p<span class="ch">.</span>OwnerUserId <span class="op">=</span> u<span class="ch">.</span>Id</span>
+<span id="cb54-555"><a href="#cb54-555" aria-label="533"></a><span class="kw">WHERE</span> p<span class="ch">.</span>PostTypeId <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb54-556"><a href="#cb54-556" aria-label="534"></a><span class="kw">ORDER</span> <span class="kw">BY</span> p<span class="ch">.</span>Score <span class="kw">DESC</span>;</span>
+<span id="cb54-557"><a href="#cb54-557" aria-label="535"></a><span class="in">```</span></span>
+<span id="cb54-558"><a href="#cb54-558" aria-label="536"></a></span>
+<span id="cb54-559"><a href="#cb54-559" aria-label="537"></a>We see a few notable items here:</span>
+<span id="cb54-560"><a href="#cb54-560" aria-label="538"></a></span>
+<span id="cb54-561"><a href="#cb54-561" aria-label="539"></a><span class="ss">- </span>The <span class="in">`JOIN`</span> keyword connects the two tables.</span>
+<span id="cb54-562"><a href="#cb54-562" aria-label="540"></a><span class="ss">- </span>We give the tables short names, <span class="in">`p`</span> and <span class="in">`u`</span>.</span>
+<span id="cb54-563"><a href="#cb54-563" aria-label="541"></a><span class="ss">- </span>The <span class="in">`ON`</span> clause specifies the relationship between the two tables.</span>
+<span id="cb54-564"><a href="#cb54-564" aria-label="542"></a></span>
+<span id="cb54-565"><a href="#cb54-565" aria-label="543"></a>In this case, <span class="in">`Posts.OwnerUserId`</span> refers to <span class="in">`Users.Id`</span>.</span>
+<span id="cb54-566"><a href="#cb54-566" aria-label="544"></a></span>
+<span id="cb54-567"><a href="#cb54-567" aria-label="545"></a><span class="fu">## ✏️ Find Top Commenters</span></span>
+<span id="cb54-568"><a href="#cb54-568" aria-label="546"></a></span>
+<span id="cb54-569"><a href="#cb54-569" aria-label="547"></a>Create a query similar to the one above that identifies the authors of the top-rated comments instead of posts.</span>
+<span id="cb54-570"><a href="#cb54-570" aria-label="548"></a></span>
+<span id="cb54-571"><a href="#cb54-571" aria-label="549"></a><span class="in">```sql</span></span>
+<span id="cb54-572"><a href="#cb54-572" aria-label="550"></a><span class="kw">SELECT</span> TOP (<span class="dv">100</span>)</span>
+<span id="cb54-573"><a href="#cb54-573" aria-label="551"></a>    c<span class="ch">.</span>Id <span class="kw">AS</span> CommentId,</span>
+<span id="cb54-574"><a href="#cb54-574" aria-label="552"></a>    c<span class="ch">.</span><span class="dt">Text</span> <span class="kw">AS</span> CommentText,</span>
+<span id="cb54-575"><a href="#cb54-575" aria-label="553"></a>    c<span class="ch">.</span>Score,</span>
+<span id="cb54-576"><a href="#cb54-576" aria-label="554"></a>    u<span class="ch">.</span>DisplayName,</span>
+<span id="cb54-577"><a href="#cb54-577" aria-label="555"></a>    u<span class="ch">.</span>Reputation</span>
+<span id="cb54-578"><a href="#cb54-578" aria-label="556"></a><span class="kw">FROM</span> Comments <span class="kw">AS</span> c</span>
+<span id="cb54-579"><a href="#cb54-579" aria-label="557"></a><span class="kw">JOIN</span> Users <span class="kw">AS</span> u</span>
+<span id="cb54-580"><a href="#cb54-580" aria-label="558"></a>    <span class="kw">ON</span> c<span class="ch">.</span>UserId <span class="op">=</span> u<span class="ch">.</span>Id</span>
+<span id="cb54-581"><a href="#cb54-581" aria-label="559"></a><span class="kw">ORDER</span> <span class="kw">BY</span> c<span class="ch">.</span>Score <span class="kw">DESC</span>;</span>
+<span id="cb54-582"><a href="#cb54-582" aria-label="560"></a><span class="in">```</span></span>
+<span id="cb54-583"><a href="#cb54-583" aria-label="561"></a></span>
+<span id="cb54-584"><a href="#cb54-584" aria-label="562"></a>Here, we join the <span class="in">`Comments`</span> and <span class="in">`Users`</span> tables using the user ID.</span>
+<span id="cb54-585"><a href="#cb54-585" aria-label="563"></a></span>
+<span id="cb54-586"><a href="#cb54-586" aria-label="564"></a>This allows us to retrieve both the score of a comment and information about the person who wrote it.</span>
+<span id="cb54-587"><a href="#cb54-587" aria-label="565"></a></span>
+<span id="cb54-588"><a href="#cb54-588" aria-label="566"></a>Because it is an inner join, comments without a matching user record are excluded.</span>
+<span id="cb54-589"><a href="#cb54-589" aria-label="567"></a></span>
+<span id="cb54-590"><a href="#cb54-590" aria-label="568"></a><span class="fu">## 💡 Additional Practice: WHERE vs. HAVING</span></span>
+<span id="cb54-591"><a href="#cb54-591" aria-label="569"></a></span>
+<span id="cb54-592"><a href="#cb54-592" aria-label="570"></a>One important difference in SQL is knowing when to use <span class="in">`WHERE`</span> and when to use <span class="in">`HAVING`</span>.</span>
+<span id="cb54-593"><a href="#cb54-593" aria-label="571"></a></span>
+<span id="cb54-594"><a href="#cb54-594" aria-label="572"></a>This connects to the concept covered in my Exam 3 video.</span>
+<span id="cb54-595"><a href="#cb54-595" aria-label="573"></a></span>
+<span id="cb54-596"><a href="#cb54-596" aria-label="574"></a><span class="ss">- </span><span class="in">`WHERE`</span> filters individual rows before grouping.</span>
+<span id="cb54-597"><a href="#cb54-597" aria-label="575"></a><span class="ss">- </span><span class="in">`HAVING`</span> filters grouped results after aggregation.</span>
+<span id="cb54-598"><a href="#cb54-598" aria-label="576"></a></span>
+<span id="cb54-599"><a href="#cb54-599" aria-label="577"></a>Let's use the flights database to identify airports with at least 10,000 flights from JFK.</span>
+<span id="cb54-600"><a href="#cb54-600" aria-label="578"></a></span>
+<span id="cb54-603"><a href="#cb54-603" aria-label="579"></a><span class="in">```{r}</span></span>
+<span id="cb54-604"><a href="#cb54-604" aria-label="580"></a><span class="fu">dbGetQuery</span>(con, <span class="st">"</span></span>
+<span id="cb54-605"><a href="#cb54-605" aria-label="581"></a><span class="st">  SELECT</span></span>
+<span id="cb54-606"><a href="#cb54-606" aria-label="582"></a><span class="st">      dest,</span></span>
+<span id="cb54-607"><a href="#cb54-607" aria-label="583"></a><span class="st">      COUNT(*) AS numFlights</span></span>
+<span id="cb54-608"><a href="#cb54-608" aria-label="584"></a><span class="st">  FROM flights</span></span>
+<span id="cb54-609"><a href="#cb54-609" aria-label="585"></a><span class="st">  WHERE origin = 'JFK'</span></span>
+<span id="cb54-610"><a href="#cb54-610" aria-label="586"></a><span class="st">  GROUP BY dest</span></span>
+<span id="cb54-611"><a href="#cb54-611" aria-label="587"></a><span class="st">  HAVING COUNT(*) &gt;= 10000</span></span>
+<span id="cb54-612"><a href="#cb54-612" aria-label="588"></a><span class="st">  ORDER BY numFlights DESC</span></span>
+<span id="cb54-613"><a href="#cb54-613" aria-label="589"></a><span class="st">"</span>)</span>
+<span id="cb54-614"><a href="#cb54-614" aria-label="590"></a><span class="in">```</span></span>
+<span id="cb54-615"><a href="#cb54-615" aria-label="591"></a></span>
+<span id="cb54-616"><a href="#cb54-616" aria-label="592"></a>In this example:</span>
+<span id="cb54-617"><a href="#cb54-617" aria-label="593"></a></span>
+<span id="cb54-618"><a href="#cb54-618" aria-label="594"></a><span class="ss">1. </span><span class="in">`WHERE`</span> keeps only flights departing from JFK.</span>
+<span id="cb54-619"><a href="#cb54-619" aria-label="595"></a><span class="ss">2. </span><span class="in">`GROUP BY`</span> groups the flights by destination.</span>
+<span id="cb54-620"><a href="#cb54-620" aria-label="596"></a><span class="ss">3. </span><span class="in">`COUNT(*)`</span> counts the flights in each group.</span>
+<span id="cb54-621"><a href="#cb54-621" aria-label="597"></a><span class="ss">4. </span><span class="in">`HAVING`</span> keeps destinations with at least 10,000 flights.</span>
+<span id="cb54-622"><a href="#cb54-622" aria-label="598"></a><span class="ss">5. </span><span class="in">`ORDER BY`</span> sorts destinations by their flight counts.</span>
+<span id="cb54-623"><a href="#cb54-623" aria-label="599"></a></span>
+<span id="cb54-624"><a href="#cb54-624" aria-label="600"></a>::: {.callout-tip title="Why the Difference Matters"}</span>
+<span id="cb54-625"><a href="#cb54-625" aria-label="601"></a></span>
+<span id="cb54-626"><a href="#cb54-626" aria-label="602"></a>If we want to filter a condition involving individual rows, use <span class="in">`WHERE`</span>.</span>
+<span id="cb54-627"><a href="#cb54-627" aria-label="603"></a></span>
+<span id="cb54-628"><a href="#cb54-628" aria-label="604"></a>If we want to filter a condition involving grouped results, such as a total, count, or average, use <span class="in">`HAVING`</span>.</span>
+<span id="cb54-629"><a href="#cb54-629" aria-label="605"></a></span>
+<span id="cb54-630"><a href="#cb54-630" aria-label="606"></a>:::</span>
+<span id="cb54-631"><a href="#cb54-631" aria-label="607"></a></span>
+<span id="cb54-632"><a href="#cb54-632" aria-label="608"></a><span class="fu">## Going Beyond</span></span>
+<span id="cb54-633"><a href="#cb54-633" aria-label="609"></a></span>
+<span id="cb54-634"><a href="#cb54-634" aria-label="610"></a><span class="fu">### Explore Cloud Database Management Systems</span></span>
+<span id="cb54-635"><a href="#cb54-635" aria-label="611"></a></span>
+<span id="cb54-636"><a href="#cb54-636" aria-label="612"></a>Relational databases can also be hosted in the cloud.</span>
+<span id="cb54-637"><a href="#cb54-637" aria-label="613"></a></span>
+<span id="cb54-638"><a href="#cb54-638" aria-label="614"></a>Two examples are:</span>
+<span id="cb54-639"><a href="#cb54-639" aria-label="615"></a></span>
+<span id="cb54-640"><a href="#cb54-640" aria-label="616"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Amazon Redshift</span><span class="co">](https://aws.amazon.com/redshift/)</span></span>
+<span id="cb54-641"><a href="#cb54-641" aria-label="617"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Google BigQuery</span><span class="co">](https://cloud.google.com/bigquery/)</span></span>
+<span id="cb54-642"><a href="#cb54-642" aria-label="618"></a></span>
+<span id="cb54-643"><a href="#cb54-643" aria-label="619"></a>These tools allow organizations to store and analyze large datasets without requiring all the data to be stored locally on one computer.</span>
+<span id="cb54-644"><a href="#cb54-644" aria-label="620"></a></span>
+<span id="cb54-645"><a href="#cb54-645" aria-label="621"></a>For additional practice with SQL, the <span class="co">[</span><span class="ot">SQL Murder Mystery</span><span class="co">](https://mystery.knightlab.com/)</span> provides an interactive problem-solving exercise.</span>
+<span id="cb54-646"><a href="#cb54-646" aria-label="622"></a></span>
+<span id="cb54-647"><a href="#cb54-647" aria-label="623"></a><span class="fu">## 💡 Key Takeaways</span></span>
+<span id="cb54-648"><a href="#cb54-648" aria-label="624"></a></span>
+<span id="cb54-649"><a href="#cb54-649" aria-label="625"></a><span class="ss">- </span>Relational databases organize information into tables.</span>
+<span id="cb54-650"><a href="#cb54-650" aria-label="626"></a><span class="ss">- </span>SQL allows us to retrieve, filter, summarize, and join data.</span>
+<span id="cb54-651"><a href="#cb54-651" aria-label="627"></a><span class="ss">- </span>Many SQL operations have equivalents in <span class="in">`dplyr`</span>.</span>
+<span id="cb54-652"><a href="#cb54-652" aria-label="628"></a><span class="ss">- </span>Aggregation creates summaries of groups of observations.</span>
+<span id="cb54-653"><a href="#cb54-653" aria-label="629"></a><span class="ss">- </span>Joining tables allows us to combine related information.</span>
+<span id="cb54-654"><a href="#cb54-654" aria-label="630"></a><span class="ss">- </span><span class="in">`WHERE`</span> and <span class="in">`HAVING`</span> filter at different stages of a query.</span>
+<span id="cb54-655"><a href="#cb54-655" aria-label="631"></a></span>
+<span id="cb54-656"><a href="#cb54-656" aria-label="632"></a><span class="fu">## Close the Database Connection</span></span>
+<span id="cb54-657"><a href="#cb54-657" aria-label="633"></a></span>
+<span id="cb54-660"><a href="#cb54-660" aria-label="634"></a><span class="in">```{r}</span></span>
+<span id="cb54-661"><a href="#cb54-661" aria-label="635"></a><span class="fu">dbDisconnect</span>(con)</span>
+<span id="cb54-662"><a href="#cb54-662" aria-label="636"></a><span class="in">```</span></span>
+<span id="cb54-663"><a href="#cb54-663" aria-label="637"></a></span>
+<span id="cb54-664"><a href="#cb54-664" aria-label="638"></a><span class="fu">## Done!</span></span>
+<span id="cb54-665"><a href="#cb54-665" aria-label="639"></a></span>
+<span id="cb54-666"><a href="#cb54-666" aria-label="640"></a><span class="ss">- </span>Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website.</span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+
+<div class="cookie-consent-footer"><a href="#" id="open_preferences_center">Cookie Preferences</a></div></div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>12 Iteration II – COMP/STAT212 Portfolio</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../ica/14-apis-2.html" rel="next">
+<link href="../ica/11-iteration-1.html" rel="prev">
+<script src="../site_libs/cookie-consent/cookie-consent.js"></script>
+<link href="../site_libs/cookie-consent/cookie-consent.css" rel="stylesheet">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-4d19aefb48ad38ff2cab56a9aaa2cf90.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-5fd28e32898afb2497d041a01aebff7a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-4d19aefb48ad38ff2cab56a9aaa2cf90.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+<script type="text/javascript" charset="UTF-8">
+document.addEventListener('DOMContentLoaded', function () {
+cookieconsent.run({
+  "notice_banner_type":"simple",
+  "consent_type":"implied",
+  "palette":"light",
+  "language":"en",
+  "page_load_consent_levels":["strictly-necessary","functionality","tracking","targeting"],
+  "notice_banner_reject_button_hide":false,
+  "preferences_center_close_button_hide":false,
+  "website_name":""
+  ,
+"language":"en"
+  });
+});
+</script> 
+  
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<link rel="stylesheet" href="../style/custom.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../ica/03-adv-ggplot-notes.html">In-Class Activities</a></li><li class="breadcrumb-item"><a href="../ica/12-iteration-2.html"><span class="chapter-title">12 Iteration II</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/sidebar-logo.png" alt="Portfolio sidebar illustration" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/sidebar-logo.png" alt="Portfolio sidebar illustration" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Joseph Saputra</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">TidyTuesday</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/hw1-Cappuccino Index -Joseph-Saputra.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Homework 1: TidyTuesday - Cappuccino Index Analysis</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/hw1-many-penguin.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Homework 1: TidyTuesday - Many Penguins Analysis</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/2026-09-22-urban-green-spaces.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: Urban Green Spaces</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/2026-10-20-ai-exposure-and-salaries.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: College Majors, AI Exposure, and Salaries</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/2026-10-27-ikea-furniture-prices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: IKEA Furniture Prices Around the World</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tt/2026-12-08-animal-shelter-lifesaving.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">TidyTuesday: Animal Shelter Lifesaving in the United States</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">In-Class Activities</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/03-adv-ggplot-notes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">3 Adv Data Viz</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/04_adv_maps/code/04-adv-maps-1-notes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">4 Adv Spatial Viz</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/06-wrangling-1-notes.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">6 Adv Data wrangling I</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/07-wrangling-2.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">7 Adv Data wrangling II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/08-missing-data.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">8 Missing Data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/09-functions.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">9 Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/10-base-r.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">10 Base R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/11-iteration-1.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">11 Iteration I</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/12-iteration-2.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">12 Iteration II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/14-apis-2.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">14 APIs II</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/15-scraping.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">15 Web Scraping</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/16-databases.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">16 Databases and SQL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ica/18-interactive-viz.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">18 Interactive Viz</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#learning-goals" id="toc-learning-goals" class="nav-link active" data-scroll-target="#learning-goals">🧩 Learning Goals</a></li>
+  <li><a href="#iteration-review" id="toc-iteration-review" class="nav-link" data-scroll-target="#iteration-review">Iteration Review</a></li>
+  <li><a href="#get-column-classes" id="toc-get-column-classes" class="nav-link" data-scroll-target="#get-column-classes">✏️ Get Column Classes</a></li>
+  <li><a href="#iteration-with-purrr" id="toc-iteration-with-purrr" class="nav-link" data-scroll-target="#iteration-with-purrr">Iteration with <code>purrr</code></a>
+  <ul class="collapse">
+  <li><a href="#computational-time-memory-allocation" id="toc-computational-time-memory-allocation" class="nav-link" data-scroll-target="#computational-time-memory-allocation">Computational Time &amp; Memory Allocation</a></li>
+  </ul></li>
+  <li><a href="#iteration-with-map" id="toc-iteration-with-map" class="nav-link" data-scroll-target="#iteration-with-map">Iteration with <code>map</code></a>
+  <ul class="collapse">
+  <li><a href="#replicate-str" id="toc-replicate-str" class="nav-link" data-scroll-target="#replicate-str">Replicate <code>str()</code></a></li>
+  <li><a href="#tidy-selection" id="toc-tidy-selection" class="nav-link" data-scroll-target="#tidy-selection">Tidy Selection</a></li>
+  </ul></li>
+  <li><a href="#summarize-variables" id="toc-summarize-variables" class="nav-link" data-scroll-target="#summarize-variables">✏️ Summarize Variables</a>
+  <ul class="collapse">
+  <li><a href="#using-map" id="toc-using-map" class="nav-link" data-scroll-target="#using-map">Using <code>map()</code></a></li>
+  <li><a href="#using-a-for-loop" id="toc-using-a-for-loop" class="nav-link" data-scroll-target="#using-a-for-loop">Using a <code>for</code> Loop</a></li>
+  </ul></li>
+  <li><a href="#iteration-with-map2-or-pmap" id="toc-iteration-with-map2-or-pmap" class="nav-link" data-scroll-target="#iteration-with-map2-or-pmap">Iteration with <code>map2</code> or <code>pmap</code></a></li>
+  <li><a href="#use-pmap-with-str_sub" id="toc-use-pmap-with-str_sub" class="nav-link" data-scroll-target="#use-pmap-with-str_sub">✏️ Use <code>pmap()</code> with <code>str_sub()</code></a>
+  <ul class="collapse">
+  <li><a href="#example-1-different-strings-start-and-end-positions" id="toc-example-1-different-strings-start-and-end-positions" class="nav-link" data-scroll-target="#example-1-different-strings-start-and-end-positions">Example 1: Different Strings, Start, and End Positions</a></li>
+  <li><a href="#example-2-same-string-different-positions" id="toc-example-2-same-string-different-positions" class="nav-link" data-scroll-target="#example-2-same-string-different-positions">Example 2: Same String, Different Positions</a></li>
+  </ul></li>
+  <li><a href="#fit-model-variations" id="toc-fit-model-variations" class="nav-link" data-scroll-target="#fit-model-variations">✏️ Fit Model Variations</a>
+  <ul class="collapse">
+  <li><a href="#create-model-combinations" id="toc-create-model-combinations" class="nav-link" data-scroll-target="#create-model-combinations">Create Model Combinations</a></li>
+  <li><a href="#create-functions" id="toc-create-functions" class="nav-link" data-scroll-target="#create-functions">Create Functions</a></li>
+  <li><a href="#fit-all-models-using-pmap" id="toc-fit-all-models-using-pmap" class="nav-link" data-scroll-target="#fit-all-models-using-pmap">Fit All Models Using <code>pmap()</code></a></li>
+  <li><a href="#compare-model-results" id="toc-compare-model-results" class="nav-link" data-scroll-target="#compare-model-results">Compare Model Results</a></li>
+  </ul></li>
+  <li><a href="#iteration-with-walk" id="toc-iteration-with-walk" class="nav-link" data-scroll-target="#iteration-with-walk">Iteration with <code>walk</code></a>
+  <ul class="collapse">
+  <li><a href="#preview-the-first-plot" id="toc-preview-the-first-plot" class="nav-link" data-scroll-target="#preview-the-first-plot">Preview the First Plot</a></li>
+  <li><a href="#save-each-plot-using-walk2" id="toc-save-each-plot-using-walk2" class="nav-link" data-scroll-target="#save-each-plot-using-walk2">Save Each Plot Using <code>walk2()</code></a></li>
+  </ul></li>
+  <li><a href="#done" id="toc-done" class="nav-link" data-scroll-target="#done">Done!</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content column-body" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../ica/03-adv-ggplot-notes.html">In-Class Activities</a></li><li class="breadcrumb-item"><a href="../ica/12-iteration-2.html"><span class="chapter-title">12 Iteration II</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-title">12 Iteration II</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta column-body">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="learning-goals" class="level2">
+<h2 class="anchored" data-anchor-id="learning-goals">🧩 Learning Goals</h2>
+<p>By the end of this lesson, you should be able to:</p>
+<ul>
+<li>Use the <code>map()</code> family of functions in the <code>purrr</code> package to handle repeated tasks that create output, instead of <code>for</code> loops</li>
+<li>Use the <code>walk()</code> family of functions in the <code>purrr</code> package to handle repeated tasks that need side-effects, instead of <code>for</code> loops</li>
+</ul>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="iteration-review" class="level2">
+<h2 class="anchored" data-anchor-id="iteration-review">Iteration Review</h2>
+<p>Let’s write a <code>for</code> loop that stores the <code>class()</code> (type) of every column in the <code>mtcars</code> data frame.</p>
+<p>Yes, <code>str()</code> does this plus more for you. Let’s consider replicating this task through low-level iteration.</p>
+<p>Recall that:</p>
+<ul>
+<li><code>vector("numeric/logical/character/list", length)</code> creates a storage container.</li>
+<li><code>mtcars[[1]]</code> accesses the first element/column of the data frame.</li>
+</ul>
+</section>
+<section id="get-column-classes" class="level2">
+<h2 class="anchored" data-anchor-id="get-column-classes">✏️ Get Column Classes</h2>
+<p>First, write out the steps in words. Then translate each step to code.</p>
+<ol type="1">
+<li>Create a vector to store the column classes.</li>
+<li>Loop through each column.</li>
+<li>Find and store the class of each column.</li>
+</ol>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a>col_classes <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"character"</span>, <span class="fu">ncol</span>(mtcars))</span>
+<span id="cb2-2"><a href="#cb2-2" aria-label="2"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-label="3"></a><span class="co"># Data frames are lists of columns</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-label="4"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(mtcars)) {</span>
+<span id="cb2-5"><a href="#cb2-5" aria-label="5"></a>  col_classes[i] <span class="ot">&lt;-</span> <span class="fu">class</span>(mtcars[[i]])</span>
+<span id="cb2-6"><a href="#cb2-6" aria-label="6"></a>}</span>
+<span id="cb2-7"><a href="#cb2-7" aria-label="7"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-label="8"></a><span class="fu">names</span>(col_classes) <span class="ot">&lt;-</span> <span class="fu">names</span>(mtcars)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-label="9"></a>col_classes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>      mpg       cyl      disp        hp      drat        wt      qsec        vs 
+"numeric" "numeric" "numeric" "numeric" "numeric" "numeric" "numeric" "numeric" 
+       am      gear      carb 
+"numeric" "numeric" "numeric" </code></pre>
+</div>
+</div>
+</section>
+<section id="iteration-with-purrr" class="level2">
+<h2 class="anchored" data-anchor-id="iteration-with-purrr">Iteration with <code>purrr</code></h2>
+<p><code>purrr</code> is a <code>tidyverse</code> package that provides several useful functions for iteration.</p>
+<p>Open up the <a href="https://rstudio.github.io/cheatsheets/purrr.pdf"><code>purrr</code> cheatsheet</a>.</p>
+<p>The main advantages of <code>purrr</code> include:</p>
+<ul>
+<li>Improved readability of R code</li>
+<li>Reduction in the overhead in writing a <code>for</code> loop
+<ul>
+<li>These functions create storage containers</li>
+<li>These functions handle iteration efficiently</li>
+</ul></li>
+</ul>
+<section id="computational-time-memory-allocation" class="level3">
+<h3 class="anchored" data-anchor-id="computational-time-memory-allocation">Computational Time &amp; Memory Allocation</h3>
+<p>Compare four ways to create a vector of integers from 1 to 10,000.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a><span class="co"># Example 1: For loop with no storage container</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-label="2"></a>results1 <span class="ot">&lt;-</span> bench<span class="sc">::</span><span class="fu">mark</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" aria-label="3"></a>  {</span>
+<span id="cb4-4"><a href="#cb4-4" aria-label="4"></a>    x <span class="ot">&lt;-</span> <span class="fu">integer</span>()</span>
+<span id="cb4-5"><a href="#cb4-5" aria-label="5"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-label="6"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>) {</span>
+<span id="cb4-7"><a href="#cb4-7" aria-label="7"></a>      x <span class="ot">&lt;-</span> <span class="fu">c</span>(x, i)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-label="8"></a>    }</span>
+<span id="cb4-9"><a href="#cb4-9" aria-label="9"></a>  },</span>
+<span id="cb4-10"><a href="#cb4-10" aria-label="10"></a>  <span class="at">iterations =</span> <span class="dv">1</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-label="11"></a>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-label="12"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-label="13"></a><span class="co"># Example 2: For loop with a storage container</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-label="14"></a>results2 <span class="ot">&lt;-</span> bench<span class="sc">::</span><span class="fu">mark</span>(</span>
+<span id="cb4-15"><a href="#cb4-15" aria-label="15"></a>  {</span>
+<span id="cb4-16"><a href="#cb4-16" aria-label="16"></a>    x <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"integer"</span>, <span class="at">length =</span> <span class="dv">10000</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-label="17"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-label="18"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>) {</span>
+<span id="cb4-19"><a href="#cb4-19" aria-label="19"></a>      x[i] <span class="ot">&lt;-</span> i</span>
+<span id="cb4-20"><a href="#cb4-20" aria-label="20"></a>    }</span>
+<span id="cb4-21"><a href="#cb4-21" aria-label="21"></a>  },</span>
+<span id="cb4-22"><a href="#cb4-22" aria-label="22"></a>  <span class="at">iterations =</span> <span class="dv">1</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-label="23"></a>)</span>
+<span id="cb4-24"><a href="#cb4-24" aria-label="24"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-label="25"></a><span class="co"># Example 3: purrr::map()</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-label="26"></a>results3 <span class="ot">&lt;-</span> bench<span class="sc">::</span><span class="fu">mark</span>(</span>
+<span id="cb4-27"><a href="#cb4-27" aria-label="27"></a>  purrr<span class="sc">::</span><span class="fu">map_int</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>, <span class="sc">~</span> .x),</span>
+<span id="cb4-28"><a href="#cb4-28" aria-label="28"></a>  <span class="at">iterations =</span> <span class="dv">1</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-label="29"></a>)</span>
+<span id="cb4-30"><a href="#cb4-30" aria-label="30"></a></span>
+<span id="cb4-31"><a href="#cb4-31" aria-label="31"></a><span class="co"># Example 4: Standard R Function/Operator</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-label="32"></a>results4 <span class="ot">&lt;-</span> bench<span class="sc">::</span><span class="fu">mark</span>(</span>
+<span id="cb4-33"><a href="#cb4-33" aria-label="33"></a>  <span class="fu">seq</span>(<span class="dv">1</span>, <span class="dv">10000</span>),</span>
+<span id="cb4-34"><a href="#cb4-34" aria-label="34"></a>  <span class="at">iterations =</span> <span class="dv">1</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-label="35"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-label="1"></a><span class="co"># Compile Results</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-label="2"></a><span class="fu">bind_rows</span>(results1, results2, results3, results4) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-label="3"></a>  <span class="fu">mutate</span>(<span class="at">type =</span> <span class="fu">c</span>(</span>
+<span id="cb5-4"><a href="#cb5-4" aria-label="4"></a>    <span class="st">"for_loop_no_storage"</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-label="5"></a>    <span class="st">"for_loop_with_storage"</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-label="6"></a>    <span class="st">"purrr_map"</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-label="7"></a>    <span class="st">"standard_func"</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-label="8"></a>  )) <span class="sc">|&gt;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-label="9"></a>  <span class="fu">select</span>(type, mem_alloc, total_time) <span class="sc">|&gt;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-label="10"></a>  <span class="fu">print</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 3
+  type                  mem_alloc total_time
+  &lt;chr&gt;                 &lt;bch:byt&gt;   &lt;bch:tm&gt;
+1 for_loop_no_storage     191.2MB    69.48ms
+2 for_loop_with_storage    50.7KB     1.02ms
+3 purrr_map                  46KB     3.85ms
+4 standard_func                0B     3.94µs</code></pre>
+</div>
+</div>
+<p>Creating a storage container before running a loop avoids repeatedly creating larger vectors. However, a built-in R function can be simpler when it already performs the task we need. A single benchmark run provides an illustration rather than a reliable performance comparison.</p>
+</section>
+</section>
+<section id="iteration-with-map" class="level2">
+<h2 class="anchored" data-anchor-id="iteration-with-map">Iteration with <code>map</code></h2>
+<p>In <code>purrr</code>, we can use the family of <code>map()</code> functions to iteratively apply a function to each element of a list or vector and save its output.</p>
+<ul>
+<li>Reminder: Data frames and tibbles are named lists, so <code>map()</code> can iterate over the columns of a dataset.</li>
+</ul>
+<p>Let’s look at the <a href="https://rstudio.github.io/cheatsheets/purrr.pdf"><code>purrr</code> cheatsheet</a>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>map()</code></td>
+<td>List</td>
+</tr>
+<tr class="even">
+<td><code>map_chr()</code></td>
+<td>Character vector</td>
+</tr>
+<tr class="odd">
+<td><code>map_lgl()</code></td>
+<td>Logical vector</td>
+</tr>
+<tr class="even">
+<td><code>map_int()</code></td>
+<td>Integer vector</td>
+</tr>
+<tr class="odd">
+<td><code>map_dbl()</code></td>
+<td>Numeric vector</td>
+</tr>
+<tr class="even">
+<td><code>map_vec()</code></td>
+<td>Other vector types, such as dates</td>
+</tr>
+</tbody>
+</table>
+<section id="replicate-str" class="level3">
+<h3 class="anchored" data-anchor-id="replicate-str">Replicate <code>str()</code></h3>
+<p>Let’s return to our original task to replicate <code>str()</code>.</p>
+<p>To get the <code>class()</code> of each data frame column, <code>map_chr()</code> is sensible because classes are strings.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-label="1"></a><span class="fu">map_chr</span>(mtcars, class)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>      mpg       cyl      disp        hp      drat        wt      qsec        vs 
+"numeric" "numeric" "numeric" "numeric" "numeric" "numeric" "numeric" "numeric" 
+       am      gear      carb 
+"numeric" "numeric" "numeric" </code></pre>
+</div>
+</div>
+<p>Let’s get the class of each variable in <code>diamonds</code>:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-label="1"></a><span class="fu">map_chr</span>(diamonds, class)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `map_chr()`:
+ℹ In index: 2.
+ℹ With name: cut.
+Caused by error:
+! Result must be length 1, not 2.</code></pre>
+</div>
+</div>
+<p>What happened!?</p>
+<p><code>map_chr()</code> was expecting to create a character vector with one element per column in <code>diamonds</code>. However, something happened in column 2 with the <code>cut</code> variable.</p>
+<p>Let’s figure out what happened:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-label="1"></a><span class="fu">class</span>(diamonds<span class="sc">$</span>cut)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "ordered" "factor" </code></pre>
+</div>
+</div>
+<p><code>cut</code> has two classes. In this case, <code>map()</code>, which returns a list, is the best option because some variables have multiple classes.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-label="1"></a><span class="fu">map</span>(diamonds, class)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>$carat
+[1] "numeric"
+
+$cut
+[1] "ordered" "factor" 
+
+$color
+[1] "ordered" "factor" 
+
+$clarity
+[1] "ordered" "factor" 
+
+$depth
+[1] "numeric"
+
+$table
+[1] "numeric"
+
+$price
+[1] "integer"
+
+$x
+[1] "numeric"
+
+$y
+[1] "numeric"
+
+$z
+[1] "numeric"</code></pre>
+</div>
+</div>
+<p>The error we encountered with <code>map_chr()</code> is a nice feature of <code>purrr</code> because it allows us to be very sure of the type of output we are getting.</p>
+<p><strong>Failing loudly is vastly preferable to getting unexpected outputs silently.</strong></p>
+</section>
+<section id="tidy-selection" class="level3">
+<h3 class="anchored" data-anchor-id="tidy-selection">Tidy Selection</h3>
+<p>Recall that we explored syntax and functions for selecting variables in a data frame via the tidy-select documentation for <code>across</code>.</p>
+<p>We can also combine <code>map_*()</code> functions with tidy selection for some powerful variable summaries that require much less code than <code>for</code> loops.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-label="1"></a><span class="co"># Mean of each numeric variable</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-label="2"></a><span class="fu">map_dbl</span>(diamonds <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="fu">where</span>(is.numeric)), mean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>       carat        depth        table        price            x            y 
+   0.7979397   61.7494049   57.4571839 3932.7997219    5.7311572    5.7345260 
+           z 
+   3.5387338 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-label="1"></a><span class="co"># Number of unique values in each non-numeric variable</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-label="2"></a><span class="fu">map_int</span>(diamonds <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">!</span><span class="fu">where</span>(is.numeric)), n_distinct)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>    cut   color clarity 
+      5       7       8 </code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="summarize-variables" class="level2">
+<h2 class="anchored" data-anchor-id="summarize-variables">✏️ Summarize Variables</h2>
+<p>We want to compute several summary statistics on each quantitative variable in a data frame and organize the results in a new data frame.</p>
+<ul>
+<li>Write a function called <code>summ_stats()</code> that takes a numeric vector <code>x</code> as input and returns the mean, median, standard deviation, and IQR as a data frame.</li>
+<li>Use a <code>map*()</code> function from <code>purrr</code> to get the summary statistics for each quantitative variable in <code>diamonds</code>.</li>
+<li>Use <code>bind_rows()</code> to combine the results.</li>
+<li>Repeat the exercise using a <code>for</code> loop.</li>
+</ul>
+<section id="using-map" class="level3">
+<h3 class="anchored" data-anchor-id="using-map">Using <code>map()</code></h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-label="1"></a><span class="co"># Create a function to calculate summary statistics</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-label="2"></a>summ_stats <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb19-3"><a href="#cb19-3" aria-label="3"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb19-4"><a href="#cb19-4" aria-label="4"></a>    <span class="at">mean =</span> <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb19-5"><a href="#cb19-5" aria-label="5"></a>    <span class="at">median =</span> <span class="fu">median</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb19-6"><a href="#cb19-6" aria-label="6"></a>    <span class="at">sd =</span> <span class="fu">sd</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb19-7"><a href="#cb19-7" aria-label="7"></a>    <span class="at">IQR =</span> <span class="fu">IQR</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-label="8"></a>  )</span>
+<span id="cb19-9"><a href="#cb19-9" aria-label="9"></a>}</span>
+<span id="cb19-10"><a href="#cb19-10" aria-label="10"></a></span>
+<span id="cb19-11"><a href="#cb19-11" aria-label="11"></a><span class="co"># Select quantitative variables</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-label="12"></a>numeric_diamonds <span class="ot">&lt;-</span> diamonds <span class="sc">|&gt;</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-label="13"></a>  <span class="fu">select</span>(<span class="fu">where</span>(is.numeric))</span>
+<span id="cb19-14"><a href="#cb19-14" aria-label="14"></a></span>
+<span id="cb19-15"><a href="#cb19-15" aria-label="15"></a><span class="co"># Apply the function to every numeric column</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-label="16"></a>map_results <span class="ot">&lt;-</span> <span class="fu">map</span>(numeric_diamonds, summ_stats) <span class="sc">|&gt;</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-label="17"></a>  <span class="fu">bind_rows</span>() <span class="sc">|&gt;</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-label="18"></a>  <span class="fu">mutate</span>(<span class="at">variable =</span> <span class="fu">colnames</span>(numeric_diamonds)) <span class="sc">|&gt;</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-label="19"></a>  <span class="fu">select</span>(variable, <span class="fu">everything</span>())</span>
+<span id="cb19-20"><a href="#cb19-20" aria-label="20"></a></span>
+<span id="cb19-21"><a href="#cb19-21" aria-label="21"></a>map_results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 7 × 5
+  variable     mean  median       sd     IQR
+  &lt;chr&gt;       &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;   &lt;dbl&gt;
+1 carat       0.798    0.7     0.474    0.64
+2 depth      61.7     61.8     1.43     1.5 
+3 table      57.5     57       2.23     3   
+4 price    3933.    2401    3989.    4374.  
+5 x           5.73     5.7     1.12     1.83
+6 y           5.73     5.71    1.14     1.82
+7 z           3.54     3.53    0.706    1.13</code></pre>
+</div>
+</div>
+</section>
+<section id="using-a-for-loop" class="level3">
+<h3 class="anchored" data-anchor-id="using-a-for-loop">Using a <code>for</code> Loop</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-label="1"></a><span class="co"># Create a list to store the results</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-label="2"></a>loop_results <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, <span class="fu">ncol</span>(numeric_diamonds))</span>
+<span id="cb21-3"><a href="#cb21-3" aria-label="3"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-label="4"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(numeric_diamonds)) {</span>
+<span id="cb21-5"><a href="#cb21-5" aria-label="5"></a>  loop_results[[i]] <span class="ot">&lt;-</span> <span class="fu">summ_stats</span>(numeric_diamonds[[i]])</span>
+<span id="cb21-6"><a href="#cb21-6" aria-label="6"></a>}</span>
+<span id="cb21-7"><a href="#cb21-7" aria-label="7"></a></span>
+<span id="cb21-8"><a href="#cb21-8" aria-label="8"></a><span class="co"># Combine the results</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-label="9"></a>loop_results <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(loop_results) <span class="sc">|&gt;</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-label="10"></a>  <span class="fu">mutate</span>(<span class="at">variable =</span> <span class="fu">colnames</span>(numeric_diamonds)) <span class="sc">|&gt;</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-label="11"></a>  <span class="fu">select</span>(variable, <span class="fu">everything</span>())</span>
+<span id="cb21-12"><a href="#cb21-12" aria-label="12"></a></span>
+<span id="cb21-13"><a href="#cb21-13" aria-label="13"></a>loop_results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 7 × 5
+  variable     mean  median       sd     IQR
+  &lt;chr&gt;       &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;   &lt;dbl&gt;
+1 carat       0.798    0.7     0.474    0.64
+2 depth      61.7     61.8     1.43     1.5 
+3 table      57.5     57       2.23     3   
+4 price    3933.    2401    3989.    4374.  
+5 x           5.73     5.7     1.12     1.83
+6 y           5.73     5.71    1.14     1.82
+7 z           3.54     3.53    0.706    1.13</code></pre>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-label="1"></a><span class="co"># Check if the two approaches produce the same result</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-label="2"></a><span class="fu">identical</span>(map_results, loop_results)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Comparing the Two Approaches">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Comparing the Two Approaches
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Both approaches calculate the same statistics. The <code>map()</code> version requires fewer steps because we do not need to manually create a storage container or write a loop.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="iteration-with-map2-or-pmap" class="level2">
+<h2 class="anchored" data-anchor-id="iteration-with-map2-or-pmap">Iteration with <code>map2</code> or <code>pmap</code></h2>
+<p>If you need to iterate over the rows of a data frame, we’ll need other versions of <code>map()</code>.</p>
+<p><code>purrr</code> also offers <code>map2()</code> and the <code>pmap()</code> family of functions that take multiple inputs and loop over them simultaneously.</p>
+<p>Let’s look at the <a href="https://rstudio.github.io/cheatsheets/purrr.pdf"><code>purrr</code> cheatsheet</a>.</p>
+<p>Let’s look at this code to randomly simulate data from Normal distributions.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-label="1"></a><span class="fu">set.seed</span>(<span class="dv">212</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-label="2"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-label="3"></a>args <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb25-4"><a href="#cb25-4" aria-label="4"></a>  <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">100</span>, <span class="dv">100</span>, <span class="dv">100</span>),</span>
+<span id="cb25-5"><a href="#cb25-5" aria-label="5"></a>  <span class="at">mean =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>),</span>
+<span id="cb25-6"><a href="#cb25-6" aria-label="6"></a>  <span class="at">sd =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>)</span>
+<span id="cb25-7"><a href="#cb25-7" aria-label="7"></a>)</span>
+<span id="cb25-8"><a href="#cb25-8" aria-label="8"></a></span>
+<span id="cb25-9"><a href="#cb25-9" aria-label="9"></a><span class="co"># Save randomly generated data and simulation parameters</span></span>
+<span id="cb25-10"><a href="#cb25-10" aria-label="10"></a>sim_data <span class="ot">&lt;-</span> args <span class="sc">|&gt;</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-label="11"></a>  <span class="fu">mutate</span>(<span class="at">rand_data =</span> <span class="fu">pmap</span>(args, rnorm))</span>
+<span id="cb25-12"><a href="#cb25-12" aria-label="12"></a></span>
+<span id="cb25-13"><a href="#cb25-13" aria-label="13"></a>sim_data <span class="sc">|&gt;</span> <span class="fu">head</span>() <span class="sc">|&gt;</span> <span class="fu">print</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 4
+      n  mean    sd rand_data  
+  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;list&gt;     
+1   100     0     4 &lt;dbl [100]&gt;
+2   100     1     3 &lt;dbl [100]&gt;
+3   100     2     2 &lt;dbl [100]&gt;
+4   100     3     1 &lt;dbl [100]&gt;</code></pre>
+</div>
+</div>
+<p>Note how the column names in <code>args</code> exactly match the argument names in <code>rnorm()</code>.</p>
+<p>The iteration happens across rows, and the multiple arguments in <code>rnorm()</code> are matched by name.</p>
+<p>To access the information in that <code>rand_data</code> list, we need to <code>unnest()</code> this list. It converts the information into a numeric vector while repeating the information in <code>mean</code>, <code>sd</code>, and <code>n</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-label="1"></a>unnested_sim <span class="ot">&lt;-</span> sim_data <span class="sc">|&gt;</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-label="2"></a>  <span class="fu">unnest</span>(rand_data)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-label="3"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-label="4"></a>unnested_sim <span class="sc">|&gt;</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-label="5"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(</span>
+<span id="cb27-6"><a href="#cb27-6" aria-label="6"></a>    <span class="at">x =</span> rand_data,</span>
+<span id="cb27-7"><a href="#cb27-7" aria-label="7"></a>    <span class="at">group =</span> mean,</span>
+<span id="cb27-8"><a href="#cb27-8" aria-label="8"></a>    <span class="at">fill =</span> <span class="fu">factor</span>(mean)</span>
+<span id="cb27-9"><a href="#cb27-9" aria-label="9"></a>  )) <span class="sc">+</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-label="10"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-label="11"></a>  <span class="fu">scale_fill_viridis_d</span>() <span class="sc">+</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-label="12"></a>  <span class="fu">labs</span>(</span>
+<span id="cb27-13"><a href="#cb27-13" aria-label="13"></a>    <span class="at">title =</span> <span class="st">"Simulated Normal Distributions"</span>,</span>
+<span id="cb27-14"><a href="#cb27-14" aria-label="14"></a>    <span class="at">x =</span> <span class="st">"Simulated value"</span>,</span>
+<span id="cb27-15"><a href="#cb27-15" aria-label="15"></a>    <span class="at">y =</span> <span class="st">"Density"</span>,</span>
+<span id="cb27-16"><a href="#cb27-16" aria-label="16"></a>    <span class="at">fill =</span> <span class="st">"Mean"</span></span>
+<span id="cb27-17"><a href="#cb27-17" aria-label="17"></a>  ) <span class="sc">+</span></span>
+<span id="cb27-18"><a href="#cb27-18" aria-label="18"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="12-iteration-2_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The distributions have different centers and spreads because we provided different means and standard deviations to <code>rnorm()</code>.</p>
+<p>We can also use <code>pmap()</code> to specify variations in some arguments but leave some arguments constant across the iterations.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-label="1"></a>string_data <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" aria-label="2"></a>  <span class="at">pattern =</span> <span class="fu">c</span>(<span class="st">"p"</span>, <span class="st">"n"</span>, <span class="st">"h"</span>),</span>
+<span id="cb28-3"><a href="#cb28-3" aria-label="3"></a>  <span class="at">replacement =</span> <span class="fu">c</span>(<span class="st">"P"</span>, <span class="st">"N"</span>, <span class="st">"H"</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-label="4"></a>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-label="5"></a></span>
+<span id="cb28-6"><a href="#cb28-6" aria-label="6"></a><span class="fu">pmap_chr</span>(</span>
+<span id="cb28-7"><a href="#cb28-7" aria-label="7"></a>  string_data,</span>
+<span id="cb28-8"><a href="#cb28-8" aria-label="8"></a>  str_replace_all,</span>
+<span id="cb28-9"><a href="#cb28-9" aria-label="9"></a>  <span class="at">string =</span> <span class="st">"ppp nnn hhh"</span></span>
+<span id="cb28-10"><a href="#cb28-10" aria-label="10"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "PPP nnn hhh" "ppp NNN hhh" "ppp nnn HHH"</code></pre>
+</div>
+</div>
+</section>
+<section id="use-pmap-with-str_sub" class="level2">
+<h2 class="anchored" data-anchor-id="use-pmap-with-str_sub">✏️ Use <code>pmap()</code> with <code>str_sub()</code></h2>
+<p>Create two small examples that show how <code>pmap()</code> works with <code>str_sub()</code>.</p>
+<section id="example-1-different-strings-start-and-end-positions" class="level3">
+<h3 class="anchored" data-anchor-id="example-1-different-strings-start-and-end-positions">Example 1: Different Strings, Start, and End Positions</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-label="1"></a>words <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb30-2"><a href="#cb30-2" aria-label="2"></a>  <span class="at">string =</span> <span class="fu">c</span>(<span class="st">"apple"</span>, <span class="st">"banana"</span>, <span class="st">"orange"</span>),</span>
+<span id="cb30-3"><a href="#cb30-3" aria-label="3"></a>  <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>),</span>
+<span id="cb30-4"><a href="#cb30-4" aria-label="4"></a>  <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-label="5"></a>)</span>
+<span id="cb30-6"><a href="#cb30-6" aria-label="6"></a></span>
+<span id="cb30-7"><a href="#cb30-7" aria-label="7"></a>words <span class="sc">|&gt;</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-label="8"></a>  <span class="fu">mutate</span>(<span class="at">result =</span> <span class="fu">pmap_chr</span>(words, str_sub))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 4
+  string start   end result
+  &lt;chr&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt; 
+1 apple      1     3 app   
+2 banana     2     4 ana   
+3 orange     3     5 ang   </code></pre>
+</div>
+</div>
+<p>Each row contains a different word and different starting and ending positions. <code>pmap_chr()</code> applies <code>str_sub()</code> to each row.</p>
+</section>
+<section id="example-2-same-string-different-positions" class="level3">
+<h3 class="anchored" data-anchor-id="example-2-same-string-different-positions">Example 2: Same String, Different Positions</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-label="1"></a>positions <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" aria-label="2"></a>  <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">9</span>),</span>
+<span id="cb32-3"><a href="#cb32-3" aria-label="3"></a>  <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">12</span>)</span>
+<span id="cb32-4"><a href="#cb32-4" aria-label="4"></a>)</span>
+<span id="cb32-5"><a href="#cb32-5" aria-label="5"></a></span>
+<span id="cb32-6"><a href="#cb32-6" aria-label="6"></a>positions <span class="sc">|&gt;</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-label="7"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb32-8"><a href="#cb32-8" aria-label="8"></a>    <span class="at">result =</span> <span class="fu">pmap_chr</span>(</span>
+<span id="cb32-9"><a href="#cb32-9" aria-label="9"></a>      positions,</span>
+<span id="cb32-10"><a href="#cb32-10" aria-label="10"></a>      str_sub,</span>
+<span id="cb32-11"><a href="#cb32-11" aria-label="11"></a>      <span class="at">string =</span> <span class="st">"DataScience!"</span></span>
+<span id="cb32-12"><a href="#cb32-12" aria-label="12"></a>    )</span>
+<span id="cb32-13"><a href="#cb32-13" aria-label="13"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 3
+  start   end result
+  &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt; 
+1     1     4 Data  
+2     5     8 Scie  
+3     9    12 nce!  </code></pre>
+</div>
+</div>
+<p>Here, the original string remains the same, but the starting and ending positions change.</p>
+</section>
+</section>
+<section id="fit-model-variations" class="level2">
+<h2 class="anchored" data-anchor-id="fit-model-variations">✏️ Fit Model Variations</h2>
+<p>Last class we worked on an extended exercise where our goal was to write a series of functions and a <code>for</code> loop to repeat linear model fitting under different settings (removal of outliers and model formula choice).</p>
+<p>Repeat this exercise using <code>pmap()</code>.</p>
+<ul>
+<li>Use the <code>df_arg_combos</code> object.</li>
+<li>Use the <code>remove_outliers()</code> and <code>fit_model()</code> functions.</li>
+<li>Put everything together using <code>pmap()</code>.</li>
+</ul>
+<section id="create-model-combinations" class="level3">
+<h3 class="anchored" data-anchor-id="create-model-combinations">Create Model Combinations</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-label="1"></a>xs <span class="ot">&lt;-</span> diamonds <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-label="2"></a>  <span class="fu">select</span>(carat, cut, clarity, color) <span class="sc">|&gt;</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-label="3"></a>  <span class="fu">names</span>()</span>
+<span id="cb34-4"><a href="#cb34-4" aria-label="4"></a></span>
+<span id="cb34-5"><a href="#cb34-5" aria-label="5"></a>df_arg_combos <span class="ot">&lt;-</span> <span class="fu">crossing</span>(</span>
+<span id="cb34-6"><a href="#cb34-6" aria-label="6"></a>  <span class="at">mod_formula =</span> <span class="fu">str_c</span>(</span>
+<span id="cb34-7"><a href="#cb34-7" aria-label="7"></a>    <span class="st">"price ~ "</span>,</span>
+<span id="cb34-8"><a href="#cb34-8" aria-label="8"></a>    <span class="fu">map_chr</span>(</span>
+<span id="cb34-9"><a href="#cb34-9" aria-label="9"></a>      <span class="fu">seq_along</span>(xs),</span>
+<span id="cb34-10"><a href="#cb34-10" aria-label="10"></a>      <span class="sc">~</span> <span class="fu">str_c</span>(xs[<span class="dv">1</span><span class="sc">:</span>.x], <span class="at">collapse =</span> <span class="st">" + "</span>)</span>
+<span id="cb34-11"><a href="#cb34-11" aria-label="11"></a>    )</span>
+<span id="cb34-12"><a href="#cb34-12" aria-label="12"></a>  ),</span>
+<span id="cb34-13"><a href="#cb34-13" aria-label="13"></a>  <span class="at">remove_outliers =</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">FALSE</span>)</span>
+<span id="cb34-14"><a href="#cb34-14" aria-label="14"></a>)</span>
+<span id="cb34-15"><a href="#cb34-15" aria-label="15"></a></span>
+<span id="cb34-16"><a href="#cb34-16" aria-label="16"></a>df_arg_combos</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 2
+  mod_formula                           remove_outliers
+  &lt;chr&gt;                                 &lt;lgl&gt;          
+1 price ~ carat                         FALSE          
+2 price ~ carat                         TRUE           
+3 price ~ carat + cut                   FALSE          
+4 price ~ carat + cut                   TRUE           
+5 price ~ carat + cut + clarity         FALSE          
+6 price ~ carat + cut + clarity         TRUE           
+7 price ~ carat + cut + clarity + color FALSE          
+8 price ~ carat + cut + clarity + color TRUE           </code></pre>
+</div>
+</div>
+</section>
+<section id="create-functions" class="level3">
+<h3 class="anchored" data-anchor-id="create-functions">Create Functions</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-label="1"></a>remove_outliers <span class="ot">&lt;-</span> <span class="cf">function</span>(data, what_var, sd_thresh) {</span>
+<span id="cb36-2"><a href="#cb36-2" aria-label="2"></a>  data <span class="sc">|&gt;</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-label="3"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb36-4"><a href="#cb36-4" aria-label="4"></a>      <span class="at">zscore =</span> (</span>
+<span id="cb36-5"><a href="#cb36-5" aria-label="5"></a>        {{ what_var }} <span class="sc">-</span> <span class="fu">mean</span>({{ what_var }}, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb36-6"><a href="#cb36-6" aria-label="6"></a>      ) <span class="sc">/</span> <span class="fu">sd</span>({{ what_var }}, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb36-7"><a href="#cb36-7" aria-label="7"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb36-8"><a href="#cb36-8" aria-label="8"></a>    <span class="fu">filter</span>(zscore <span class="sc">&lt;=</span> sd_thresh)</span>
+<span id="cb36-9"><a href="#cb36-9" aria-label="9"></a>}</span>
+<span id="cb36-10"><a href="#cb36-10" aria-label="10"></a></span>
+<span id="cb36-11"><a href="#cb36-11" aria-label="11"></a>fit_model <span class="ot">&lt;-</span> <span class="cf">function</span>(data, mod_formula, remove_outliers) {</span>
+<span id="cb36-12"><a href="#cb36-12" aria-label="12"></a></span>
+<span id="cb36-13"><a href="#cb36-13" aria-label="13"></a>  <span class="cf">if</span> (remove_outliers) {</span>
+<span id="cb36-14"><a href="#cb36-14" aria-label="14"></a>    data_clean <span class="ot">&lt;-</span> <span class="fu">remove_outliers</span>(</span>
+<span id="cb36-15"><a href="#cb36-15" aria-label="15"></a>      data,</span>
+<span id="cb36-16"><a href="#cb36-16" aria-label="16"></a>      <span class="at">what_var =</span> carat,</span>
+<span id="cb36-17"><a href="#cb36-17" aria-label="17"></a>      <span class="at">sd_thresh =</span> <span class="dv">3</span></span>
+<span id="cb36-18"><a href="#cb36-18" aria-label="18"></a>    )</span>
+<span id="cb36-19"><a href="#cb36-19" aria-label="19"></a>  } <span class="cf">else</span> {</span>
+<span id="cb36-20"><a href="#cb36-20" aria-label="20"></a>    data_clean <span class="ot">&lt;-</span> data</span>
+<span id="cb36-21"><a href="#cb36-21" aria-label="21"></a>  }</span>
+<span id="cb36-22"><a href="#cb36-22" aria-label="22"></a></span>
+<span id="cb36-23"><a href="#cb36-23" aria-label="23"></a>  <span class="fu">lm</span>(<span class="fu">as.formula</span>(mod_formula), <span class="at">data =</span> data_clean)</span>
+<span id="cb36-24"><a href="#cb36-24" aria-label="24"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The outlier removal function excludes observations with carat values more than three standard deviations above the mean.</p>
+</section>
+<section id="fit-all-models-using-pmap" class="level3">
+<h3 class="anchored" data-anchor-id="fit-all-models-using-pmap">Fit All Models Using <code>pmap()</code></h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-label="1"></a>model_results <span class="ot">&lt;-</span> df_arg_combos <span class="sc">|&gt;</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-label="2"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb37-3"><a href="#cb37-3" aria-label="3"></a>    <span class="at">model =</span> <span class="fu">pmap</span>(</span>
+<span id="cb37-4"><a href="#cb37-4" aria-label="4"></a>      df_arg_combos,</span>
+<span id="cb37-5"><a href="#cb37-5" aria-label="5"></a>      fit_model,</span>
+<span id="cb37-6"><a href="#cb37-6" aria-label="6"></a>      <span class="at">data =</span> diamonds</span>
+<span id="cb37-7"><a href="#cb37-7" aria-label="7"></a>    )</span>
+<span id="cb37-8"><a href="#cb37-8" aria-label="8"></a>  )</span>
+<span id="cb37-9"><a href="#cb37-9" aria-label="9"></a></span>
+<span id="cb37-10"><a href="#cb37-10" aria-label="10"></a>model_results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 3
+  mod_formula                           remove_outliers model 
+  &lt;chr&gt;                                 &lt;lgl&gt;           &lt;list&gt;
+1 price ~ carat                         FALSE           &lt;lm&gt;  
+2 price ~ carat                         TRUE            &lt;lm&gt;  
+3 price ~ carat + cut                   FALSE           &lt;lm&gt;  
+4 price ~ carat + cut                   TRUE            &lt;lm&gt;  
+5 price ~ carat + cut + clarity         FALSE           &lt;lm&gt;  
+6 price ~ carat + cut + clarity         TRUE            &lt;lm&gt;  
+7 price ~ carat + cut + clarity + color FALSE           &lt;lm&gt;  
+8 price ~ carat + cut + clarity + color TRUE            &lt;lm&gt;  </code></pre>
+</div>
+</div>
+</section>
+<section id="compare-model-results" class="level3">
+<h3 class="anchored" data-anchor-id="compare-model-results">Compare Model Results</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-label="1"></a>model_results <span class="sc">|&gt;</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-label="2"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb39-3"><a href="#cb39-3" aria-label="3"></a>    <span class="at">observations =</span> <span class="fu">map_int</span>(model, nobs),</span>
+<span id="cb39-4"><a href="#cb39-4" aria-label="4"></a>    <span class="at">r_squared =</span> <span class="fu">map_dbl</span>(model, <span class="sc">~</span> <span class="fu">summary</span>(.x)<span class="sc">$</span>r.squared)</span>
+<span id="cb39-5"><a href="#cb39-5" aria-label="5"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb39-6"><a href="#cb39-6" aria-label="6"></a>  <span class="fu">select</span>(</span>
+<span id="cb39-7"><a href="#cb39-7" aria-label="7"></a>    mod_formula,</span>
+<span id="cb39-8"><a href="#cb39-8" aria-label="8"></a>    remove_outliers,</span>
+<span id="cb39-9"><a href="#cb39-9" aria-label="9"></a>    observations,</span>
+<span id="cb39-10"><a href="#cb39-10" aria-label="10"></a>    r_squared</span>
+<span id="cb39-11"><a href="#cb39-11" aria-label="11"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 4
+  mod_formula                           remove_outliers observations r_squared
+  &lt;chr&gt;                                 &lt;lgl&gt;                  &lt;int&gt;     &lt;dbl&gt;
+1 price ~ carat                         FALSE                  53940     0.849
+2 price ~ carat                         TRUE                   53501     0.848
+3 price ~ carat + cut                   FALSE                  53940     0.856
+4 price ~ carat + cut                   TRUE                   53501     0.855
+5 price ~ carat + cut + clarity         FALSE                  53940     0.897
+6 price ~ carat + cut + clarity         TRUE                   53501     0.896
+7 price ~ carat + cut + clarity + color FALSE                  53940     0.916
+8 price ~ carat + cut + clarity + color TRUE                   53501     0.916</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Why Iteration Is Useful">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why Iteration Is Useful
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Instead of manually fitting eight different models, <code>pmap()</code> allows us to fit each model using different combinations of arguments. We can then compare the number of observations and R-squared values. These results demonstrate how changing our model inputs can affect the analysis.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="iteration-with-walk" class="level2">
+<h2 class="anchored" data-anchor-id="iteration-with-walk">Iteration with <code>walk</code></h2>
+<p>If we don’t care about saving an output for each iteration, we can use the family of <code>walk()</code> functions (<code>walk</code>, <code>walk2</code>, and <code>pwalk</code>) to apply a function to each element of a list or vector for its side effects.</p>
+<p>Let’s say we wanted to visualize the relationship between <code>carat</code> and <code>price</code> by clarity.</p>
+<p>If we wanted a fully stratified analysis, we could create one visualization per clarity category and save it separately.</p>
+<p>First, let’s create separate datasets that are still contained in one tibble.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-label="1"></a>by_clarity <span class="ot">&lt;-</span> diamonds <span class="sc">|&gt;</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-label="2"></a>  <span class="fu">group_nest</span>(clarity)</span>
+<span id="cb41-3"><a href="#cb41-3" aria-label="3"></a></span>
+<span id="cb41-4"><a href="#cb41-4" aria-label="4"></a>by_clarity <span class="sc">|&gt;</span> <span class="fu">head</span>() <span class="sc">|&gt;</span> <span class="fu">print</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 2
+  clarity               data
+  &lt;ord&gt;   &lt;list&lt;tibble[,9]&gt;&gt;
+1 I1               [741 × 9]
+2 SI2            [9,194 × 9]
+3 SI1           [13,065 × 9]
+4 VS2           [12,258 × 9]
+5 VS1            [8,171 × 9]
+6 VVS2           [5,066 × 9]</code></pre>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-label="1"></a><span class="co"># Create a variable with an image path</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-label="2"></a>by_clarity <span class="ot">&lt;-</span> by_clarity <span class="sc">|&gt;</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-label="3"></a>  <span class="fu">mutate</span>(<span class="at">path =</span> <span class="fu">str_glue</span>(<span class="st">"diamonds-{clarity}.png"</span>))</span>
+<span id="cb43-4"><a href="#cb43-4" aria-label="4"></a></span>
+<span id="cb43-5"><a href="#cb43-5" aria-label="5"></a>by_clarity <span class="sc">|&gt;</span> <span class="fu">head</span>() <span class="sc">|&gt;</span> <span class="fu">print</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 3
+  clarity               data path             
+  &lt;ord&gt;   &lt;list&lt;tibble[,9]&gt;&gt; &lt;glue&gt;           
+1 I1               [741 × 9] diamonds-I1.png  
+2 SI2            [9,194 × 9] diamonds-SI2.png 
+3 SI1           [13,065 × 9] diamonds-SI1.png 
+4 VS2           [12,258 × 9] diamonds-VS2.png 
+5 VS1            [8,171 × 9] diamonds-VS1.png 
+6 VVS2           [5,066 × 9] diamonds-VVS2.png</code></pre>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-label="1"></a><span class="co"># Function for making a scatterplot</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-label="2"></a>carat_scatter <span class="ot">&lt;-</span> <span class="cf">function</span>(df) {</span>
+<span id="cb45-3"><a href="#cb45-3" aria-label="3"></a>  <span class="fu">ggplot</span>(df, <span class="fu">aes</span>(<span class="at">x =</span> carat, <span class="at">y =</span> price)) <span class="sc">+</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-label="4"></a>    <span class="fu">geom_point</span>(</span>
+<span id="cb45-5"><a href="#cb45-5" aria-label="5"></a>      <span class="at">color =</span> <span class="st">"#0072B2"</span>,</span>
+<span id="cb45-6"><a href="#cb45-6" aria-label="6"></a>      <span class="at">alpha =</span> <span class="fl">0.35</span></span>
+<span id="cb45-7"><a href="#cb45-7" aria-label="7"></a>    ) <span class="sc">+</span></span>
+<span id="cb45-8"><a href="#cb45-8" aria-label="8"></a>    <span class="fu">labs</span>(</span>
+<span id="cb45-9"><a href="#cb45-9" aria-label="9"></a>      <span class="at">title =</span> <span class="st">"Diamond Carat and Price"</span>,</span>
+<span id="cb45-10"><a href="#cb45-10" aria-label="10"></a>      <span class="at">x =</span> <span class="st">"Carat"</span>,</span>
+<span id="cb45-11"><a href="#cb45-11" aria-label="11"></a>      <span class="at">y =</span> <span class="st">"Price ($)"</span></span>
+<span id="cb45-12"><a href="#cb45-12" aria-label="12"></a>    ) <span class="sc">+</span></span>
+<span id="cb45-13"><a href="#cb45-13" aria-label="13"></a>    <span class="fu">theme_minimal</span>()</span>
+<span id="cb45-14"><a href="#cb45-14" aria-label="14"></a>}</span>
+<span id="cb45-15"><a href="#cb45-15" aria-label="15"></a></span>
+<span id="cb45-16"><a href="#cb45-16" aria-label="16"></a><span class="co"># Create a variable containing each plot</span></span>
+<span id="cb45-17"><a href="#cb45-17" aria-label="17"></a>by_clarity <span class="ot">&lt;-</span> by_clarity <span class="sc">|&gt;</span></span>
+<span id="cb45-18"><a href="#cb45-18" aria-label="18"></a>  <span class="fu">mutate</span>(<span class="at">plot =</span> <span class="fu">map</span>(data, carat_scatter))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="preview-the-first-plot" class="level3">
+<h3 class="anchored" data-anchor-id="preview-the-first-plot">Preview the First Plot</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-label="1"></a>by_clarity<span class="sc">$</span>plot[[<span class="dv">1</span>]] <span class="sc">+</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-label="2"></a>  <span class="fu">labs</span>(</span>
+<span id="cb46-3"><a href="#cb46-3" aria-label="3"></a>    <span class="at">subtitle =</span> <span class="fu">paste</span>(<span class="st">"Clarity:"</span>, by_clarity<span class="sc">$</span>clarity[[<span class="dv">1</span>]])</span>
+<span id="cb46-4"><a href="#cb46-4" aria-label="4"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="12-iteration-2_files/figure-html/unnamed-chunk-17-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="save-each-plot-using-walk2" class="level3">
+<h3 class="anchored" data-anchor-id="save-each-plot-using-walk2">Save Each Plot Using <code>walk2()</code></h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-label="1"></a><span class="fu">walk2</span>(</span>
+<span id="cb47-2"><a href="#cb47-2" aria-label="2"></a>  by_clarity<span class="sc">$</span>path,</span>
+<span id="cb47-3"><a href="#cb47-3" aria-label="3"></a>  by_clarity<span class="sc">$</span>plot,</span>
+<span id="cb47-4"><a href="#cb47-4" aria-label="4"></a>  <span class="cf">function</span>(path, plot) {</span>
+<span id="cb47-5"><a href="#cb47-5" aria-label="5"></a>    <span class="fu">ggsave</span>(path, plot, <span class="at">width =</span> <span class="dv">6</span>, <span class="at">height =</span> <span class="dv">6</span>)</span>
+<span id="cb47-6"><a href="#cb47-6" aria-label="6"></a>  }</span>
+<span id="cb47-7"><a href="#cb47-7" aria-label="7"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="Key Takeaways">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Key Takeaways
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>map()</code> applies a function to each element.</li>
+<li><code>map2()</code> iterates over two inputs.</li>
+<li><code>pmap()</code> iterates over multiple inputs.</li>
+<li><code>walk()</code> performs repeated actions, such as saving files.</li>
+</ul>
+<p>The main difference between <code>map()</code> and <code>walk()</code> is whether we need to collect the returned results or simply perform an action.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="done" class="level2">
+<h2 class="anchored" data-anchor-id="done">Done!</h2>
+<ul>
+<li>Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website.</li>
+</ul>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation column-body">
+  <div class="nav-page nav-page-previous">
+      <a href="../ica/11-iteration-1.html" class="pagination-link" aria-label="11 Iteration I">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">11 Iteration I</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../ica/14-apis-2.html" class="pagination-link" aria-label="14 APIs II">
+        <span class="nav-page-text"><span class="chapter-title">14 APIs II</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb48-1"><a href="#cb48-1" aria-label="1"></a><span class="co">---</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-label="2"></a><span class="an">title:</span><span class="co"> "12 Iteration II"</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-label="3"></a><span class="co">---</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-label="4"></a></span>
+<span id="cb48-5"><a href="#cb48-5" aria-label="5"></a><span class="fu">## 🧩 Learning Goals</span></span>
+<span id="cb48-6"><a href="#cb48-6" aria-label="6"></a></span>
+<span id="cb48-7"><a href="#cb48-7" aria-label="7"></a>By the end of this lesson, you should be able to:</span>
+<span id="cb48-8"><a href="#cb48-8" aria-label="8"></a></span>
+<span id="cb48-9"><a href="#cb48-9" aria-label="9"></a><span class="ss">- </span>Use the <span class="in">`map()`</span> family of functions in the <span class="in">`purrr`</span> package to handle repeated tasks that create output, instead of <span class="in">`for`</span> loops</span>
+<span id="cb48-10"><a href="#cb48-10" aria-label="10"></a><span class="ss">- </span>Use the <span class="in">`walk()`</span> family of functions in the <span class="in">`purrr`</span> package to handle repeated tasks that need side-effects, instead of <span class="in">`for`</span> loops</span>
+<span id="cb48-11"><a href="#cb48-11" aria-label="11"></a></span>
+<span id="cb48-12"><a href="#cb48-12" aria-label="12"></a><span class="in">```{r doc_setup_12}</span></span>
+<span id="cb48-13"><a href="#cb48-13" aria-label="13"></a><span class="co">#| message: false</span></span>
+<span id="cb48-14"><a href="#cb48-14" aria-label="14"></a></span>
+<span id="cb48-15"><a href="#cb48-15" aria-label="15"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb48-16"><a href="#cb48-16" aria-label="16"></a><span class="in">```</span></span>
+<span id="cb48-17"><a href="#cb48-17" aria-label="17"></a></span>
+<span id="cb48-18"><a href="#cb48-18" aria-label="18"></a><span class="fu">## Iteration Review</span></span>
+<span id="cb48-19"><a href="#cb48-19" aria-label="19"></a></span>
+<span id="cb48-20"><a href="#cb48-20" aria-label="20"></a>Let's write a <span class="in">`for`</span> loop that stores the <span class="in">`class()`</span> (type) of every column in the <span class="in">`mtcars`</span> data frame.</span>
+<span id="cb48-21"><a href="#cb48-21" aria-label="21"></a></span>
+<span id="cb48-22"><a href="#cb48-22" aria-label="22"></a>Yes, <span class="in">`str()`</span> does this plus more for you. Let's consider replicating this task through low-level iteration.</span>
+<span id="cb48-23"><a href="#cb48-23" aria-label="23"></a></span>
+<span id="cb48-24"><a href="#cb48-24" aria-label="24"></a>Recall that:</span>
+<span id="cb48-25"><a href="#cb48-25" aria-label="25"></a></span>
+<span id="cb48-26"><a href="#cb48-26" aria-label="26"></a><span class="ss">- </span><span class="in">`vector("numeric/logical/character/list", length)`</span> creates a storage container.</span>
+<span id="cb48-27"><a href="#cb48-27" aria-label="27"></a><span class="ss">- </span><span class="in">`mtcars[[1]]`</span> accesses the first element/column of the data frame.</span>
+<span id="cb48-28"><a href="#cb48-28" aria-label="28"></a></span>
+<span id="cb48-29"><a href="#cb48-29" aria-label="29"></a><span class="fu">## ✏️ Get Column Classes</span></span>
+<span id="cb48-30"><a href="#cb48-30" aria-label="30"></a></span>
+<span id="cb48-31"><a href="#cb48-31" aria-label="31"></a>First, write out the steps in words. Then translate each step to code.</span>
+<span id="cb48-32"><a href="#cb48-32" aria-label="32"></a></span>
+<span id="cb48-33"><a href="#cb48-33" aria-label="33"></a><span class="ss">1. </span>Create a vector to store the column classes.</span>
+<span id="cb48-34"><a href="#cb48-34" aria-label="34"></a><span class="ss">2. </span>Loop through each column.</span>
+<span id="cb48-35"><a href="#cb48-35" aria-label="35"></a><span class="ss">3. </span>Find and store the class of each column.</span>
+<span id="cb48-36"><a href="#cb48-36" aria-label="36"></a></span>
+<span id="cb48-39"><a href="#cb48-39" aria-label="37"></a><span class="in">```{r}</span></span>
+<span id="cb48-40"><a href="#cb48-40" aria-label="38"></a>col_classes <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"character"</span>, <span class="fu">ncol</span>(mtcars))</span>
+<span id="cb48-41"><a href="#cb48-41" aria-label="39"></a></span>
+<span id="cb48-42"><a href="#cb48-42" aria-label="40"></a><span class="co"># Data frames are lists of columns</span></span>
+<span id="cb48-43"><a href="#cb48-43" aria-label="41"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(mtcars)) {</span>
+<span id="cb48-44"><a href="#cb48-44" aria-label="42"></a>  col_classes[i] <span class="ot">&lt;-</span> <span class="fu">class</span>(mtcars[[i]])</span>
+<span id="cb48-45"><a href="#cb48-45" aria-label="43"></a>}</span>
+<span id="cb48-46"><a href="#cb48-46" aria-label="44"></a></span>
+<span id="cb48-47"><a href="#cb48-47" aria-label="45"></a><span class="fu">names</span>(col_classes) <span class="ot">&lt;-</span> <span class="fu">names</span>(mtcars)</span>
+<span id="cb48-48"><a href="#cb48-48" aria-label="46"></a>col_classes</span>
+<span id="cb48-49"><a href="#cb48-49" aria-label="47"></a><span class="in">```</span></span>
+<span id="cb48-50"><a href="#cb48-50" aria-label="48"></a></span>
+<span id="cb48-51"><a href="#cb48-51" aria-label="49"></a><span class="fu">## Iteration with `purrr`</span></span>
+<span id="cb48-52"><a href="#cb48-52" aria-label="50"></a></span>
+<span id="cb48-53"><a href="#cb48-53" aria-label="51"></a><span class="in">`purrr`</span> is a <span class="in">`tidyverse`</span> package that provides several useful functions for iteration.</span>
+<span id="cb48-54"><a href="#cb48-54" aria-label="52"></a></span>
+<span id="cb48-55"><a href="#cb48-55" aria-label="53"></a>Open up the <span class="co">[</span><span class="ot">`purrr` cheatsheet</span><span class="co">](https://rstudio.github.io/cheatsheets/purrr.pdf)</span>.</span>
+<span id="cb48-56"><a href="#cb48-56" aria-label="54"></a></span>
+<span id="cb48-57"><a href="#cb48-57" aria-label="55"></a>The main advantages of <span class="in">`purrr`</span> include:</span>
+<span id="cb48-58"><a href="#cb48-58" aria-label="56"></a></span>
+<span id="cb48-59"><a href="#cb48-59" aria-label="57"></a><span class="ss">- </span>Improved readability of R code</span>
+<span id="cb48-60"><a href="#cb48-60" aria-label="58"></a><span class="ss">- </span>Reduction in the overhead in writing a <span class="in">`for`</span> loop</span>
+<span id="cb48-61"><a href="#cb48-61" aria-label="59"></a><span class="ss">    - </span>These functions create storage containers</span>
+<span id="cb48-62"><a href="#cb48-62" aria-label="60"></a><span class="ss">    - </span>These functions handle iteration efficiently</span>
+<span id="cb48-63"><a href="#cb48-63" aria-label="61"></a></span>
+<span id="cb48-64"><a href="#cb48-64" aria-label="62"></a><span class="fu">### Computational Time &amp; Memory Allocation</span></span>
+<span id="cb48-65"><a href="#cb48-65" aria-label="63"></a></span>
+<span id="cb48-66"><a href="#cb48-66" aria-label="64"></a>Compare four ways to create a vector of integers from 1 to 10,000.</span>
+<span id="cb48-67"><a href="#cb48-67" aria-label="65"></a></span>
+<span id="cb48-70"><a href="#cb48-70" aria-label="66"></a><span class="in">```{r}</span></span>
+<span id="cb48-71"><a href="#cb48-71" aria-label="67"></a><span class="co"># Example 1: For loop with no storage container</span></span>
+<span id="cb48-72"><a href="#cb48-72" aria-label="68"></a>results1 <span class="ot">&lt;-</span> bench<span class="sc">::</span><span class="fu">mark</span>(</span>
+<span id="cb48-73"><a href="#cb48-73" aria-label="69"></a>  {</span>
+<span id="cb48-74"><a href="#cb48-74" aria-label="70"></a>    x <span class="ot">&lt;-</span> <span class="fu">integer</span>()</span>
+<span id="cb48-75"><a href="#cb48-75" aria-label="71"></a></span>
+<span id="cb48-76"><a href="#cb48-76" aria-label="72"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>) {</span>
+<span id="cb48-77"><a href="#cb48-77" aria-label="73"></a>      x <span class="ot">&lt;-</span> <span class="fu">c</span>(x, i)</span>
+<span id="cb48-78"><a href="#cb48-78" aria-label="74"></a>    }</span>
+<span id="cb48-79"><a href="#cb48-79" aria-label="75"></a>  },</span>
+<span id="cb48-80"><a href="#cb48-80" aria-label="76"></a>  <span class="at">iterations =</span> <span class="dv">1</span></span>
+<span id="cb48-81"><a href="#cb48-81" aria-label="77"></a>)</span>
+<span id="cb48-82"><a href="#cb48-82" aria-label="78"></a></span>
+<span id="cb48-83"><a href="#cb48-83" aria-label="79"></a><span class="co"># Example 2: For loop with a storage container</span></span>
+<span id="cb48-84"><a href="#cb48-84" aria-label="80"></a>results2 <span class="ot">&lt;-</span> bench<span class="sc">::</span><span class="fu">mark</span>(</span>
+<span id="cb48-85"><a href="#cb48-85" aria-label="81"></a>  {</span>
+<span id="cb48-86"><a href="#cb48-86" aria-label="82"></a>    x <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"integer"</span>, <span class="at">length =</span> <span class="dv">10000</span>)</span>
+<span id="cb48-87"><a href="#cb48-87" aria-label="83"></a></span>
+<span id="cb48-88"><a href="#cb48-88" aria-label="84"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>) {</span>
+<span id="cb48-89"><a href="#cb48-89" aria-label="85"></a>      x[i] <span class="ot">&lt;-</span> i</span>
+<span id="cb48-90"><a href="#cb48-90" aria-label="86"></a>    }</span>
+<span id="cb48-91"><a href="#cb48-91" aria-label="87"></a>  },</span>
+<span id="cb48-92"><a href="#cb48-92" aria-label="88"></a>  <span class="at">iterations =</span> <span class="dv">1</span></span>
+<span id="cb48-93"><a href="#cb48-93" aria-label="89"></a>)</span>
+<span id="cb48-94"><a href="#cb48-94" aria-label="90"></a></span>
+<span id="cb48-95"><a href="#cb48-95" aria-label="91"></a><span class="co"># Example 3: purrr::map()</span></span>
+<span id="cb48-96"><a href="#cb48-96" aria-label="92"></a>results3 <span class="ot">&lt;-</span> bench<span class="sc">::</span><span class="fu">mark</span>(</span>
+<span id="cb48-97"><a href="#cb48-97" aria-label="93"></a>  purrr<span class="sc">::</span><span class="fu">map_int</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>, <span class="sc">~</span> .x),</span>
+<span id="cb48-98"><a href="#cb48-98" aria-label="94"></a>  <span class="at">iterations =</span> <span class="dv">1</span></span>
+<span id="cb48-99"><a href="#cb48-99" aria-label="95"></a>)</span>
+<span id="cb48-100"><a href="#cb48-100" aria-label="96"></a></span>
+<span id="cb48-101"><a href="#cb48-101" aria-label="97"></a><span class="co"># Example 4: Standard R Function/Operator</span></span>
+<span id="cb48-102"><a href="#cb48-102" aria-label="98"></a>results4 <span class="ot">&lt;-</span> bench<span class="sc">::</span><span class="fu">mark</span>(</span>
+<span id="cb48-103"><a href="#cb48-103" aria-label="99"></a>  <span class="fu">seq</span>(<span class="dv">1</span>, <span class="dv">10000</span>),</span>
+<span id="cb48-104"><a href="#cb48-104" aria-label="100"></a>  <span class="at">iterations =</span> <span class="dv">1</span></span>
+<span id="cb48-105"><a href="#cb48-105" aria-label="101"></a>)</span>
+<span id="cb48-106"><a href="#cb48-106" aria-label="102"></a><span class="in">```</span></span>
+<span id="cb48-107"><a href="#cb48-107" aria-label="103"></a></span>
+<span id="cb48-110"><a href="#cb48-110" aria-label="104"></a><span class="in">```{r}</span></span>
+<span id="cb48-111"><a href="#cb48-111" aria-label="105"></a><span class="co"># Compile Results</span></span>
+<span id="cb48-112"><a href="#cb48-112" aria-label="106"></a><span class="fu">bind_rows</span>(results1, results2, results3, results4) <span class="sc">|&gt;</span></span>
+<span id="cb48-113"><a href="#cb48-113" aria-label="107"></a>  <span class="fu">mutate</span>(<span class="at">type =</span> <span class="fu">c</span>(</span>
+<span id="cb48-114"><a href="#cb48-114" aria-label="108"></a>    <span class="st">"for_loop_no_storage"</span>,</span>
+<span id="cb48-115"><a href="#cb48-115" aria-label="109"></a>    <span class="st">"for_loop_with_storage"</span>,</span>
+<span id="cb48-116"><a href="#cb48-116" aria-label="110"></a>    <span class="st">"purrr_map"</span>,</span>
+<span id="cb48-117"><a href="#cb48-117" aria-label="111"></a>    <span class="st">"standard_func"</span></span>
+<span id="cb48-118"><a href="#cb48-118" aria-label="112"></a>  )) <span class="sc">|&gt;</span></span>
+<span id="cb48-119"><a href="#cb48-119" aria-label="113"></a>  <span class="fu">select</span>(type, mem_alloc, total_time) <span class="sc">|&gt;</span></span>
+<span id="cb48-120"><a href="#cb48-120" aria-label="114"></a>  <span class="fu">print</span>()</span>
+<span id="cb48-121"><a href="#cb48-121" aria-label="115"></a><span class="in">```</span></span>
+<span id="cb48-122"><a href="#cb48-122" aria-label="116"></a></span>
+<span id="cb48-123"><a href="#cb48-123" aria-label="117"></a>Creating a storage container before running a loop avoids repeatedly creating larger vectors. However, a built-in R function can be simpler when it already performs the task we need. A single benchmark run provides an illustration rather than a reliable performance comparison.</span>
+<span id="cb48-124"><a href="#cb48-124" aria-label="118"></a></span>
+<span id="cb48-125"><a href="#cb48-125" aria-label="119"></a><span class="fu">## Iteration with `map`</span></span>
+<span id="cb48-126"><a href="#cb48-126" aria-label="120"></a></span>
+<span id="cb48-127"><a href="#cb48-127" aria-label="121"></a>In <span class="in">`purrr`</span>, we can use the family of <span class="in">`map()`</span> functions to iteratively apply a function to each element of a list or vector and save its output.</span>
+<span id="cb48-128"><a href="#cb48-128" aria-label="122"></a></span>
+<span id="cb48-129"><a href="#cb48-129" aria-label="123"></a><span class="ss">- </span>Reminder: Data frames and tibbles are named lists, so <span class="in">`map()`</span> can iterate over the columns of a dataset.</span>
+<span id="cb48-130"><a href="#cb48-130" aria-label="124"></a></span>
+<span id="cb48-131"><a href="#cb48-131" aria-label="125"></a>Let's look at the <span class="co">[</span><span class="ot">`purrr` cheatsheet</span><span class="co">](https://rstudio.github.io/cheatsheets/purrr.pdf)</span>.</span>
+<span id="cb48-132"><a href="#cb48-132" aria-label="126"></a></span>
+<span id="cb48-133"><a href="#cb48-133" aria-label="127"></a><span class="pp">|</span> Function <span class="pp">|</span> Output <span class="pp">|</span></span>
+<span id="cb48-134"><a href="#cb48-134" aria-label="128"></a><span class="pp">|---|---|</span></span>
+<span id="cb48-135"><a href="#cb48-135" aria-label="129"></a><span class="pp">|</span> <span class="in">`map()`</span> <span class="pp">|</span> List <span class="pp">|</span></span>
+<span id="cb48-136"><a href="#cb48-136" aria-label="130"></a><span class="pp">|</span> <span class="in">`map_chr()`</span> <span class="pp">|</span> Character vector <span class="pp">|</span></span>
+<span id="cb48-137"><a href="#cb48-137" aria-label="131"></a><span class="pp">|</span> <span class="in">`map_lgl()`</span> <span class="pp">|</span> Logical vector <span class="pp">|</span></span>
+<span id="cb48-138"><a href="#cb48-138" aria-label="132"></a><span class="pp">|</span> <span class="in">`map_int()`</span> <span class="pp">|</span> Integer vector <span class="pp">|</span></span>
+<span id="cb48-139"><a href="#cb48-139" aria-label="133"></a><span class="pp">|</span> <span class="in">`map_dbl()`</span> <span class="pp">|</span> Numeric vector <span class="pp">|</span></span>
+<span id="cb48-140"><a href="#cb48-140" aria-label="134"></a><span class="pp">|</span> <span class="in">`map_vec()`</span> <span class="pp">|</span> Other vector types, such as dates <span class="pp">|</span></span>
+<span id="cb48-141"><a href="#cb48-141" aria-label="135"></a></span>
+<span id="cb48-142"><a href="#cb48-142" aria-label="136"></a><span class="fu">### Replicate `str()`</span></span>
+<span id="cb48-143"><a href="#cb48-143" aria-label="137"></a></span>
+<span id="cb48-144"><a href="#cb48-144" aria-label="138"></a>Let's return to our original task to replicate <span class="in">`str()`</span>.</span>
+<span id="cb48-145"><a href="#cb48-145" aria-label="139"></a></span>
+<span id="cb48-146"><a href="#cb48-146" aria-label="140"></a>To get the <span class="in">`class()`</span> of each data frame column, <span class="in">`map_chr()`</span> is sensible because classes are strings.</span>
+<span id="cb48-147"><a href="#cb48-147" aria-label="141"></a></span>
+<span id="cb48-148"><a href="#cb48-148" aria-label="142"></a><span class="in">```{r purrr_col_classes}</span></span>
+<span id="cb48-149"><a href="#cb48-149" aria-label="143"></a><span class="fu">map_chr</span>(mtcars, class)</span>
+<span id="cb48-150"><a href="#cb48-150" aria-label="144"></a><span class="in">```</span></span>
+<span id="cb48-151"><a href="#cb48-151" aria-label="145"></a></span>
+<span id="cb48-152"><a href="#cb48-152" aria-label="146"></a>Let's get the class of each variable in <span class="in">`diamonds`</span>:</span>
+<span id="cb48-153"><a href="#cb48-153" aria-label="147"></a></span>
+<span id="cb48-154"><a href="#cb48-154" aria-label="148"></a><span class="in">```{r purrr_col_classes_error}</span></span>
+<span id="cb48-155"><a href="#cb48-155" aria-label="149"></a><span class="co">#| error: true</span></span>
+<span id="cb48-156"><a href="#cb48-156" aria-label="150"></a></span>
+<span id="cb48-157"><a href="#cb48-157" aria-label="151"></a><span class="fu">map_chr</span>(diamonds, class)</span>
+<span id="cb48-158"><a href="#cb48-158" aria-label="152"></a><span class="in">```</span></span>
+<span id="cb48-159"><a href="#cb48-159" aria-label="153"></a></span>
+<span id="cb48-160"><a href="#cb48-160" aria-label="154"></a>What happened!?</span>
+<span id="cb48-161"><a href="#cb48-161" aria-label="155"></a></span>
+<span id="cb48-162"><a href="#cb48-162" aria-label="156"></a><span class="in">`map_chr()`</span> was expecting to create a character vector with one element per column in <span class="in">`diamonds`</span>. However, something happened in column 2 with the <span class="in">`cut`</span> variable.</span>
+<span id="cb48-163"><a href="#cb48-163" aria-label="157"></a></span>
+<span id="cb48-164"><a href="#cb48-164" aria-label="158"></a>Let's figure out what happened:</span>
+<span id="cb48-165"><a href="#cb48-165" aria-label="159"></a></span>
+<span id="cb48-166"><a href="#cb48-166" aria-label="160"></a><span class="in">```{r class_diamonds_cut}</span></span>
+<span id="cb48-167"><a href="#cb48-167" aria-label="161"></a><span class="fu">class</span>(diamonds<span class="sc">$</span>cut)</span>
+<span id="cb48-168"><a href="#cb48-168" aria-label="162"></a><span class="in">```</span></span>
+<span id="cb48-169"><a href="#cb48-169" aria-label="163"></a></span>
+<span id="cb48-170"><a href="#cb48-170" aria-label="164"></a><span class="in">`cut`</span> has two classes. In this case, <span class="in">`map()`</span>, which returns a list, is the best option because some variables have multiple classes.</span>
+<span id="cb48-171"><a href="#cb48-171" aria-label="165"></a></span>
+<span id="cb48-172"><a href="#cb48-172" aria-label="166"></a><span class="in">```{r purrr_col_classes_no_error}</span></span>
+<span id="cb48-173"><a href="#cb48-173" aria-label="167"></a><span class="fu">map</span>(diamonds, class)</span>
+<span id="cb48-174"><a href="#cb48-174" aria-label="168"></a><span class="in">```</span></span>
+<span id="cb48-175"><a href="#cb48-175" aria-label="169"></a></span>
+<span id="cb48-176"><a href="#cb48-176" aria-label="170"></a>The error we encountered with <span class="in">`map_chr()`</span> is a nice feature of <span class="in">`purrr`</span> because it allows us to be very sure of the type of output we are getting.</span>
+<span id="cb48-177"><a href="#cb48-177" aria-label="171"></a></span>
+<span id="cb48-178"><a href="#cb48-178" aria-label="172"></a>**Failing loudly is vastly preferable to getting unexpected outputs silently.**</span>
+<span id="cb48-179"><a href="#cb48-179" aria-label="173"></a></span>
+<span id="cb48-180"><a href="#cb48-180" aria-label="174"></a><span class="fu">### Tidy Selection</span></span>
+<span id="cb48-181"><a href="#cb48-181" aria-label="175"></a></span>
+<span id="cb48-182"><a href="#cb48-182" aria-label="176"></a>Recall that we explored syntax and functions for selecting variables in a data frame via the tidy-select documentation for <span class="in">`across`</span>.</span>
+<span id="cb48-183"><a href="#cb48-183" aria-label="177"></a></span>
+<span id="cb48-184"><a href="#cb48-184" aria-label="178"></a>We can also combine <span class="in">`map_*()`</span> functions with tidy selection for some powerful variable summaries that require much less code than <span class="in">`for`</span> loops.</span>
+<span id="cb48-185"><a href="#cb48-185" aria-label="179"></a></span>
+<span id="cb48-186"><a href="#cb48-186" aria-label="180"></a><span class="in">```{r purrr_examples_by_col}</span></span>
+<span id="cb48-187"><a href="#cb48-187" aria-label="181"></a><span class="co"># Mean of each numeric variable</span></span>
+<span id="cb48-188"><a href="#cb48-188" aria-label="182"></a><span class="fu">map_dbl</span>(diamonds <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="fu">where</span>(is.numeric)), mean)</span>
+<span id="cb48-189"><a href="#cb48-189" aria-label="183"></a></span>
+<span id="cb48-190"><a href="#cb48-190" aria-label="184"></a><span class="co"># Number of unique values in each non-numeric variable</span></span>
+<span id="cb48-191"><a href="#cb48-191" aria-label="185"></a><span class="fu">map_int</span>(diamonds <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">!</span><span class="fu">where</span>(is.numeric)), n_distinct)</span>
+<span id="cb48-192"><a href="#cb48-192" aria-label="186"></a><span class="in">```</span></span>
+<span id="cb48-193"><a href="#cb48-193" aria-label="187"></a></span>
+<span id="cb48-194"><a href="#cb48-194" aria-label="188"></a><span class="fu">## ✏️ Summarize Variables</span></span>
+<span id="cb48-195"><a href="#cb48-195" aria-label="189"></a></span>
+<span id="cb48-196"><a href="#cb48-196" aria-label="190"></a>We want to compute several summary statistics on each quantitative variable in a data frame and organize the results in a new data frame.</span>
+<span id="cb48-197"><a href="#cb48-197" aria-label="191"></a></span>
+<span id="cb48-198"><a href="#cb48-198" aria-label="192"></a><span class="ss">- </span>Write a function called <span class="in">`summ_stats()`</span> that takes a numeric vector <span class="in">`x`</span> as input and returns the mean, median, standard deviation, and IQR as a data frame.</span>
+<span id="cb48-199"><a href="#cb48-199" aria-label="193"></a><span class="ss">- </span>Use a <span class="in">`map*()`</span> function from <span class="in">`purrr`</span> to get the summary statistics for each quantitative variable in <span class="in">`diamonds`</span>.</span>
+<span id="cb48-200"><a href="#cb48-200" aria-label="194"></a><span class="ss">- </span>Use <span class="in">`bind_rows()`</span> to combine the results.</span>
+<span id="cb48-201"><a href="#cb48-201" aria-label="195"></a><span class="ss">- </span>Repeat the exercise using a <span class="in">`for`</span> loop.</span>
+<span id="cb48-202"><a href="#cb48-202" aria-label="196"></a></span>
+<span id="cb48-203"><a href="#cb48-203" aria-label="197"></a><span class="fu">### Using `map()`</span></span>
+<span id="cb48-204"><a href="#cb48-204" aria-label="198"></a></span>
+<span id="cb48-207"><a href="#cb48-207" aria-label="199"></a><span class="in">```{r}</span></span>
+<span id="cb48-208"><a href="#cb48-208" aria-label="200"></a><span class="co"># Create a function to calculate summary statistics</span></span>
+<span id="cb48-209"><a href="#cb48-209" aria-label="201"></a>summ_stats <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb48-210"><a href="#cb48-210" aria-label="202"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb48-211"><a href="#cb48-211" aria-label="203"></a>    <span class="at">mean =</span> <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb48-212"><a href="#cb48-212" aria-label="204"></a>    <span class="at">median =</span> <span class="fu">median</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb48-213"><a href="#cb48-213" aria-label="205"></a>    <span class="at">sd =</span> <span class="fu">sd</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb48-214"><a href="#cb48-214" aria-label="206"></a>    <span class="at">IQR =</span> <span class="fu">IQR</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb48-215"><a href="#cb48-215" aria-label="207"></a>  )</span>
+<span id="cb48-216"><a href="#cb48-216" aria-label="208"></a>}</span>
+<span id="cb48-217"><a href="#cb48-217" aria-label="209"></a></span>
+<span id="cb48-218"><a href="#cb48-218" aria-label="210"></a><span class="co"># Select quantitative variables</span></span>
+<span id="cb48-219"><a href="#cb48-219" aria-label="211"></a>numeric_diamonds <span class="ot">&lt;-</span> diamonds <span class="sc">|&gt;</span></span>
+<span id="cb48-220"><a href="#cb48-220" aria-label="212"></a>  <span class="fu">select</span>(<span class="fu">where</span>(is.numeric))</span>
+<span id="cb48-221"><a href="#cb48-221" aria-label="213"></a></span>
+<span id="cb48-222"><a href="#cb48-222" aria-label="214"></a><span class="co"># Apply the function to every numeric column</span></span>
+<span id="cb48-223"><a href="#cb48-223" aria-label="215"></a>map_results <span class="ot">&lt;-</span> <span class="fu">map</span>(numeric_diamonds, summ_stats) <span class="sc">|&gt;</span></span>
+<span id="cb48-224"><a href="#cb48-224" aria-label="216"></a>  <span class="fu">bind_rows</span>() <span class="sc">|&gt;</span></span>
+<span id="cb48-225"><a href="#cb48-225" aria-label="217"></a>  <span class="fu">mutate</span>(<span class="at">variable =</span> <span class="fu">colnames</span>(numeric_diamonds)) <span class="sc">|&gt;</span></span>
+<span id="cb48-226"><a href="#cb48-226" aria-label="218"></a>  <span class="fu">select</span>(variable, <span class="fu">everything</span>())</span>
+<span id="cb48-227"><a href="#cb48-227" aria-label="219"></a></span>
+<span id="cb48-228"><a href="#cb48-228" aria-label="220"></a>map_results</span>
+<span id="cb48-229"><a href="#cb48-229" aria-label="221"></a><span class="in">```</span></span>
+<span id="cb48-230"><a href="#cb48-230" aria-label="222"></a></span>
+<span id="cb48-231"><a href="#cb48-231" aria-label="223"></a><span class="fu">### Using a `for` Loop</span></span>
+<span id="cb48-232"><a href="#cb48-232" aria-label="224"></a></span>
+<span id="cb48-235"><a href="#cb48-235" aria-label="225"></a><span class="in">```{r}</span></span>
+<span id="cb48-236"><a href="#cb48-236" aria-label="226"></a><span class="co"># Create a list to store the results</span></span>
+<span id="cb48-237"><a href="#cb48-237" aria-label="227"></a>loop_results <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, <span class="fu">ncol</span>(numeric_diamonds))</span>
+<span id="cb48-238"><a href="#cb48-238" aria-label="228"></a></span>
+<span id="cb48-239"><a href="#cb48-239" aria-label="229"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(numeric_diamonds)) {</span>
+<span id="cb48-240"><a href="#cb48-240" aria-label="230"></a>  loop_results[[i]] <span class="ot">&lt;-</span> <span class="fu">summ_stats</span>(numeric_diamonds[[i]])</span>
+<span id="cb48-241"><a href="#cb48-241" aria-label="231"></a>}</span>
+<span id="cb48-242"><a href="#cb48-242" aria-label="232"></a></span>
+<span id="cb48-243"><a href="#cb48-243" aria-label="233"></a><span class="co"># Combine the results</span></span>
+<span id="cb48-244"><a href="#cb48-244" aria-label="234"></a>loop_results <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(loop_results) <span class="sc">|&gt;</span></span>
+<span id="cb48-245"><a href="#cb48-245" aria-label="235"></a>  <span class="fu">mutate</span>(<span class="at">variable =</span> <span class="fu">colnames</span>(numeric_diamonds)) <span class="sc">|&gt;</span></span>
+<span id="cb48-246"><a href="#cb48-246" aria-label="236"></a>  <span class="fu">select</span>(variable, <span class="fu">everything</span>())</span>
+<span id="cb48-247"><a href="#cb48-247" aria-label="237"></a></span>
+<span id="cb48-248"><a href="#cb48-248" aria-label="238"></a>loop_results</span>
+<span id="cb48-249"><a href="#cb48-249" aria-label="239"></a><span class="in">```</span></span>
+<span id="cb48-250"><a href="#cb48-250" aria-label="240"></a></span>
+<span id="cb48-253"><a href="#cb48-253" aria-label="241"></a><span class="in">```{r}</span></span>
+<span id="cb48-254"><a href="#cb48-254" aria-label="242"></a><span class="co"># Check if the two approaches produce the same result</span></span>
+<span id="cb48-255"><a href="#cb48-255" aria-label="243"></a><span class="fu">identical</span>(map_results, loop_results)</span>
+<span id="cb48-256"><a href="#cb48-256" aria-label="244"></a><span class="in">```</span></span>
+<span id="cb48-257"><a href="#cb48-257" aria-label="245"></a></span>
+<span id="cb48-258"><a href="#cb48-258" aria-label="246"></a>::: {.callout-note title="Comparing the Two Approaches"}</span>
+<span id="cb48-259"><a href="#cb48-259" aria-label="247"></a>Both approaches calculate the same statistics. The <span class="in">`map()`</span> version requires fewer steps because we do not need to manually create a storage container or write a loop.</span>
+<span id="cb48-260"><a href="#cb48-260" aria-label="248"></a>:::</span>
+<span id="cb48-261"><a href="#cb48-261" aria-label="249"></a></span>
+<span id="cb48-262"><a href="#cb48-262" aria-label="250"></a><span class="fu">## Iteration with `map2` or `pmap`</span></span>
+<span id="cb48-263"><a href="#cb48-263" aria-label="251"></a></span>
+<span id="cb48-264"><a href="#cb48-264" aria-label="252"></a>If you need to iterate over the rows of a data frame, we'll need other versions of <span class="in">`map()`</span>.</span>
+<span id="cb48-265"><a href="#cb48-265" aria-label="253"></a></span>
+<span id="cb48-266"><a href="#cb48-266" aria-label="254"></a><span class="in">`purrr`</span> also offers <span class="in">`map2()`</span> and the <span class="in">`pmap()`</span> family of functions that take multiple inputs and loop over them simultaneously.</span>
+<span id="cb48-267"><a href="#cb48-267" aria-label="255"></a></span>
+<span id="cb48-268"><a href="#cb48-268" aria-label="256"></a>Let's look at the <span class="co">[</span><span class="ot">`purrr` cheatsheet</span><span class="co">](https://rstudio.github.io/cheatsheets/purrr.pdf)</span>.</span>
+<span id="cb48-269"><a href="#cb48-269" aria-label="257"></a></span>
+<span id="cb48-270"><a href="#cb48-270" aria-label="258"></a>Let's look at this code to randomly simulate data from Normal distributions.</span>
+<span id="cb48-271"><a href="#cb48-271" aria-label="259"></a></span>
+<span id="cb48-272"><a href="#cb48-272" aria-label="260"></a><span class="in">```{r pmap_ex1}</span></span>
+<span id="cb48-273"><a href="#cb48-273" aria-label="261"></a><span class="fu">set.seed</span>(<span class="dv">212</span>)</span>
+<span id="cb48-274"><a href="#cb48-274" aria-label="262"></a></span>
+<span id="cb48-275"><a href="#cb48-275" aria-label="263"></a>args <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb48-276"><a href="#cb48-276" aria-label="264"></a>  <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">100</span>, <span class="dv">100</span>, <span class="dv">100</span>),</span>
+<span id="cb48-277"><a href="#cb48-277" aria-label="265"></a>  <span class="at">mean =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>),</span>
+<span id="cb48-278"><a href="#cb48-278" aria-label="266"></a>  <span class="at">sd =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>)</span>
+<span id="cb48-279"><a href="#cb48-279" aria-label="267"></a>)</span>
+<span id="cb48-280"><a href="#cb48-280" aria-label="268"></a></span>
+<span id="cb48-281"><a href="#cb48-281" aria-label="269"></a><span class="co"># Save randomly generated data and simulation parameters</span></span>
+<span id="cb48-282"><a href="#cb48-282" aria-label="270"></a>sim_data <span class="ot">&lt;-</span> args <span class="sc">|&gt;</span></span>
+<span id="cb48-283"><a href="#cb48-283" aria-label="271"></a>  <span class="fu">mutate</span>(<span class="at">rand_data =</span> <span class="fu">pmap</span>(args, rnorm))</span>
+<span id="cb48-284"><a href="#cb48-284" aria-label="272"></a></span>
+<span id="cb48-285"><a href="#cb48-285" aria-label="273"></a>sim_data <span class="sc">|&gt;</span> <span class="fu">head</span>() <span class="sc">|&gt;</span> <span class="fu">print</span>()</span>
+<span id="cb48-286"><a href="#cb48-286" aria-label="274"></a><span class="in">```</span></span>
+<span id="cb48-287"><a href="#cb48-287" aria-label="275"></a></span>
+<span id="cb48-288"><a href="#cb48-288" aria-label="276"></a>Note how the column names in <span class="in">`args`</span> exactly match the argument names in <span class="in">`rnorm()`</span>.</span>
+<span id="cb48-289"><a href="#cb48-289" aria-label="277"></a></span>
+<span id="cb48-290"><a href="#cb48-290" aria-label="278"></a>The iteration happens across rows, and the multiple arguments in <span class="in">`rnorm()`</span> are matched by name.</span>
+<span id="cb48-291"><a href="#cb48-291" aria-label="279"></a></span>
+<span id="cb48-292"><a href="#cb48-292" aria-label="280"></a>To access the information in that <span class="in">`rand_data`</span> list, we need to <span class="in">`unnest()`</span> this list. It converts the information into a numeric vector while repeating the information in <span class="in">`mean`</span>, <span class="in">`sd`</span>, and <span class="in">`n`</span>.</span>
+<span id="cb48-293"><a href="#cb48-293" aria-label="281"></a></span>
+<span id="cb48-296"><a href="#cb48-296" aria-label="282"></a><span class="in">```{r}</span></span>
+<span id="cb48-297"><a href="#cb48-297" aria-label="283"></a><span class="co">#| fig-width: 8</span></span>
+<span id="cb48-298"><a href="#cb48-298" aria-label="284"></a><span class="co">#| fig-height: 4</span></span>
+<span id="cb48-299"><a href="#cb48-299" aria-label="285"></a></span>
+<span id="cb48-300"><a href="#cb48-300" aria-label="286"></a>unnested_sim <span class="ot">&lt;-</span> sim_data <span class="sc">|&gt;</span></span>
+<span id="cb48-301"><a href="#cb48-301" aria-label="287"></a>  <span class="fu">unnest</span>(rand_data)</span>
+<span id="cb48-302"><a href="#cb48-302" aria-label="288"></a></span>
+<span id="cb48-303"><a href="#cb48-303" aria-label="289"></a>unnested_sim <span class="sc">|&gt;</span></span>
+<span id="cb48-304"><a href="#cb48-304" aria-label="290"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(</span>
+<span id="cb48-305"><a href="#cb48-305" aria-label="291"></a>    <span class="at">x =</span> rand_data,</span>
+<span id="cb48-306"><a href="#cb48-306" aria-label="292"></a>    <span class="at">group =</span> mean,</span>
+<span id="cb48-307"><a href="#cb48-307" aria-label="293"></a>    <span class="at">fill =</span> <span class="fu">factor</span>(mean)</span>
+<span id="cb48-308"><a href="#cb48-308" aria-label="294"></a>  )) <span class="sc">+</span></span>
+<span id="cb48-309"><a href="#cb48-309" aria-label="295"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb48-310"><a href="#cb48-310" aria-label="296"></a>  <span class="fu">scale_fill_viridis_d</span>() <span class="sc">+</span></span>
+<span id="cb48-311"><a href="#cb48-311" aria-label="297"></a>  <span class="fu">labs</span>(</span>
+<span id="cb48-312"><a href="#cb48-312" aria-label="298"></a>    <span class="at">title =</span> <span class="st">"Simulated Normal Distributions"</span>,</span>
+<span id="cb48-313"><a href="#cb48-313" aria-label="299"></a>    <span class="at">x =</span> <span class="st">"Simulated value"</span>,</span>
+<span id="cb48-314"><a href="#cb48-314" aria-label="300"></a>    <span class="at">y =</span> <span class="st">"Density"</span>,</span>
+<span id="cb48-315"><a href="#cb48-315" aria-label="301"></a>    <span class="at">fill =</span> <span class="st">"Mean"</span></span>
+<span id="cb48-316"><a href="#cb48-316" aria-label="302"></a>  ) <span class="sc">+</span></span>
+<span id="cb48-317"><a href="#cb48-317" aria-label="303"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb48-318"><a href="#cb48-318" aria-label="304"></a><span class="in">```</span></span>
+<span id="cb48-319"><a href="#cb48-319" aria-label="305"></a></span>
+<span id="cb48-320"><a href="#cb48-320" aria-label="306"></a>The distributions have different centers and spreads because we provided different means and standard deviations to <span class="in">`rnorm()`</span>.</span>
+<span id="cb48-321"><a href="#cb48-321" aria-label="307"></a></span>
+<span id="cb48-322"><a href="#cb48-322" aria-label="308"></a>We can also use <span class="in">`pmap()`</span> to specify variations in some arguments but leave some arguments constant across the iterations.</span>
+<span id="cb48-323"><a href="#cb48-323" aria-label="309"></a></span>
+<span id="cb48-324"><a href="#cb48-324" aria-label="310"></a><span class="in">```{r pmap_ex2}</span></span>
+<span id="cb48-325"><a href="#cb48-325" aria-label="311"></a>string_data <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb48-326"><a href="#cb48-326" aria-label="312"></a>  <span class="at">pattern =</span> <span class="fu">c</span>(<span class="st">"p"</span>, <span class="st">"n"</span>, <span class="st">"h"</span>),</span>
+<span id="cb48-327"><a href="#cb48-327" aria-label="313"></a>  <span class="at">replacement =</span> <span class="fu">c</span>(<span class="st">"P"</span>, <span class="st">"N"</span>, <span class="st">"H"</span>)</span>
+<span id="cb48-328"><a href="#cb48-328" aria-label="314"></a>)</span>
+<span id="cb48-329"><a href="#cb48-329" aria-label="315"></a></span>
+<span id="cb48-330"><a href="#cb48-330" aria-label="316"></a><span class="fu">pmap_chr</span>(</span>
+<span id="cb48-331"><a href="#cb48-331" aria-label="317"></a>  string_data,</span>
+<span id="cb48-332"><a href="#cb48-332" aria-label="318"></a>  str_replace_all,</span>
+<span id="cb48-333"><a href="#cb48-333" aria-label="319"></a>  <span class="at">string =</span> <span class="st">"ppp nnn hhh"</span></span>
+<span id="cb48-334"><a href="#cb48-334" aria-label="320"></a>)</span>
+<span id="cb48-335"><a href="#cb48-335" aria-label="321"></a><span class="in">```</span></span>
+<span id="cb48-336"><a href="#cb48-336" aria-label="322"></a></span>
+<span id="cb48-337"><a href="#cb48-337" aria-label="323"></a><span class="fu">## ✏️ Use `pmap()` with `str_sub()`</span></span>
+<span id="cb48-338"><a href="#cb48-338" aria-label="324"></a></span>
+<span id="cb48-339"><a href="#cb48-339" aria-label="325"></a>Create two small examples that show how <span class="in">`pmap()`</span> works with <span class="in">`str_sub()`</span>.</span>
+<span id="cb48-340"><a href="#cb48-340" aria-label="326"></a></span>
+<span id="cb48-341"><a href="#cb48-341" aria-label="327"></a><span class="fu">### Example 1: Different Strings, Start, and End Positions</span></span>
+<span id="cb48-342"><a href="#cb48-342" aria-label="328"></a></span>
+<span id="cb48-345"><a href="#cb48-345" aria-label="329"></a><span class="in">```{r}</span></span>
+<span id="cb48-346"><a href="#cb48-346" aria-label="330"></a>words <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb48-347"><a href="#cb48-347" aria-label="331"></a>  <span class="at">string =</span> <span class="fu">c</span>(<span class="st">"apple"</span>, <span class="st">"banana"</span>, <span class="st">"orange"</span>),</span>
+<span id="cb48-348"><a href="#cb48-348" aria-label="332"></a>  <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>),</span>
+<span id="cb48-349"><a href="#cb48-349" aria-label="333"></a>  <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>)</span>
+<span id="cb48-350"><a href="#cb48-350" aria-label="334"></a>)</span>
+<span id="cb48-351"><a href="#cb48-351" aria-label="335"></a></span>
+<span id="cb48-352"><a href="#cb48-352" aria-label="336"></a>words <span class="sc">|&gt;</span></span>
+<span id="cb48-353"><a href="#cb48-353" aria-label="337"></a>  <span class="fu">mutate</span>(<span class="at">result =</span> <span class="fu">pmap_chr</span>(words, str_sub))</span>
+<span id="cb48-354"><a href="#cb48-354" aria-label="338"></a><span class="in">```</span></span>
+<span id="cb48-355"><a href="#cb48-355" aria-label="339"></a></span>
+<span id="cb48-356"><a href="#cb48-356" aria-label="340"></a>Each row contains a different word and different starting and ending positions. <span class="in">`pmap_chr()`</span> applies <span class="in">`str_sub()`</span> to each row.</span>
+<span id="cb48-357"><a href="#cb48-357" aria-label="341"></a></span>
+<span id="cb48-358"><a href="#cb48-358" aria-label="342"></a><span class="fu">### Example 2: Same String, Different Positions</span></span>
+<span id="cb48-359"><a href="#cb48-359" aria-label="343"></a></span>
+<span id="cb48-362"><a href="#cb48-362" aria-label="344"></a><span class="in">```{r}</span></span>
+<span id="cb48-363"><a href="#cb48-363" aria-label="345"></a>positions <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb48-364"><a href="#cb48-364" aria-label="346"></a>  <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">9</span>),</span>
+<span id="cb48-365"><a href="#cb48-365" aria-label="347"></a>  <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">12</span>)</span>
+<span id="cb48-366"><a href="#cb48-366" aria-label="348"></a>)</span>
+<span id="cb48-367"><a href="#cb48-367" aria-label="349"></a></span>
+<span id="cb48-368"><a href="#cb48-368" aria-label="350"></a>positions <span class="sc">|&gt;</span></span>
+<span id="cb48-369"><a href="#cb48-369" aria-label="351"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb48-370"><a href="#cb48-370" aria-label="352"></a>    <span class="at">result =</span> <span class="fu">pmap_chr</span>(</span>
+<span id="cb48-371"><a href="#cb48-371" aria-label="353"></a>      positions,</span>
+<span id="cb48-372"><a href="#cb48-372" aria-label="354"></a>      str_sub,</span>
+<span id="cb48-373"><a href="#cb48-373" aria-label="355"></a>      <span class="at">string =</span> <span class="st">"DataScience!"</span></span>
+<span id="cb48-374"><a href="#cb48-374" aria-label="356"></a>    )</span>
+<span id="cb48-375"><a href="#cb48-375" aria-label="357"></a>  )</span>
+<span id="cb48-376"><a href="#cb48-376" aria-label="358"></a><span class="in">```</span></span>
+<span id="cb48-377"><a href="#cb48-377" aria-label="359"></a></span>
+<span id="cb48-378"><a href="#cb48-378" aria-label="360"></a>Here, the original string remains the same, but the starting and ending positions change.</span>
+<span id="cb48-379"><a href="#cb48-379" aria-label="361"></a></span>
+<span id="cb48-380"><a href="#cb48-380" aria-label="362"></a><span class="fu">## ✏️ Fit Model Variations</span></span>
+<span id="cb48-381"><a href="#cb48-381" aria-label="363"></a></span>
+<span id="cb48-382"><a href="#cb48-382" aria-label="364"></a>Last class we worked on an extended exercise where our goal was to write a series of functions and a <span class="in">`for`</span> loop to repeat linear model fitting under different settings (removal of outliers and model formula choice).</span>
+<span id="cb48-383"><a href="#cb48-383" aria-label="365"></a></span>
+<span id="cb48-384"><a href="#cb48-384" aria-label="366"></a>Repeat this exercise using <span class="in">`pmap()`</span>.</span>
+<span id="cb48-385"><a href="#cb48-385" aria-label="367"></a></span>
+<span id="cb48-386"><a href="#cb48-386" aria-label="368"></a><span class="ss">- </span>Use the <span class="in">`df_arg_combos`</span> object.</span>
+<span id="cb48-387"><a href="#cb48-387" aria-label="369"></a><span class="ss">- </span>Use the <span class="in">`remove_outliers()`</span> and <span class="in">`fit_model()`</span> functions.</span>
+<span id="cb48-388"><a href="#cb48-388" aria-label="370"></a><span class="ss">- </span>Put everything together using <span class="in">`pmap()`</span>.</span>
+<span id="cb48-389"><a href="#cb48-389" aria-label="371"></a></span>
+<span id="cb48-390"><a href="#cb48-390" aria-label="372"></a><span class="fu">### Create Model Combinations</span></span>
+<span id="cb48-391"><a href="#cb48-391" aria-label="373"></a></span>
+<span id="cb48-394"><a href="#cb48-394" aria-label="374"></a><span class="in">```{r}</span></span>
+<span id="cb48-395"><a href="#cb48-395" aria-label="375"></a>xs <span class="ot">&lt;-</span> diamonds <span class="sc">|&gt;</span></span>
+<span id="cb48-396"><a href="#cb48-396" aria-label="376"></a>  <span class="fu">select</span>(carat, cut, clarity, color) <span class="sc">|&gt;</span></span>
+<span id="cb48-397"><a href="#cb48-397" aria-label="377"></a>  <span class="fu">names</span>()</span>
+<span id="cb48-398"><a href="#cb48-398" aria-label="378"></a></span>
+<span id="cb48-399"><a href="#cb48-399" aria-label="379"></a>df_arg_combos <span class="ot">&lt;-</span> <span class="fu">crossing</span>(</span>
+<span id="cb48-400"><a href="#cb48-400" aria-label="380"></a>  <span class="at">mod_formula =</span> <span class="fu">str_c</span>(</span>
+<span id="cb48-401"><a href="#cb48-401" aria-label="381"></a>    <span class="st">"price ~ "</span>,</span>
+<span id="cb48-402"><a href="#cb48-402" aria-label="382"></a>    <span class="fu">map_chr</span>(</span>
+<span id="cb48-403"><a href="#cb48-403" aria-label="383"></a>      <span class="fu">seq_along</span>(xs),</span>
+<span id="cb48-404"><a href="#cb48-404" aria-label="384"></a>      <span class="sc">~</span> <span class="fu">str_c</span>(xs[<span class="dv">1</span><span class="sc">:</span>.x], <span class="at">collapse =</span> <span class="st">" + "</span>)</span>
+<span id="cb48-405"><a href="#cb48-405" aria-label="385"></a>    )</span>
+<span id="cb48-406"><a href="#cb48-406" aria-label="386"></a>  ),</span>
+<span id="cb48-407"><a href="#cb48-407" aria-label="387"></a>  <span class="at">remove_outliers =</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">FALSE</span>)</span>
+<span id="cb48-408"><a href="#cb48-408" aria-label="388"></a>)</span>
+<span id="cb48-409"><a href="#cb48-409" aria-label="389"></a></span>
+<span id="cb48-410"><a href="#cb48-410" aria-label="390"></a>df_arg_combos</span>
+<span id="cb48-411"><a href="#cb48-411" aria-label="391"></a><span class="in">```</span></span>
+<span id="cb48-412"><a href="#cb48-412" aria-label="392"></a></span>
+<span id="cb48-413"><a href="#cb48-413" aria-label="393"></a><span class="fu">### Create Functions</span></span>
+<span id="cb48-414"><a href="#cb48-414" aria-label="394"></a></span>
+<span id="cb48-417"><a href="#cb48-417" aria-label="395"></a><span class="in">```{r}</span></span>
+<span id="cb48-418"><a href="#cb48-418" aria-label="396"></a>remove_outliers <span class="ot">&lt;-</span> <span class="cf">function</span>(data, what_var, sd_thresh) {</span>
+<span id="cb48-419"><a href="#cb48-419" aria-label="397"></a>  data <span class="sc">|&gt;</span></span>
+<span id="cb48-420"><a href="#cb48-420" aria-label="398"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb48-421"><a href="#cb48-421" aria-label="399"></a>      <span class="at">zscore =</span> (</span>
+<span id="cb48-422"><a href="#cb48-422" aria-label="400"></a>        {{ what_var }} <span class="sc">-</span> <span class="fu">mean</span>({{ what_var }}, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb48-423"><a href="#cb48-423" aria-label="401"></a>      ) <span class="sc">/</span> <span class="fu">sd</span>({{ what_var }}, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb48-424"><a href="#cb48-424" aria-label="402"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb48-425"><a href="#cb48-425" aria-label="403"></a>    <span class="fu">filter</span>(zscore <span class="sc">&lt;=</span> sd_thresh)</span>
+<span id="cb48-426"><a href="#cb48-426" aria-label="404"></a>}</span>
+<span id="cb48-427"><a href="#cb48-427" aria-label="405"></a></span>
+<span id="cb48-428"><a href="#cb48-428" aria-label="406"></a>fit_model <span class="ot">&lt;-</span> <span class="cf">function</span>(data, mod_formula, remove_outliers) {</span>
+<span id="cb48-429"><a href="#cb48-429" aria-label="407"></a></span>
+<span id="cb48-430"><a href="#cb48-430" aria-label="408"></a>  <span class="cf">if</span> (remove_outliers) {</span>
+<span id="cb48-431"><a href="#cb48-431" aria-label="409"></a>    data_clean <span class="ot">&lt;-</span> <span class="fu">remove_outliers</span>(</span>
+<span id="cb48-432"><a href="#cb48-432" aria-label="410"></a>      data,</span>
+<span id="cb48-433"><a href="#cb48-433" aria-label="411"></a>      <span class="at">what_var =</span> carat,</span>
+<span id="cb48-434"><a href="#cb48-434" aria-label="412"></a>      <span class="at">sd_thresh =</span> <span class="dv">3</span></span>
+<span id="cb48-435"><a href="#cb48-435" aria-label="413"></a>    )</span>
+<span id="cb48-436"><a href="#cb48-436" aria-label="414"></a>  } <span class="cf">else</span> {</span>
+<span id="cb48-437"><a href="#cb48-437" aria-label="415"></a>    data_clean <span class="ot">&lt;-</span> data</span>
+<span id="cb48-438"><a href="#cb48-438" aria-label="416"></a>  }</span>
+<span id="cb48-439"><a href="#cb48-439" aria-label="417"></a></span>
+<span id="cb48-440"><a href="#cb48-440" aria-label="418"></a>  <span class="fu">lm</span>(<span class="fu">as.formula</span>(mod_formula), <span class="at">data =</span> data_clean)</span>
+<span id="cb48-441"><a href="#cb48-441" aria-label="419"></a>}</span>
+<span id="cb48-442"><a href="#cb48-442" aria-label="420"></a><span class="in">```</span></span>
+<span id="cb48-443"><a href="#cb48-443" aria-label="421"></a></span>
+<span id="cb48-444"><a href="#cb48-444" aria-label="422"></a>The outlier removal function excludes observations with carat values more than three standard deviations above the mean.</span>
+<span id="cb48-445"><a href="#cb48-445" aria-label="423"></a></span>
+<span id="cb48-446"><a href="#cb48-446" aria-label="424"></a><span class="fu">### Fit All Models Using `pmap()`</span></span>
+<span id="cb48-447"><a href="#cb48-447" aria-label="425"></a></span>
+<span id="cb48-450"><a href="#cb48-450" aria-label="426"></a><span class="in">```{r}</span></span>
+<span id="cb48-451"><a href="#cb48-451" aria-label="427"></a>model_results <span class="ot">&lt;-</span> df_arg_combos <span class="sc">|&gt;</span></span>
+<span id="cb48-452"><a href="#cb48-452" aria-label="428"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb48-453"><a href="#cb48-453" aria-label="429"></a>    <span class="at">model =</span> <span class="fu">pmap</span>(</span>
+<span id="cb48-454"><a href="#cb48-454" aria-label="430"></a>      df_arg_combos,</span>
+<span id="cb48-455"><a href="#cb48-455" aria-label="431"></a>      fit_model,</span>
+<span id="cb48-456"><a href="#cb48-456" aria-label="432"></a>      <span class="at">data =</span> diamonds</span>
+<span id="cb48-457"><a href="#cb48-457" aria-label="433"></a>    )</span>
+<span id="cb48-458"><a href="#cb48-458" aria-label="434"></a>  )</span>
+<span id="cb48-459"><a href="#cb48-459" aria-label="435"></a></span>
+<span id="cb48-460"><a href="#cb48-460" aria-label="436"></a>model_results</span>
+<span id="cb48-461"><a href="#cb48-461" aria-label="437"></a><span class="in">```</span></span>
+<span id="cb48-462"><a href="#cb48-462" aria-label="438"></a></span>
+<span id="cb48-463"><a href="#cb48-463" aria-label="439"></a><span class="fu">### Compare Model Results</span></span>
+<span id="cb48-464"><a href="#cb48-464" aria-label="440"></a></span>
+<span id="cb48-467"><a href="#cb48-467" aria-label="441"></a><span class="in">```{r}</span></span>
+<span id="cb48-468"><a href="#cb48-468" aria-label="442"></a>model_results <span class="sc">|&gt;</span></span>
+<span id="cb48-469"><a href="#cb48-469" aria-label="443"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb48-470"><a href="#cb48-470" aria-label="444"></a>    <span class="at">observations =</span> <span class="fu">map_int</span>(model, nobs),</span>
+<span id="cb48-471"><a href="#cb48-471" aria-label="445"></a>    <span class="at">r_squared =</span> <span class="fu">map_dbl</span>(model, <span class="sc">~</span> <span class="fu">summary</span>(.x)<span class="sc">$</span>r.squared)</span>
+<span id="cb48-472"><a href="#cb48-472" aria-label="446"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb48-473"><a href="#cb48-473" aria-label="447"></a>  <span class="fu">select</span>(</span>
+<span id="cb48-474"><a href="#cb48-474" aria-label="448"></a>    mod_formula,</span>
+<span id="cb48-475"><a href="#cb48-475" aria-label="449"></a>    remove_outliers,</span>
+<span id="cb48-476"><a href="#cb48-476" aria-label="450"></a>    observations,</span>
+<span id="cb48-477"><a href="#cb48-477" aria-label="451"></a>    r_squared</span>
+<span id="cb48-478"><a href="#cb48-478" aria-label="452"></a>  )</span>
+<span id="cb48-479"><a href="#cb48-479" aria-label="453"></a><span class="in">```</span></span>
+<span id="cb48-480"><a href="#cb48-480" aria-label="454"></a></span>
+<span id="cb48-481"><a href="#cb48-481" aria-label="455"></a>::: {.callout-note title="Why Iteration Is Useful"}</span>
+<span id="cb48-482"><a href="#cb48-482" aria-label="456"></a>Instead of manually fitting eight different models, <span class="in">`pmap()`</span> allows us to fit each model using different combinations of arguments. We can then compare the number of observations and R-squared values. These results demonstrate how changing our model inputs can affect the analysis.</span>
+<span id="cb48-483"><a href="#cb48-483" aria-label="457"></a>:::</span>
+<span id="cb48-484"><a href="#cb48-484" aria-label="458"></a></span>
+<span id="cb48-485"><a href="#cb48-485" aria-label="459"></a><span class="fu">## Iteration with `walk`</span></span>
+<span id="cb48-486"><a href="#cb48-486" aria-label="460"></a></span>
+<span id="cb48-487"><a href="#cb48-487" aria-label="461"></a>If we don't care about saving an output for each iteration, we can use the family of <span class="in">`walk()`</span> functions (<span class="in">`walk`</span>, <span class="in">`walk2`</span>, and <span class="in">`pwalk`</span>) to apply a function to each element of a list or vector for its side effects.</span>
+<span id="cb48-488"><a href="#cb48-488" aria-label="462"></a></span>
+<span id="cb48-489"><a href="#cb48-489" aria-label="463"></a>Let's say we wanted to visualize the relationship between <span class="in">`carat`</span> and <span class="in">`price`</span> by clarity.</span>
+<span id="cb48-490"><a href="#cb48-490" aria-label="464"></a></span>
+<span id="cb48-491"><a href="#cb48-491" aria-label="465"></a>If we wanted a fully stratified analysis, we could create one visualization per clarity category and save it separately.</span>
+<span id="cb48-492"><a href="#cb48-492" aria-label="466"></a></span>
+<span id="cb48-493"><a href="#cb48-493" aria-label="467"></a>First, let's create separate datasets that are still contained in one tibble.</span>
+<span id="cb48-494"><a href="#cb48-494" aria-label="468"></a></span>
+<span id="cb48-497"><a href="#cb48-497" aria-label="469"></a><span class="in">```{r}</span></span>
+<span id="cb48-498"><a href="#cb48-498" aria-label="470"></a>by_clarity <span class="ot">&lt;-</span> diamonds <span class="sc">|&gt;</span></span>
+<span id="cb48-499"><a href="#cb48-499" aria-label="471"></a>  <span class="fu">group_nest</span>(clarity)</span>
+<span id="cb48-500"><a href="#cb48-500" aria-label="472"></a></span>
+<span id="cb48-501"><a href="#cb48-501" aria-label="473"></a>by_clarity <span class="sc">|&gt;</span> <span class="fu">head</span>() <span class="sc">|&gt;</span> <span class="fu">print</span>()</span>
+<span id="cb48-502"><a href="#cb48-502" aria-label="474"></a><span class="in">```</span></span>
+<span id="cb48-503"><a href="#cb48-503" aria-label="475"></a></span>
+<span id="cb48-506"><a href="#cb48-506" aria-label="476"></a><span class="in">```{r}</span></span>
+<span id="cb48-507"><a href="#cb48-507" aria-label="477"></a><span class="co"># Create a variable with an image path</span></span>
+<span id="cb48-508"><a href="#cb48-508" aria-label="478"></a>by_clarity <span class="ot">&lt;-</span> by_clarity <span class="sc">|&gt;</span></span>
+<span id="cb48-509"><a href="#cb48-509" aria-label="479"></a>  <span class="fu">mutate</span>(<span class="at">path =</span> <span class="fu">str_glue</span>(<span class="st">"diamonds-{clarity}.png"</span>))</span>
+<span id="cb48-510"><a href="#cb48-510" aria-label="480"></a></span>
+<span id="cb48-511"><a href="#cb48-511" aria-label="481"></a>by_clarity <span class="sc">|&gt;</span> <span class="fu">head</span>() <span class="sc">|&gt;</span> <span class="fu">print</span>()</span>
+<span id="cb48-512"><a href="#cb48-512" aria-label="482"></a><span class="in">```</span></span>
+<span id="cb48-513"><a href="#cb48-513" aria-label="483"></a></span>
+<span id="cb48-516"><a href="#cb48-516" aria-label="484"></a><span class="in">```{r}</span></span>
+<span id="cb48-517"><a href="#cb48-517" aria-label="485"></a><span class="co"># Function for making a scatterplot</span></span>
+<span id="cb48-518"><a href="#cb48-518" aria-label="486"></a>carat_scatter <span class="ot">&lt;-</span> <span class="cf">function</span>(df) {</span>
+<span id="cb48-519"><a href="#cb48-519" aria-label="487"></a>  <span class="fu">ggplot</span>(df, <span class="fu">aes</span>(<span class="at">x =</span> carat, <span class="at">y =</span> price)) <span class="sc">+</span></span>
+<span id="cb48-520"><a href="#cb48-520" aria-label="488"></a>    <span class="fu">geom_point</span>(</span>
+<span id="cb48-521"><a href="#cb48-521" aria-label="489"></a>      <span class="at">color =</span> <span class="st">"#0072B2"</span>,</span>
+<span id="cb48-522"><a href="#cb48-522" aria-label="490"></a>      <span class="at">alpha =</span> <span class="fl">0.35</span></span>
+<span id="cb48-523"><a href="#cb48-523" aria-label="491"></a>    ) <span class="sc">+</span></span>
+<span id="cb48-524"><a href="#cb48-524" aria-label="492"></a>    <span class="fu">labs</span>(</span>
+<span id="cb48-525"><a href="#cb48-525" aria-label="493"></a>      <span class="at">title =</span> <span class="st">"Diamond Carat and Price"</span>,</span>
+<span id="cb48-526"><a href="#cb48-526" aria-label="494"></a>      <span class="at">x =</span> <span class="st">"Carat"</span>,</span>
+<span id="cb48-527"><a href="#cb48-527" aria-label="495"></a>      <span class="at">y =</span> <span class="st">"Price ($)"</span></span>
+<span id="cb48-528"><a href="#cb48-528" aria-label="496"></a>    ) <span class="sc">+</span></span>
+<span id="cb48-529"><a href="#cb48-529" aria-label="497"></a>    <span class="fu">theme_minimal</span>()</span>
+<span id="cb48-530"><a href="#cb48-530" aria-label="498"></a>}</span>
+<span id="cb48-531"><a href="#cb48-531" aria-label="499"></a></span>
+<span id="cb48-532"><a href="#cb48-532" aria-label="500"></a><span class="co"># Create a variable containing each plot</span></span>
+<span id="cb48-533"><a href="#cb48-533" aria-label="501"></a>by_clarity <span class="ot">&lt;-</span> by_clarity <span class="sc">|&gt;</span></span>
+<span id="cb48-534"><a href="#cb48-534" aria-label="502"></a>  <span class="fu">mutate</span>(<span class="at">plot =</span> <span class="fu">map</span>(data, carat_scatter))</span>
+<span id="cb48-535"><a href="#cb48-535" aria-label="503"></a><span class="in">```</span></span>
+<span id="cb48-536"><a href="#cb48-536" aria-label="504"></a></span>
+<span id="cb48-537"><a href="#cb48-537" aria-label="505"></a><span class="fu">### Preview the First Plot</span></span>
+<span id="cb48-538"><a href="#cb48-538" aria-label="506"></a></span>
+<span id="cb48-541"><a href="#cb48-541" aria-label="507"></a><span class="in">```{r}</span></span>
+<span id="cb48-542"><a href="#cb48-542" aria-label="508"></a><span class="co">#| fig-width: 7</span></span>
+<span id="cb48-543"><a href="#cb48-543" aria-label="509"></a><span class="co">#| fig-height: 4.5</span></span>
+<span id="cb48-544"><a href="#cb48-544" aria-label="510"></a></span>
+<span id="cb48-545"><a href="#cb48-545" aria-label="511"></a>by_clarity<span class="sc">$</span>plot[[<span class="dv">1</span>]] <span class="sc">+</span></span>
+<span id="cb48-546"><a href="#cb48-546" aria-label="512"></a>  <span class="fu">labs</span>(</span>
+<span id="cb48-547"><a href="#cb48-547" aria-label="513"></a>    <span class="at">subtitle =</span> <span class="fu">paste</span>(<span class="st">"Clarity:"</span>, by_clarity<span class="sc">$</span>clarity[[<span class="dv">1</span>]])</span>
+<span id="cb48-548"><a href="#cb48-548" aria-label="514"></a>  )</span>
+<span id="cb48-549"><a href="#cb48-549" aria-label="515"></a><span class="in">```</span></span>
+<span id="cb48-550"><a href="#cb48-550" aria-label="516"></a></span>
+<span id="cb48-551"><a href="#cb48-551" aria-label="517"></a><span class="fu">### Save Each Plot Using `walk2()`</span></span>
+<span id="cb48-552"><a href="#cb48-552" aria-label="518"></a></span>
+<span id="cb48-555"><a href="#cb48-555" aria-label="519"></a><span class="in">```{r}</span></span>
+<span id="cb48-556"><a href="#cb48-556" aria-label="520"></a><span class="co">#| eval: false</span></span>
+<span id="cb48-557"><a href="#cb48-557" aria-label="521"></a></span>
+<span id="cb48-558"><a href="#cb48-558" aria-label="522"></a><span class="fu">walk2</span>(</span>
+<span id="cb48-559"><a href="#cb48-559" aria-label="523"></a>  by_clarity<span class="sc">$</span>path,</span>
+<span id="cb48-560"><a href="#cb48-560" aria-label="524"></a>  by_clarity<span class="sc">$</span>plot,</span>
+<span id="cb48-561"><a href="#cb48-561" aria-label="525"></a>  <span class="cf">function</span>(path, plot) {</span>
+<span id="cb48-562"><a href="#cb48-562" aria-label="526"></a>    <span class="fu">ggsave</span>(path, plot, <span class="at">width =</span> <span class="dv">6</span>, <span class="at">height =</span> <span class="dv">6</span>)</span>
+<span id="cb48-563"><a href="#cb48-563" aria-label="527"></a>  }</span>
+<span id="cb48-564"><a href="#cb48-564" aria-label="528"></a>)</span>
+<span id="cb48-565"><a href="#cb48-565" aria-label="529"></a><span class="in">```</span></span>
+<span id="cb48-566"><a href="#cb48-566" aria-label="530"></a></span>
+<span id="cb48-567"><a href="#cb48-567" aria-label="531"></a>::: {.callout-tip title="Key Takeaways"}</span>
+<span id="cb48-568"><a href="#cb48-568" aria-label="532"></a></span>
+<span id="cb48-569"><a href="#cb48-569" aria-label="533"></a><span class="ss">- </span><span class="in">`map()`</span> applies a function to each element.</span>
+<span id="cb48-570"><a href="#cb48-570" aria-label="534"></a><span class="ss">- </span><span class="in">`map2()`</span> iterates over two inputs.</span>
+<span id="cb48-571"><a href="#cb48-571" aria-label="535"></a><span class="ss">- </span><span class="in">`pmap()`</span> iterates over multiple inputs.</span>
+<span id="cb48-572"><a href="#cb48-572" aria-label="536"></a><span class="ss">- </span><span class="in">`walk()`</span> performs repeated actions, such as saving files.</span>
+<span id="cb48-573"><a href="#cb48-573" aria-label="537"></a></span>
+<span id="cb48-574"><a href="#cb48-574" aria-label="538"></a>The main difference between <span class="in">`map()`</span> and <span class="in">`walk()`</span> is whether we need to collect the returned results or simply perform an action.</span>
+<span id="cb48-575"><a href="#cb48-575" aria-label="539"></a></span>
+<span id="cb48-576"><a href="#cb48-576" aria-label="540"></a>:::</span>
+<span id="cb48-577"><a href="#cb48-577" aria-label="541"></a></span>
+<span id="cb48-578"><a href="#cb48-578" aria-label="542"></a><span class="fu">## Done!</span></span>
+<span id="cb48-579"><a href="#cb48-579" aria-label="543"></a></span>
+<span id="cb48-580"><a href="#cb48-580" aria-label="544"></a><span class="ss">- </span>Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website.</span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+
+<div class="cookie-consent-footer"><a href="#" id="open_preferences_center">Cookie Preferences</a></div></div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
