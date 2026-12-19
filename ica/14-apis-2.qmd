@@ -1,0 +1,686 @@
+---
+title: "14 APIs II"
+---
+
+## 🧩 Learning Goals
+
+By the end of this lesson, you should be able to:
+
+- Explain what an API is
+- Set up an API key for a public API
+- Develop comfort in using a URL-method of calling a web API
+- Recognize the structure in a URL for a web API and adjust it for your purposes
+- Explore and subset complex nested lists
+
+```{r setup_14}
+#| message: false
+
+library(tidyverse)
+library(httr2)
+library(xml2)
+```
+
+## APIs
+
+An **API** stands for **Application Programming Interface**, and this term describes a general class of tools that allows computer software, rather than humans, to interact with an organization's data.
+
+- *Application* refers to software.
+- *Interface* can be thought of as a contract of service between two applications. This contract defines how the two communicate with each other using requests and responses.
+
+Every API has documentation for how software developers should structure requests for data or information and in what format to expect responses.
+
+## Web APIs
+
+[Web APIs](https://en.wikipedia.org/wiki/Web_API), or Web Application Programming Interfaces, focus on transmitting requests and responses for raw data through the web.
+
+- Our browsers communicate with web servers using a technology called [HTTP](https://en.wikipedia.org/wiki/Hypertext_Transfer_Protocol), or Hypertext Transfer Protocol.
+- Programming languages such as R can also use HTTP to communicate with web servers.
+
+### URL
+
+Every document on the Web has an address. This address is known as a Uniform Resource Locator (URL).
+
+Let's look at this example:
+
+`https://api.census.gov/data/2019/acs/acs1?get=NAME,B02015_009E,B02015_009M&for=state:*`
+
+| Component | Example | Purpose |
+|---|---|---|
+| Scheme | `https://` | How we communicate |
+| Hostname | `api.census.gov` | Which server we contact |
+| Path | `/data/2019/acs/acs1` | Which dataset we request |
+| Query string | `?get=NAME...&for=state:*` | Which information we want |
+
+The query string consists of key-value pairs separated by `&`.
+
+| Key | Value |
+|---|---|
+| `get` | `NAME,B02015_009E,B02015_009M` |
+| `for` | `state:*` |
+
+### Examples
+
+A large variety of web APIs provide data. Almost all reasonably large commercial websites offer Web APIs.
+
+Todd Motto has compiled an expansive list of [Public Web APIs](https://github.com/toddmotto/public-apis) on GitHub.
+
+Browse this list to see what data sources are available.
+
+## Wrapper Packages
+
+In R, it is easiest to access Web APIs through a **wrapper package**, an R package written specifically for a particular Web API.
+
+- The R development community has already contributed wrapper packages for many large Web APIs.
+- To find a wrapper package, search the web for "R package" and the name of the website.
+- [rOpenSci](https://ropensci.org/packages/) also has a good collection of wrapper packages.
+
+In our work with maps, we've used the `tidycensus` package to obtain census data to display on maps.
+
+`tidycensus` is a wrapper package that makes it easy to obtain desired census information.
+
+```{r tidycensus}
+#| eval: false
+
+tidycensus::get_acs(
+  year = 2020,
+  state = "MN",
+  geography = "tract",
+  variables = c("B01003_001", "B19013_001"),
+  output = "wide",
+  geometry = TRUE
+)
+```
+
+What is going on behind the scenes with `get_acs()`? Let's look at how to access Web APIs directly with URLs.
+
+## Access Web APIs Directly
+
+### Get a Census API Key
+
+Many APIs require users to obtain a **key** to use their services.
+
+- This lets organizations keep track of what data is being used.
+- It also allows organizations to enforce rate limits and ensure programs don't make too many requests.
+- Most APIs have rate limits, especially for their free tiers.
+
+To obtain a Census API key, navigate to <https://api.census.gov/data/key_signup.html> and enter your information.
+
+- Organization: Macalester College
+- Email: Your Mac email address
+
+After activating your key, save it in a text file called `census_api_key.txt` in the same folder as this `.qmd` file.
+
+::: {.callout-warning title="Protect Your API Key"}
+
+Never commit API keys to GitHub or display them on a public portfolio website.
+
+Add files containing API keys to `.gitignore` before committing your work.
+
+:::
+
+```{r read_census_api_key2}
+#| eval: false
+
+census_api_key <- readLines(
+  "census_api_key.txt",
+  warn = FALSE
+)
+
+# Alternatively, retrieve a key stored in an environment variable
+# census_api_key <- Sys.getenv("CENSUS_API_KEY")
+```
+
+### Navigate API Documentation
+
+Navigate to the [Census API user guide](https://www.census.gov/data/developers/guidance/api-user-guide.html) and click on the "Example API Queries" tab.
+
+Let's look at the Population Estimates Example and the American Community Survey (ACS) Example.
+
+These examples walk us through the steps to incrementally build up a URL to obtain desired data. This URL is known as a web API **request**.
+
+`https://api.census.gov/data/2019/acs/acs1?get=NAME,B02015_009E,B02015_009M&for=state:*`
+
+For this request:
+
+- We can adjust the path to change the desired dataset and year.
+- We can adjust the query string to get different variables and states.
+
+Typically, each of these URL components will be specified in the API documentation.
+
+The scheme, hostname, and path together form the **endpoint** for the API call.
+
+### Build a URL with `httr2`
+
+We will use the `httr2` package to build up a full URL from its parts because URLs need to be [percent encoded](https://en.wikipedia.org/wiki/Percent-encoding).
+
+- `request()` creates an API request object using the base URL.
+- `req_url_path_append()` builds up the URL by adding path components separated by `/`.
+- `req_url_query()` adds query parameters.
+- The `.multi` argument controls how multiple values for a given key are combined.
+- The backticks around `for` are needed because `for` is a reserved word in R.
+
+```{r httr2_census}
+#| eval: false
+
+req <- request("https://api.census.gov") |>
+  req_url_path_append("data") |>
+  req_url_path_append("2019") |>
+  req_url_path_append("acs") |>
+  req_url_path_append("acs1") |>
+  req_url_query(
+    get = c("NAME", "B02015_009E", "B02015_009M"),
+    `for` = I("state:*"),
+    key = census_api_key,
+    .multi = "comma"
+  )
+```
+
+**Why would we use these steps instead of using the full URL as a string?**
+
+- To generalize our code with functions.
+- To make it easier to change different arguments.
+- To handle special characters in a URL.
+
+### Send a Request with `httr2`
+
+Once we've fully constructed our request, we can use `req_perform()` to send out the API request and get a response.
+
+```{r census_request}
+#| eval: false
+
+resp <- req_perform(req)
+```
+
+### Parse a Response with `httr2`
+
+The response from the Census API is in JSON format.
+
+JSON stands for JavaScript Object Notation. It is commonly used for transferring structured information between applications.
+
+- We can use `resp_body_json()` in `httr2` to parse JSON into an R object.
+- Without `simplifyVector = TRUE`, the JSON is read in as a list.
+
+```{r census_json}
+#| eval: false
+
+resp_json_df <- resp |>
+  resp_body_json(simplifyVector = TRUE)
+
+# Data Cleaning
+resp_json_df <- resp_json_df |>
+  janitor::row_to_names(1) |>
+  as.data.frame() |>
+  mutate(across(starts_with("B"), as.numeric))
+
+head(resp_json_df)
+```
+
+::: {.callout-note title="API Workflow"}
+
+Build a request → Send the request → Parse the response → Clean the data → Analyze the data
+
+:::
+
+## Board Game Geek API
+
+The [Board Game Geek API](https://boardgamegeek.com/wiki/page/BGG_XML_API2) is referenced in the Games & Comics section of Todd Motto's public API list.
+
+Our goal is to use the search API.
+
+An app can be registered by filling out the application at <https://boardgamegeek.com/applications>. Once the application is approved, an app key can be created.
+
+Save the key in a text file and read it into R.
+
+```{r}
+#| eval: false
+
+bgg_key <- readLines(
+  "bgg_key.txt",
+  warn = FALSE
+)
+```
+
+### Navigate API Documentation
+
+Let's start at the top of the API documentation page to see how to navigate this reference.
+
+- We will be expecting a new output format: XML stands for Extensible Markup Language.
+- The root path is `https://boardgamegeek.com/xmlapi2/`.
+- The search section tells us the endpoint, possible query parameters, and formatting instructions.
+
+The following request searches for board games, board game accessories, and board game expansions with the words "mystery" and "curse" in the title.
+
+```{r httr2_bgg}
+#| eval: false
+
+req <- request("https://boardgamegeek.com/xmlapi2") |>
+  req_url_path_append("search") |>
+  req_url_query(
+    query = I("mystery+curse"),
+    type = I("boardgame,boardgameaccessory,boardgameexpansion")
+  ) |>
+  req_headers(
+    "Authorization" = sprintf("Bearer %s", bgg_key)
+  )
+```
+
+### XML Data
+
+When we use `req_perform()`, the response from this API is XML.
+
+- XML is a tree structure of named nodes and attributes.
+- We can use `resp_body_xml()` to read XML as an R object.
+
+```{r bgg_response}
+#| eval: false
+
+resp <- req_perform(req)
+resp <- resp_body_xml(resp)
+```
+
+The XML output is not packaged as a data frame. We can use the `xml2` package to explore and navigate the XML structure to extract the information we need.
+
+Let's first use the `xml_structure()` function to see how information is organized.
+
+```{r xml_structure}
+#| eval: false
+
+xml_structure(resp)
+```
+
+The key navigation and extraction functions in `xml2` are:
+
+| Function | Purpose |
+|---|---|
+| `xml_children()` | Get nodes nested inside another node |
+| `xml_find_all()` | Find nodes matching an XPath expression |
+| `xml_attr()` | Extract the value of an attribute |
+| `xml_text()` | Extract text inside a node |
+
+```{r xml_nav_extract}
+#| eval: false
+
+# Get the item nodes in two different ways
+resp |> xml_find_all("item")
+resp |> xml_children()
+
+# Get the item type
+resp |> xml_find_all("item") |> xml_attr("type")
+
+# Get nested name and year nodes
+resp |> xml_find_all("item/name")
+resp |> xml_find_all("item/yearpublished")
+
+# Get primary or alternate designation
+resp |> xml_find_all("item/name") |> xml_attr("type")
+```
+
+### Practice Dataset
+
+The following small XML example is constructed for practice. The game names and IDs are fictional and are not results retrieved from Board Game Geek.
+
+```{r}
+bgg_example <- read_xml('
+<items>
+  <item type="boardgame" id="101">
+    <name type="primary" value="Mystery at the Manor"/>
+    <yearpublished value="2020"/>
+  </item>
+  <item type="boardgame" id="102">
+    <name type="primary" value="Island Adventure"/>
+    <yearpublished value="2023"/>
+  </item>
+</items>
+')
+
+xml_structure(bgg_example)
+```
+
+## ✏️ Get Game Names
+
+Get the board game names from the XML response.
+
+```{r}
+game_names <- bgg_example |>
+  xml_find_all("item/name[@type='primary']") |>
+  xml_attr("value")
+
+game_names
+```
+
+`xml_find_all()` identifies the name nodes and `xml_attr()` retrieves the values stored inside those nodes.
+
+The same code can be applied to the actual API response.
+
+```{r}
+#| eval: false
+
+game_names <- resp |>
+  xml_find_all("item/name[@type='primary']") |>
+  xml_attr("value")
+
+game_names
+```
+
+## ✏️ Get Game IDs
+
+Get the board game ID numbers.
+
+```{r}
+game_ids <- bgg_example |>
+  xml_find_all("item") |>
+  xml_attr("id")
+
+game_ids
+```
+
+### Retrieve IDs From the Live Response
+
+```{r}
+#| eval: false
+
+game_ids <- resp |>
+  xml_find_all("item") |>
+  xml_attr("id")
+
+game_ids
+```
+
+### Combine the Information
+
+```{r}
+game_data <- tibble(
+  id = game_ids,
+  name = game_names
+)
+
+game_data
+```
+
+The original XML structure can now be represented as a simple table with one row per game in this practice example.
+
+## New York Times API
+
+This example will build on the [New York Times Web API](https://developer.nytimes.com/), which provides access to news articles, book reviews, and other data.
+
+We will specifically focus on the [Article Search API](https://developer.nytimes.com/docs/articlesearch-product/1/overview), which finds information about news articles that contain a particular word or phrase.
+
+### Get an Authentication Key
+
+To get started with the NY Times API, register for an authentication key.
+
+Once you have signed up and verified your email:
+
+1. Log in to the developer website.
+2. Create a new application.
+3. Enable the Article Search API.
+4. Save your authentication key.
+
+As with your Census API key, save this key in a `.txt` file.
+
+Do not commit the file to GitHub.
+
+```{r nyt_key_2}
+#| eval: false
+
+times_key <- read_lines("nyt_api_key.txt")
+```
+
+### Build a URL
+
+Consider the following URL:
+
+`https://api.nytimes.com/svc/search/v2/articlesearch.json?q=gamergate&api-key=MY_KEY`
+
+The response data is in JSON format.
+
+This URL has the same structure that we discussed above for the Census API.
+
+| Component | Value |
+|---|---|
+| Scheme | `https://` |
+| Hostname | `api.nytimes.com` |
+| Path | `/svc/search/v2/articlesearch.json` |
+| Query | `q=gamergate` |
+| Authentication | `api-key=MY_KEY` |
+
+We can use the `httr2` package to build up a full URL from its parts.
+
+```{r httr2_nyt}
+#| eval: false
+
+req <- request("https://api.nytimes.com") |>
+  req_url_path_append("svc") |>
+  req_url_path_append("search") |>
+  req_url_path_append("v2") |>
+  req_url_path_append("articlesearch.json") |>
+  req_url_query(
+    q = "gamergate",
+    `api-key` = times_key
+  )
+```
+
+We can write a function to generate the URL for a user-specified query.
+
+```{r create_nyt_url}
+create_nyt_url <- function(query, key) {
+
+  request("https://api.nytimes.com") |>
+    req_url_path_append("svc") |>
+    req_url_path_append("search") |>
+    req_url_path_append("v2") |>
+    req_url_path_append("articlesearch.json") |>
+    req_url_query(
+      q = query,
+      `api-key` = key
+    )
+}
+```
+
+Let's use this function to find articles related to:
+
+- `Ferris Bueller's Day Off`
+- `Penn & Teller`
+
+Notice the spaces, apostrophe, and punctuation marks in these examples.
+
+```{r use_create_nyt_url}
+#| eval: false
+
+req_fb <- create_nyt_url(
+  query = "Ferris Bueller's Day Off",
+  key = times_key
+)
+
+req_pt <- create_nyt_url(
+  query = "Penn & Teller",
+  key = times_key
+)
+```
+
+We can use `req_perform()` to send out the request and `resp_body_json()` to parse the resulting JSON.
+
+```{r nyt_responses}
+#| eval: false
+
+resp_pt <- req_pt |>
+  req_perform() |>
+  resp_body_json(simplifyVector = TRUE)
+```
+
+### Explore Complex Lists
+
+`resp_pt` is a list.
+
+A list is a useful structure for storing elements of different types. Data frames are special cases of lists where each list element has the same length.
+
+Lists are a very flexible data structure because list elements can be lists themselves!
+
+We can explore the structure of a list in two ways:
+
+- Entering `View(list_object)` in the Console.
+- Using the `str()` function.
+
+For the live API response:
+
+```{r}
+#| eval: false
+
+str(resp_pt)
+```
+
+### Practice with Nested JSON
+
+The example below is a fictional response created to illustrate the nested structure of article data. It does not contain actual New York Times articles or search results.
+
+```{r}
+nyt_example <- jsonlite::fromJSON('
+{
+  "status": "OK",
+  "copyright": "Illustrative example only",
+  "response": {
+    "meta": {
+      "hits": 2
+    },
+    "docs": [
+      {
+        "abstract": "An example article about magic.",
+        "lead_paragraph": "Magic combines creativity and performance."
+      },
+      {
+        "abstract": "An example article about entertainment.",
+        "lead_paragraph": "Live performances bring people together."
+      }
+    ]
+  }
+}
+')
+
+str(nyt_example)
+```
+
+Using base R subsetting, we can access elements of a list in three ways.
+
+### Access by Position
+
+```{r list_access1}
+# Get the first element of the list
+nyt_example[[1]]
+```
+
+### Access by Name Using Double Brackets
+
+```{r list_access2}
+nyt_example[["status"]]
+
+which_element <- "status"
+
+nyt_example[[which_element]]
+```
+
+### Access by Name Using `$`
+
+```{r list_access3}
+nyt_example$status
+```
+
+We can retrieve nested attributes by sequentially accessing the object keys from the outside in.
+
+```{r list_access4}
+nyt_example$response$meta
+```
+
+## ✏️ Explore Lists
+
+Retrieve the data associated with:
+
+- The `copyright` key
+- The number of hits within the `meta` object
+- The abstracts and leading paragraphs of the articles found in the search
+
+### 1. Retrieve Copyright Information
+
+```{r}
+nyt_example$copyright
+```
+
+### 2. Retrieve the Number of Search Results
+
+```{r}
+nyt_example$response$meta$hits
+```
+
+### 3. Retrieve Article Abstracts
+
+```{r}
+nyt_example$response$docs$abstract
+```
+
+### 4. Retrieve Leading Paragraphs
+
+```{r}
+nyt_example$response$docs$lead_paragraph
+```
+
+### 5. Organize the Articles into a Data Frame
+
+```{r}
+articles <- tibble(
+  abstract = nyt_example$response$docs$abstract,
+  lead_paragraph = nyt_example$response$docs$lead_paragraph
+)
+
+articles
+```
+
+### Apply the Same Steps to the Live API Response
+
+```{r}
+#| eval: false
+
+# Copyright information
+resp_pt$copyright
+
+# Number of search results
+resp_pt$response$meta$hits
+
+# Article abstracts
+resp_pt$response$docs$abstract
+
+# Leading paragraphs
+resp_pt$response$docs$lead_paragraph
+
+# Combine article information
+articles <- tibble(
+  abstract = resp_pt$response$docs$abstract,
+  lead_paragraph = resp_pt$response$docs$lead_paragraph
+)
+
+articles
+```
+
+::: {.callout-note title="Understanding Nested Lists"}
+
+The `$` operator allows us to move through different levels of a nested list.
+
+For example, `response$meta$hits` retrieves the number of search results, while `response$docs$abstract` retrieves the abstracts of the returned articles.
+
+:::
+
+## 💡 Key Takeaways
+
+| Concept | What It Does |
+|---|---|
+| API | Allows applications to communicate and exchange information |
+| API key | Authenticates requests and helps providers manage access |
+| `httr2` | Builds and sends HTTP requests in R |
+| JSON | Stores structured data using objects, arrays, and values |
+| XML | Stores structured data using nested elements and attributes |
+| `xml2` | Helps navigate and extract information from XML |
+| Nested lists | Allow us to store and access complex information |
+
+APIs provide a programmatic way to collect information instead of manually downloading or copying data. Understanding how to build requests and extract responses makes data collection more reusable and reproducible.
+
+## Done!
+
+- Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website.

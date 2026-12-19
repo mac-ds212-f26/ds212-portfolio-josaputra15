@@ -1,0 +1,640 @@
+---
+title: "16 Databases and SQL"
+---
+
+## 🧩 Learning Goals
+
+By the end of this lesson, you should be able to:
+
+- Develop comfort in composing SQL queries.
+- See the connections between `tidyverse` verbs and SQL clauses.
+
+```{r setup_16}
+#| message: false
+
+library(tidyverse)
+library(DBI)
+library(duckdb)
+library(dbplyr)
+library(nycflights13)
+```
+
+## Introduction
+
+If you find yourself analyzing data within a medium or large organization, you will probably draw on data stored within a centralized [data warehouse](https://en.wikipedia.org/wiki/Data_warehouse).
+
+Data warehouses can contain vast collections of information, sometimes far more than a desktop or laptop computer can easily analyze.
+
+These warehouses often rely on structured data repositories called **relational databases**.
+
+Relational databases store data in tables, which are structured with rows and columns. Tables can be joined using related columns called keys.
+
+## Connect to a Database with `DBI`
+
+The `DBI` package (**D**ata**b**ase **I**nterface) provides general tools for interacting with databases from R.
+
+- It is common for data scientists to interact with databases directly by writing SQL queries.
+- For now, we'll use `DBI` to connect with an in-process database, DuckDB, that runs locally on your computer.
+- DuckDB is designed for efficient analytical queries.
+
+We can set up a database connection with `dbConnect()` and initialize a temporary database with `duckdb()`.
+
+```{r}
+con <- DBI::dbConnect(duckdb::duckdb())
+
+class(con)
+```
+
+In a real project, we could use `duckdb_read_csv()` to store data directly into the DuckDB database without first having to read it into R.
+
+In the example below, we have a dataset on Spotify songs and store it in a database table called `songs`.
+
+```{r}
+#| eval: false
+
+duckdb_read_csv(
+  con,
+  "songs",
+  "all_spotify_songs.csv"
+)
+```
+
+Here, we'll use datasets from the `nycflights13` package.
+
+The `DBI` package provides the `dbWriteTable()` function to write dataset objects to a database.
+
+```{r}
+dbWriteTable(con, "flights", nycflights13::flights)
+
+dbWriteTable(con, "planes", nycflights13::planes)
+```
+
+We can use `tbl()`, short for table, to create connections individually to the `flights` and `planes` datasets.
+
+```{r}
+flights <- tbl(con, "flights")
+
+planes <- tbl(con, "planes")
+```
+
+Note that the results of `tbl()` are not quite the same as our normal data frames.
+
+Although they have class `tbl`, note that the number of rows is `NA`.
+
+The full dataset isn't loaded into R's memory when we use `tbl()`, so the number of rows is unknown.
+
+This behavior reduces unnecessary data transfer and allows access to parts of the data only when needed.
+
+```{r}
+class(flights)
+
+dim(flights)
+```
+
+## What is SQL?
+
+SQL stands for Structured Query Language.
+
+It is a programming language used to query and manage data stored in a relational database.
+
+## SQL with `dplyr`
+
+A really nice feature of `dplyr` is that we can write R code for wrangling data and use `show_query()` to translate that code into SQL.
+
+```{r}
+flights |>
+  show_query()
+
+flights |>
+  mutate(
+    full_date = str_c(
+      year, month, day,
+      sep = "-"
+    )
+  ) |>
+  show_query()
+```
+
+## ✏️ Build Translation Guide
+
+Using the code examples below, we can create a `dplyr` and SQL translation guide.
+
+### Main SQL Clauses
+
+| R / dplyr | SQL | Purpose |
+|---|---|---|
+| `select()` | `SELECT` | Choose columns |
+| `tbl()` | `FROM` | Choose the source table |
+| `filter()` | `WHERE` | Filter individual rows |
+| `arrange()` | `ORDER BY` | Sort the results |
+| `group_by()` | `GROUP BY` | Organize rows into groups |
+| `summarize()` | `SELECT` with aggregate functions | Calculate summary statistics |
+| `mutate()` | Expression in `SELECT` | Create or modify a column |
+| `rename()` | `AS` | Rename a column |
+| `head()` | `LIMIT` or `TOP` | Limit the number of rows |
+| `left_join()` | `LEFT JOIN` | Keep all rows from the left table |
+| `inner_join()` | `INNER JOIN` | Keep matching rows |
+
+### Logical Operators
+
+| R | SQL | Meaning |
+|---|---|---|
+| `==` | `=` | Equal to |
+| `!=` | `<>` | Not equal to |
+| `&` | `AND` | Both conditions must be true |
+| `\|` | `OR` | At least one condition is true |
+| `!` | `NOT` | Reverse a condition |
+| `%in%` | `IN` | Match one of several values |
+| `is.na()` | `IS NULL` | Identify missing values |
+| `!is.na()` | `IS NOT NULL` | Identify non-missing values |
+
+### Filter and Arrange
+
+```{r}
+flights |>
+  filter(dest == "IAH") |>
+  arrange(dep_delay) |>
+  show_query()
+
+flights |>
+  filter(dest == "IAH") |>
+  arrange(dep_delay) |>
+  head(n = 10) |>
+  show_query()
+
+flights |>
+  filter(dest == "IAH" & origin == "JFK") |>
+  arrange(dep_delay) |>
+  show_query()
+
+flights |>
+  filter(dest == "IAH" | origin == "JFK") |>
+  arrange(year, month, day, desc(dep_delay)) |>
+  show_query()
+```
+
+### Match Values and Handle Missing Data
+
+```{r}
+flights |>
+  filter(dest %in% c("IAH", "HOU")) |>
+  show_query()
+
+flights |>
+  filter(!is.na(dep_delay)) |>
+  show_query()
+```
+
+### Select and Rename Columns
+
+```{r}
+planes |>
+  select(tailnum, type, manufacturer, model, year) |>
+  show_query()
+
+planes |>
+  select(tailnum, type, manufacturer, model, year) |>
+  rename(year_built = year) |>
+  show_query()
+```
+
+### Create New Columns
+
+```{r}
+flights |>
+  mutate(
+    speed = distance / (air_time / 60)
+  ) |>
+  show_query()
+```
+
+In SQL, creating a new column is done by placing an expression inside `SELECT` and giving it a name with `AS`.
+
+```sql
+SELECT *,
+       distance / (air_time / 60.0) AS speed
+FROM flights;
+```
+
+### Join Tables
+
+```{r}
+flights |>
+  left_join(planes, by = "tailnum") |>
+  show_query()
+```
+
+In SQL, we use `JOIN` to combine tables and `ON` to specify the matching columns.
+
+```sql
+SELECT f.*, p.manufacturer
+FROM flights AS f
+LEFT JOIN planes AS p
+ON f.tailnum = p.tailnum;
+```
+
+::: {.callout-note title="R and SQL"}
+
+Many operations we perform in R have equivalent SQL operations.
+
+Using `show_query()` helps us understand how familiar data wrangling functions are translated into SQL.
+
+:::
+
+## Stack Exchange Data Explorer
+
+We will experiment with the [Stack Exchange Data Explorer](https://data.stackexchange.com/), a website that provides a SQL interface for Stack Exchange data.
+
+Stack Exchange powers the Stack Overflow programming question and answer site, as well as question and answer sites related to topics such as English, Travel, Bicycles, and Parenting.
+
+Stack Exchange provides an in-depth [Data Explorer Tutorial](https://data.stackexchange.com/help).
+
+We start with this interface to construct SQL queries on the [Travel Data Explorer](https://data.stackexchange.com/travel/queries).
+
+### Instructions
+
+Head to the Stack Exchange Data Explorer for Travel.
+
+You will see a list of queries other users have created in the past.
+
+Click on one of them to see the SQL code for the query. Then click the "Run Query" button to get results.
+
+For example, we can look at the number of [upvotes and downvotes for questions and answers by weekday](https://data.stackexchange.com/travel/query/1718/up-vs-down-votes-by-day-of-week-of-question-or-answer).
+
+## Select Queries
+
+Let's experiment with our own queries.
+
+Click on "Compose Query" and look at the available tables.
+
+As a reminder, a table is similar to a data frame.
+
+- Each table lists the columns stored within the table and their data types.
+- Look through the tables for Posts, Users, and Comments.
+
+There's a [description of the tables and columns](https://meta.stackexchange.com/a/2678), called a schema, available on Stack Exchange's Meta Q&A site.
+
+Now enter your first query in the text box and click the "Run Query" button.
+
+```sql
+SELECT TOP (100)
+    Id,
+    Title,
+    Score,
+    Body,
+    Tags
+FROM Posts;
+```
+
+In this query, we already see several important features of SQL:
+
+- `SELECT` determines which columns are included in the result.
+- `TOP (100)` returns a maximum of 100 rows.
+- `FROM Posts` determines the source table.
+
+::: {.callout-note}
+
+Stack Exchange Data Explorer uses Microsoft's Transact-SQL, which supports `TOP`.
+
+In DuckDB, we can use `LIMIT` at the end of the query instead.
+
+:::
+
+### Filter
+
+From glancing at the results, it appears that this table contains both questions and answers.
+
+Let's focus on questions.
+
+Looking at the schema description, notice that there is a `PostTypeId` column in `Posts`, and a value of `1` corresponds to questions.
+
+```sql
+SELECT TOP (100)
+    Id,
+    Title,
+    Score,
+    Body,
+    Tags
+FROM Posts
+WHERE PostTypeId = 1;
+```
+
+The SQL command `WHERE` is like the `filter()` command we have been using in `dplyr`.
+
+Note that whereas we use `==` for comparison in R, SQL uses a single `=`.
+
+## ✏️ Find High Scores
+
+Find the title and score of posts that have a score of at least 110.
+
+```sql
+SELECT Title, Score
+FROM Posts
+WHERE Score >= 110
+ORDER BY Score DESC;
+```
+
+This query retrieves posts with scores of 110 or higher and sorts them from highest to lowest.
+
+Because answers may not have titles, we can also limit the results to questions.
+
+```sql
+SELECT Title, Score
+FROM Posts
+WHERE PostTypeId = 1
+    AND Score >= 110
+ORDER BY Score DESC;
+```
+
+## ✏️ Search Titles by Place
+
+Find posts whose title contains a place you are interested in.
+
+I chose Indonesia.
+
+```sql
+SELECT Id, Title, Score
+FROM Posts
+WHERE PostTypeId = 1
+    AND Title LIKE '%Indonesia%'
+ORDER BY Score DESC;
+```
+
+The `%` wildcard allows any number of characters to appear before or after the word "Indonesia".
+
+This makes it possible to find questions that contain the word anywhere in their titles.
+
+We can look up an original question by adding its `Id` to the following URL:
+
+`https://travel.stackexchange.com/questions/`
+
+To count the number of questions, we can use `COUNT(*)` in SQL.
+
+```sql
+SELECT COUNT(*) AS numQuestions
+FROM Posts
+WHERE PostTypeId = 1;
+```
+
+## Arrange
+
+Let's try to arrange the posts by score.
+
+```sql
+SELECT TOP (100)
+    Id,
+    Title,
+    Score,
+    Body,
+    Tags
+FROM Posts
+WHERE PostTypeId = 1
+ORDER BY Score DESC;
+```
+
+The `ORDER BY` syntax is similar to R's `arrange()`.
+
+- `ASC` means ascending order.
+- `DESC` means descending order.
+
+We could also find the highest-rated questions tagged "italy".
+
+```sql
+SELECT TOP (100)
+    Id,
+    Title,
+    Score,
+    Body,
+    Tags
+FROM Posts
+WHERE PostTypeId = 1
+    AND Tags LIKE '%<italy>%'
+ORDER BY Score DESC;
+```
+
+## ✏️ Combine Two Tags
+
+Pick two tags that interest you and find the top-voted posts that contain both.
+
+I chose travel questions about Indonesia and visas.
+
+```sql
+SELECT TOP (100)
+    Id,
+    Title,
+    Score,
+    Tags
+FROM Posts
+WHERE PostTypeId = 1
+    AND Tags LIKE '%<indonesia>%'
+    AND Tags LIKE '%<visas>%'
+ORDER BY Score DESC;
+```
+
+Using `AND` ensures that both tags must be present in the same post.
+
+The angle brackets help us match complete tags rather than parts of other tags.
+
+## SQL Summarization
+
+So far, we have covered the equivalent of R's selecting, filtering, and arranging.
+
+Let's take a look at grouping and summarizing, which have similar structures in both R and SQL.
+
+Imagine we want to see how many posts of each type there are.
+
+```sql
+SELECT
+    PostTypeId,
+    COUNT(Id) AS numPosts
+FROM Posts
+GROUP BY PostTypeId
+ORDER BY PostTypeId;
+```
+
+Note the following characteristics of SQL summarization:
+
+- The `GROUP BY` clause indicates the column used for grouping, much like R's `group_by()`.
+- Aggregate functions such as `COUNT()`, `SUM()`, and `AVG()` calculate summary statistics.
+- `AS` allows us to name the resulting column.
+
+| SQL Aggregate Function | R Equivalent |
+|---|---|
+| `COUNT(*)` | `n()` |
+| `SUM(column)` | `sum(column)` |
+| `AVG(column)` | `mean(column)` |
+| `MAX(column)` | `max(column)` |
+| `MIN(column)` | `min(column)` |
+
+SQL aggregate functions applied to a column generally ignore `NULL` values.
+
+## ✏️ Order by Count
+
+Change the previous query so it orders the result rows by the number of posts of that type.
+
+```sql
+SELECT
+    PostTypeId,
+    COUNT(Id) AS numPosts
+FROM Posts
+GROUP BY PostTypeId
+ORDER BY numPosts DESC;
+```
+
+Instead of ordering by the post type, we now order by the number of posts in each group.
+
+## ✏️ Find Common Tagsets
+
+Find the most commonly used tagsets, or combinations of tags, applied to posts.
+
+This is different from finding the most common individual tags.
+
+```sql
+SELECT TOP (100)
+    Tags,
+    COUNT(*) AS numPosts
+FROM Posts
+WHERE PostTypeId = 1
+    AND Tags IS NOT NULL
+GROUP BY Tags
+ORDER BY numPosts DESC;
+```
+
+The `GROUP BY Tags` clause groups questions with identical stored combinations of tags.
+
+The `COUNT(*)` function then counts how many questions belong to each combination.
+
+## SQL Joins
+
+Finally, as with R, we often want to join data from two or more tables.
+
+The types of joins in SQL are similar to the ones we saw in R.
+
+| Join | Description |
+|---|---|
+| `INNER JOIN` | Keeps matching rows from both tables |
+| `LEFT JOIN` | Keeps all rows from the left table |
+| `RIGHT JOIN` | Keeps all rows from the right table |
+| `FULL OUTER JOIN` | Keeps all rows from both tables |
+
+An `INNER JOIN` requires matching information from both tables.
+
+Let's say we wanted to enhance the earlier query to find the highest-scoring questions with additional information about each user.
+
+```sql
+SELECT TOP (100)
+    p.Title,
+    p.Score,
+    u.DisplayName,
+    u.Reputation
+FROM Posts AS p
+JOIN Users AS u
+    ON p.OwnerUserId = u.Id
+WHERE p.PostTypeId = 1
+ORDER BY p.Score DESC;
+```
+
+We see a few notable items here:
+
+- The `JOIN` keyword connects the two tables.
+- We give the tables short names, `p` and `u`.
+- The `ON` clause specifies the relationship between the two tables.
+
+In this case, `Posts.OwnerUserId` refers to `Users.Id`.
+
+## ✏️ Find Top Commenters
+
+Create a query similar to the one above that identifies the authors of the top-rated comments instead of posts.
+
+```sql
+SELECT TOP (100)
+    c.Id AS CommentId,
+    c.Text AS CommentText,
+    c.Score,
+    u.DisplayName,
+    u.Reputation
+FROM Comments AS c
+JOIN Users AS u
+    ON c.UserId = u.Id
+ORDER BY c.Score DESC;
+```
+
+Here, we join the `Comments` and `Users` tables using the user ID.
+
+This allows us to retrieve both the score of a comment and information about the person who wrote it.
+
+Because it is an inner join, comments without a matching user record are excluded.
+
+## 💡 Additional Practice: WHERE vs. HAVING
+
+One important difference in SQL is knowing when to use `WHERE` and when to use `HAVING`.
+
+This connects to the concept covered in my Exam 3 video.
+
+- `WHERE` filters individual rows before grouping.
+- `HAVING` filters grouped results after aggregation.
+
+Let's use the flights database to identify airports with at least 10,000 flights from JFK.
+
+```{r}
+dbGetQuery(con, "
+  SELECT
+      dest,
+      COUNT(*) AS numFlights
+  FROM flights
+  WHERE origin = 'JFK'
+  GROUP BY dest
+  HAVING COUNT(*) >= 10000
+  ORDER BY numFlights DESC
+")
+```
+
+In this example:
+
+1. `WHERE` keeps only flights departing from JFK.
+2. `GROUP BY` groups the flights by destination.
+3. `COUNT(*)` counts the flights in each group.
+4. `HAVING` keeps destinations with at least 10,000 flights.
+5. `ORDER BY` sorts destinations by their flight counts.
+
+::: {.callout-tip title="Why the Difference Matters"}
+
+If we want to filter a condition involving individual rows, use `WHERE`.
+
+If we want to filter a condition involving grouped results, such as a total, count, or average, use `HAVING`.
+
+:::
+
+## Going Beyond
+
+### Explore Cloud Database Management Systems
+
+Relational databases can also be hosted in the cloud.
+
+Two examples are:
+
+- [Amazon Redshift](https://aws.amazon.com/redshift/)
+- [Google BigQuery](https://cloud.google.com/bigquery/)
+
+These tools allow organizations to store and analyze large datasets without requiring all the data to be stored locally on one computer.
+
+For additional practice with SQL, the [SQL Murder Mystery](https://mystery.knightlab.com/) provides an interactive problem-solving exercise.
+
+## 💡 Key Takeaways
+
+- Relational databases organize information into tables.
+- SQL allows us to retrieve, filter, summarize, and join data.
+- Many SQL operations have equivalents in `dplyr`.
+- Aggregation creates summaries of groups of observations.
+- Joining tables allows us to combine related information.
+- `WHERE` and `HAVING` filter at different stages of a query.
+
+## Close the Database Connection
+
+```{r}
+dbDisconnect(con)
+```
+
+## Done!
+
+- Check the ICA Instructions for how to (a) push your code to GitHub and (b) update your portfolio website.

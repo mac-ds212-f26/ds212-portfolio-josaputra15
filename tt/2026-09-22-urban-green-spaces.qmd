@@ -1,0 +1,123 @@
+---
+title: "TidyTuesday: Urban Green Spaces"
+author: "Joseph Saputra"
+date: "2026-12-17"
+---
+
+## Background & Research Question
+
+Green spaces provide opportunities for recreation, relaxation, and outdoor activities in urban areas. However, the amount of green space available per person can change as cities develop and their populations grow.
+
+**Research Question:** How has green space per person changed in cities around the world between 1990 and 2025?
+
+## Data Loading & Cleaning
+
+I selected cities with available green area per capita measurements for all five years to ensure that the same cities are compared over time.
+
+```{r}
+#| message: false
+
+library(tidyverse)
+
+urban <- read_csv(
+  "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-09-22/urban.csv"
+)
+
+# Keep valid observations
+urban_clean <- urban |>
+  filter(
+    !is.na(cityCode),
+    !is.na(greenAreaPerCapitaM2),
+    greenAreaPerCapitaM2 >= 0,
+    year %in% c(1990, 2000, 2010, 2020, 2025)
+  ) |>
+  group_by(cityCode, year) |>
+  summarise(
+    green_area = median(greenAreaPerCapitaM2)
+  ) |>
+  ungroup()
+
+# Keep cities with observations in all five years
+complete_cities <- urban_clean |>
+  group_by(cityCode) |>
+  filter(n_distinct(year) == 5) |>
+  ungroup()
+
+# Calculate the median across cities
+green_trend <- complete_cities |>
+  group_by(year) |>
+  summarise(
+    median_green = median(green_area)
+  ) |>
+  ungroup()
+
+n_cities <- n_distinct(complete_cities$cityCode)
+```
+
+## Visualization
+
+I use a line chart to show how the median green area per capita changed over time. The lowest point is highlighted to emphasize the recovery after 2010.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 5.5
+#| fig-alt: "A line chart of median green area per person across 144 cities. The median falls from 8.7 square meters in 1990 to 8.0 in 2010 before increasing to 9.7 in 2025."
+
+ggplot(green_trend, aes(x = year, y = median_green)) +
+  geom_line(
+    color = "#0072B2",
+    linewidth = 1.3
+  ) +
+  geom_point(
+    color = "#0072B2",
+    size = 3
+  ) +
+  geom_point(
+    data = green_trend |>
+      filter(year == 2010),
+    shape = 23,
+    fill = "#D55E00",
+    color = "black",
+    size = 4
+  ) +
+  geom_text(
+    aes(label = round(median_green, 1)),
+    vjust = -1.2,
+    size = 4
+  ) +
+  scale_x_continuous(
+    breaks = c(1990, 2000, 2010, 2020, 2025),
+    expand = expansion(mult = c(0.06, 0.06))
+  ) +
+  scale_y_continuous(
+    limits = c(0, 12),
+    breaks = seq(0, 12, 2),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  labs(
+    title = "Green space per person recovered after 2010",
+    subtitle = paste0(
+      "Median green area per person across ",
+      n_cities,
+      " cities with data in all five years."
+    ),
+    x = "Year",
+    y = "Green area per person (square meters)",
+    caption = "Each city receives equal weight; the median is not a population-weighted estimate.\nSource: UN-Habitat Urban Indicators Database / TidyTuesday, 22 September 2026\nBy Joseph Saputra"
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold"),
+    plot.caption = element_text(
+      color = "grey45",
+      hjust = 0
+    ),
+    plot.caption.position = "plot"
+  )
+```
+
+## Conclusion
+
+Median green space per person decreased from 8.7 square meters in 1990 to 8.0 in 2010, before recovering to 9.7 in 2025.
+
+This suggests an improvement among the 144 cities studied, although individual cities may have experienced different patterns. Cities without complete observations are excluded from the analysis.
